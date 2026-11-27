@@ -112,6 +112,10 @@ def test_short_fixture_sample_with_negative_mean_x1():
     with pytest.warns(RuntimeWarning):
         d = edge_diagnostics(short.Open, short.High, short.Low, short.Close)
     assert np.isnan(d.rho_hat_se) and not d.reliable
+    # A negative squared spread is reported as zero (the paper's Eq. 26),
+    # whereas edge() would return sqrt(|s2|) > 0.
+    assert d.s2 < 0 and d.spread == 0.0
+    assert edge(short.Open, short.High, short.Low, short.Close) > 0
 
 
 # ===========================================================================
@@ -167,7 +171,10 @@ def test_rho_hat_se_matches_spread_across_seeds():
 def test_edge_diagnostics_matches_individual_functions():
     o, h, l, c = df.Open, df.High, df.Low, df.Close
     d = edge_diagnostics(o, h, l, c)
+    # The fixture's estimate is positive, so the paper's zero floor and
+    # edge()'s sqrt(|s2|) agree here; the short-sample test covers s2 < 0.
     assert d.spread == pytest.approx(edge(o, h, l, c), rel=1e-12)
+    assert d.s2 == pytest.approx(edge_moments(o, h, l, c).s2, rel=1e-12)
     assert d.spread_x1 == pytest.approx(spread_x1(o, h, l, c), rel=1e-12)
     assert d.rho_hat == pytest.approx(rho_hat(o, h, l, c), rel=1e-12)
     assert d.z_overid == pytest.approx(overid_z(o, h, l, c), rel=1e-12)

@@ -106,7 +106,13 @@ class EdgeDiagnostics:
     Attributes
     ----------
     spread : float
-        EDGE, sqrt(|S_hat^2|), the same value as `estimators.edge()`.
+        EDGE as the paper reports it, sqrt(max(S_hat^2, 0)): a negative
+        squared-spread estimate is reset to zero (Eq. 26). `estimators.edge()`
+        follows bidask instead and returns sqrt(|S_hat^2|) by default; `s2`
+        allows either convention.
+    s2 : float
+        EDGE's signed squared spread, w1 * mean(x1) + w2 * mean(x2). A value
+        <= 0 is a non-positive estimate.
     spread_x1 : float
         sqrt(max(mean(x1), 0)): the spread from x1 alone, which order
         splitting does not bias when bars hold many trades.
@@ -131,6 +137,7 @@ class EdgeDiagnostics:
     """
 
     spread: float
+    s2: float
     spread_x1: float
     rho_hat: float
     rho_hat_se: float
@@ -397,7 +404,8 @@ def edge_diagnostics(
         n_bars >= RELIABLE_MIN_BARS and np.isfinite(se) and se <= RELIABLE_MAX_RHO_SE
     )
     return EdgeDiagnostics(
-        spread=float(np.sqrt(np.abs(m.s2))),  # as edge(), from the same moments
+        spread=float(np.sqrt(np.maximum(m.s2, 0.0))),  # Eq. (26); NaN stays NaN
+        s2=m.s2,
         spread_x1=_spread_from_x1(m.x1),
         rho_hat=rho,
         rho_hat_se=se,
