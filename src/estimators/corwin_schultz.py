@@ -86,7 +86,7 @@ def corwin_schultz(
     del open
 
     h = np.asarray(high, dtype=float).copy()
-    l = np.asarray(low, dtype=float).copy()
+    l = np.asarray(low, dtype=float).copy()  # noqa: E741  (matches the paper's `l`)
     c = np.asarray(close, dtype=float)
     nobs = h.shape[0]
     if l.shape[0] != nobs or c.shape[0] != nobs:

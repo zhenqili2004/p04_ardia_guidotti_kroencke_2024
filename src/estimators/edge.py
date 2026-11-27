@@ -55,7 +55,7 @@ def edge(
     # compute log-prices (cast to ndarray so .shape[0] / nanmean work)
     o = np.log(np.asarray(open))
     h = np.log(np.asarray(high))
-    l = np.log(np.asarray(low))
+    l = np.log(np.asarray(low))  # noqa: E741  (matches the paper's `l`)
     c = np.log(np.asarray(close))
 
     # check that the open, high, low, and close prices have the same length
@@ -71,7 +71,7 @@ def edge(
 
     # shift log-prices by one period
     h1, l1, c1, m1 = h[:-1], l[:-1], c[:-1], m[:-1]
-    o, h, l, c, m = o[1:], h[1:], l[1:], c[1:], m[1:]
+    o, h, l, c, m = o[1:], h[1:], l[1:], c[1:], m[1:]  # noqa: E741
 
     # compute log-returns
     r1 = m - o

@@ -74,7 +74,7 @@ def abdi_ranaldo(open: _Vec, high: _Vec, low: _Vec, close: _Vec) -> float:
 
     c = np.log(close_arr)
     h = np.log(high_arr)
-    l = np.log(low_arr)
+    l = np.log(low_arr)  # noqa: E741  (matches the paper's `l` for log low)
     eta = 0.5 * (h + l)
 
     # (c_t - η_t) * (c_t - η_{t+1}), t = 0, ..., T-2

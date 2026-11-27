@@ -18,22 +18,23 @@ Run `python src/simulations/monte_carlo.py` for a CI-friendly scale
 
 # Shim so direct-script invocation (`python src/simulations/monte_carlo.py`)
 # finds sibling top-level modules (estimators, settings, simulations.*).
-import sys
-from pathlib import Path
+# Imports below the shim must stay below it; file-level noqa keeps ruff quiet.
+import sys  # noqa: E402  (sys needed before the shim block)
+from pathlib import Path  # noqa: E402
 
 _SRC = str(Path(__file__).resolve().parent.parent)
 if _SRC not in sys.path:
     sys.path.insert(0, _SRC)
 
-import argparse
+import argparse  # noqa: E402
 
-import matplotlib.pyplot as plt
-import numpy as np
-import pandas as pd
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
-from estimators import abdi_ranaldo, corwin_schultz, edge, roll
-from settings import config
-from simulations.simulator import simulate_ohlc
+from estimators import abdi_ranaldo, corwin_schultz, edge, roll  # noqa: E402
+from settings import config  # noqa: E402
+from simulations.simulator import simulate_ohlc  # noqa: E402
 
 ESTIMATORS = {
     "EDGE": lambda df: edge(df.Open, df.High, df.Low, df.Close),

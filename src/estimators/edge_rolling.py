@@ -49,7 +49,7 @@ def edge_rolling(
     df = df.rename(columns=str.lower, inplace=False)
     o: pd.Series = df["open"].apply(np.log)
     h: pd.Series = df["high"].apply(np.log)
-    l: pd.Series = df["low"].apply(np.log)
+    l: pd.Series = df["low"].apply(np.log)  # noqa: E741  (matches the paper's `l`)
     c: pd.Series = df["close"].apply(np.log)
     m: pd.Series = (h + l) / 2.0
 
