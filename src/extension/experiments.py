@@ -79,7 +79,11 @@ Measured on each simulated path (see `simulations.violations`):
 `effective_spread` (all trades), `effective_spread_open_close` (open and
 close trades only, what EDGE targets) and `rho_b_realized` (the truth for
 rho_hat, `extension.criteria.RHO_HAT_TRUTH`). Spread errors are reported
-against both spread truths.
+against both spread truths. Strictly, OHL and OHLC target the open spread
+and CHL and CHLO the close spread (the paper's Table 1); in these
+experiments every trade pays the same spread, so both equal the open/close
+truth. Designs with auctions or a tick (Priority 2) will need the open and
+close truths separately.
 
 Seeds and reproducibility
 -------------------------
@@ -555,7 +559,9 @@ def _rho_hat_row(g: pd.DataFrame) -> dict:
     rho_hat against its truth (criteria.RHO_HAT_TRUTH) in one cell.
 
     A trial whose rho_hat is undefined (NaN) counts as not covering the
-    truth and not rejecting; median bias and sd use the defined trials.
+    truth; median bias and sd use the defined trials. The z-test of
+    E[x1] = E[x2] is defined whether or not rho_hat is, so every trial with
+    a finite z counts toward the rejection rate.
 
     Two supplementary columns, not used by the verdicts: `mean_se`, the mean
     of the standard errors (to compare with `sd`), and `coverage_expected`,

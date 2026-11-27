@@ -15,7 +15,8 @@ Criteria scored (README, "How we will know it worked")
 edge_vs_bidask (P1)
     max |estimators.edge - bidask.edge| over the author's reference data
     (`estimators/_fixtures/`: the full file, the file with missing values,
-    and its first 10 rows, where the squared-spread estimate is negative),
+    and the first 10 rows of the full file, where the squared-spread
+    estimate is negative),
     with `sign=False` and `sign=True`; at most `EDGE_VS_BIDASK_ABS_TOL`.
 prediction_<key> (P1 for order splitting, P2 otherwise)
     In every cell where a prediction applies (see
