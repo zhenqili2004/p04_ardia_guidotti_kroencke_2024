@@ -134,6 +134,13 @@ def test_price_impact_prediction_uses_its_own_priority():
     assert v.priority.item() == criteria.PREDICTIONS["price_impact"]["priority"]
 
 
+def test_the_papers_21_bar_design_gets_no_verdict():
+    """e1p is descriptive: not loaded for scoring, and outside both regions."""
+    assert "e1p" not in ex.SCORED_EXPERIMENTS
+    paper = _summary(experiment="e1p", n_bars=21, spread_to_volatility=1 / 3)
+    assert vd.score_summaries(paper).empty
+
+
 def test_unknown_region_condition_is_an_error():
     with pytest.raises(KeyError):
         vd.in_region(_summary().iloc[0], {"min_spread": 0.01})
@@ -169,6 +176,7 @@ def test_verdict_file_is_well_formed(verdicts):
     assert verdicts.passed.dtype == bool
     assert set(verdicts.criterion) <= set(EXPECTED_THRESHOLDS)
     assert (verdicts.criterion == "edge_vs_bidask").sum() == 1
+    assert set(verdicts.experiment) <= {"reference", *ex.SCORED_EXPERIMENTS}
     rows = verdicts[verdicts.criterion != "edge_vs_bidask"]
     assert not rows.duplicated(["criterion", "experiment", "cell"]).any()
     # The P1 criteria are scored somewhere, or the experiments were not run.
@@ -197,7 +205,9 @@ def test_verdict_pass_flags_follow_from_values_and_thresholds(verdicts):
 def test_verdict_file_agrees_with_the_current_summaries(verdicts):
     """Rescoring the summaries on disk reproduces every experiment verdict."""
     out_dir = VERDICTS_PATH.parent
-    if not all(ex.output_paths(name, out_dir)[0].exists() for name in ex.EXPERIMENTS):
+    if not all(
+        ex.output_paths(name, out_dir)[0].exists() for name in ex.SCORED_EXPERIMENTS
+    ):
         pytest.skip("experiment summaries not built")
     rescored = vd.score_summaries(vd.load_summaries(out_dir)).reset_index(drop=True)
     stored = verdicts[verdicts.criterion != "edge_vs_bidask"].reset_index(drop=True)

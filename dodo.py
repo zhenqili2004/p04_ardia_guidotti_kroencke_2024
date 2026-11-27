@@ -81,7 +81,10 @@ EXTENSION_EXPERIMENTS = {
     "e1": "e1_order_splitting",
     "e1b": "e1b_prob_thinning",
     "e6": "e6_precision",
+    "e1p": "e1p_paper_design",
 }
+# Scored against criteria.py; e1p (the paper's design) is descriptive only.
+EXTENSION_SCORED = ["e1", "e1b", "e6"]
 EXTENSION_VERDICTS = EXTENSION_DIR / "criteria_verdicts.parquet"
 
 
@@ -125,8 +128,8 @@ def task_extension_verdicts():
         "targets": [EXTENSION_VERDICTS],
         "file_dep": [
             *(
-                EXTENSION_DIR / f"{stem}.parquet"
-                for stem in EXTENSION_EXPERIMENTS.values()
+                EXTENSION_DIR / f"{EXTENSION_EXPERIMENTS[name]}.parquet"
+                for name in EXTENSION_SCORED
             ),
             "./src/extension/verdicts.py",
             "./src/extension/criteria.py",

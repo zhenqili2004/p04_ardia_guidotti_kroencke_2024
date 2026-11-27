@@ -23,25 +23,51 @@ e1b  Thinning by minutes without trades, reported separately from e1:
      under "trade" it stays rho.
 e6   Precision of rho_hat. Sample size n_bars in {250, 1000, 2000, 10000}
      x spread / per-bar volatility in {0.1, 0.33, 0.67, 2}, rho = 0.3.
+e1p  The paper's simulation design (descriptive only): one month of 21
+     daily bars, daily volatility 3%, S = 1% (S / volatility = 0.33) and
+     S = 3% (S / volatility = 1), with the same rho x trades grid as e1
+     (prob = 1). Its rho = 0, 390-trade rows are a consistency check with
+     the paper's Table 2, Panel A (S = 1%: EDGE 0.90%, CS 1.03%; S = 3%:
+     EDGE 2.88%, CS 2.93%), not a replication: replicating Table 2 is the
+     replication task's (Task A2). The S = 3% rows show how the splitting
+     bias moves with EDGE's weight w2. rho_hat's median and sd are reported
+     too, to show that one month of daily bars cannot estimate rho (for the
+     reliability map). e1p gets no pass / fail verdict.
 
-Base design (all experiments): spread S = 1%, 390 time slots per bar, every
+Base design (e1, e1b, e6): spread S = 1%, 390 time slots per bar, every
 slot trades, 2,000 bars, S / volatility = 0.67, no overnight return, no
 impact, auctions or tick. Volatility is set from the spread-to-volatility
-ratio, so the ratio stored with each cell is exact.
+ratio, so the ratio stored with each cell is exact (e1p instead sets the
+volatility, 3%, and stores the ratio it implies).
+
+Why e1 departs from Task A2's design. Task A2's Monte Carlo uses S = 1% and
+a per-bar volatility of 3% (S / volatility = 0.33). e1 keeps S = 1% and
+lowers the per-bar volatility to 1% / 0.67 = 1.49%, so S / volatility =
+0.67, for two reasons: at 0.33 with 2,000 bars the sd of rho_hat is about
+0.27 by the prototype's rule sd ~ 1.3 / sqrt(N) * (volatility / S)^2 (e6
+measures 0.28), too large to show how rho_hat tracks rho_b; and the pre-registered
+applicable region for rho_hat (`criteria.APPLICABLE_REGION`) requires
+S / volatility >= 0.67, so at 0.33 no e1 cell would be scored. This was
+decided before the first run. e6 and e1p cover S / volatility = 0.33.
 
 Estimators and conventions
 --------------------------
 EDGE, its four DGE building blocks (OHL, OHLC, CHL, CHLO, from
-`edge_moments`), AR, CS, Roll and the rho-robust `spread_x1`, all following
-the paper's Table 2 conventions:
+`edge_moments`), AR, CS, Roll and the rho-robust `spread_x1`, following the
+paper's conventions:
 
 - a squared-spread estimate below zero is reset to zero only at the final
-  estimate (Eq. 26): EDGE = sqrt(max(S_hat^2, 0)), and likewise for each
-  DGE (the mean of its per-bar terms), spread_x1 and AR;
+  estimate (Eq. 26, Section 3.2; the paper's simulations in Table 2 do the
+  same): EDGE = sqrt(max(S_hat^2, 0)), and likewise for each DGE (the mean
+  of its per-bar terms), spread_x1 and AR. Means across trials are taken
+  after that reset, as in Table 2, which reports means and standard
+  deviations;
 - CS includes the overnight adjustment, and its two-day estimates are
   averaged before the reset, not clipped window by window;
 - Roll is 0 when the serial covariance is non-negative;
-- the fraction of non-positive estimates (FNPE) is counted before the reset.
+- the fraction of non-positive estimates (FNPE) is counted before the
+  reset. The paper reports the FNPE for its empirical estimates (Table 3);
+  Table 2 does not report it.
 
 rho_hat, its standard error and its interval come from
 `extension.edge_diagnostics`, at the level in
@@ -108,7 +134,7 @@ from simulations import simulate_ohlc_violations
 EXTENSION_BASE_SEED = 20261120  # date the instructor approved the extension
 
 # Seed ids are fixed per experiment; 2-5 are reserved for the P2 experiments.
-EXPERIMENT_SEED_IDS = {"e1": 1, "e1b": 10, "e6": 6}
+EXPERIMENT_SEED_IDS = {"e1": 1, "e1b": 10, "e6": 6, "e1p": 11}
 
 N_TRIALS = {"default": 400, "full": 1000}
 
@@ -206,6 +232,18 @@ def _grid_e1b() -> list[dict]:
     return rows
 
 
+def _grid_e1p() -> list[dict]:
+    # The paper's Table 2 design: 21 daily bars, daily volatility 3%.
+    rhos = [round(0.1 * k, 1) for k in range(9)]
+    trades = [2, 5, 10, 20, 50, 100, 390]
+    return [
+        {"n_bars": 21, "volatility": 0.03, "spread": s, "rho": r, "trades": t}
+        for s in [0.01, 0.03]
+        for r in rhos
+        for t in trades
+    ]
+
+
 def _grid_e6() -> list[dict]:
     n_bars = [250, 1000, 2000, 10000]
     ratios = [0.1, 0.33, 0.67, 2.0]
@@ -218,11 +256,16 @@ def _grid_e6() -> list[dict]:
 
 @dataclass(frozen=True)
 class Experiment:
-    """One experiment: its output file stem and its grid of designs."""
+    """
+    One experiment: its output file stem, its grid of designs, and whether
+    `extension.verdicts` scores it against the pre-registered criteria
+    (False for descriptive experiments).
+    """
 
     stem: str
     grid: Callable[[], list[dict]]
     description: str
+    scored: bool = True
 
 
 EXPERIMENTS = {
@@ -241,7 +284,16 @@ EXPERIMENTS = {
         _grid_e6,
         "Precision of rho_hat: n_bars x spread / volatility (rho = 0.3)",
     ),
+    "e1p": Experiment(
+        "e1p_paper_design",
+        _grid_e1p,
+        "Paper's design (21 daily bars, volatility 3%): S x rho x trades",
+        scored=False,
+    ),
 }
+
+# Experiments scored by `extension.verdicts`.
+SCORED_EXPERIMENTS = [name for name, e in EXPERIMENTS.items() if e.scored]
 
 
 def experiment_cells(experiment: str) -> list[dict]:
@@ -250,12 +302,16 @@ def experiment_cells(experiment: str) -> list[dict]:
 
     Each cell is BASE_DESIGN updated with the grid row, plus the experiment
     name, the cell index, the volatility implied by the spread-to-volatility
-    ratio, the expected trades per bar and the prediction that applies.
+    ratio (or, if the row sets the volatility, the ratio it implies), the
+    expected trades per bar and the prediction that applies.
     """
     cells = []
     for index, overrides in enumerate(EXPERIMENTS[experiment].grid()):
         design = {**BASE_DESIGN, **overrides}
-        design["volatility"] = design["spread"] / design["spread_to_volatility"]
+        if "volatility" in overrides:
+            design["spread_to_volatility"] = design["spread"] / design["volatility"]
+        else:
+            design["volatility"] = design["spread"] / design["spread_to_volatility"]
         design["trades_per_bar_expected"] = design["trades"] * design["prob"]
         design["prediction"] = applicable_prediction(
             rho=design["rho"],
@@ -442,6 +498,7 @@ SUMMARY_COLUMNS = (
         "estimator",
         "n_valid",
         "mean",
+        "median",
         "bias_open_close",
         "rmse_open_close",
         "bias_all",
@@ -473,6 +530,7 @@ def _spread_row(g: pd.DataFrame, name: str) -> dict:
     err_all = e - g["effective_spread"].to_numpy(dtype=float)[valid]
     row.update(
         mean=float(e.mean()),
+        median=float(np.median(e)),
         bias_open_close=float(err_oc.mean()),
         rmse_open_close=float(np.sqrt(np.mean(err_oc**2))),
         bias_all=float(err_all.mean()),
@@ -532,6 +590,7 @@ def _rho_hat_row(g: pd.DataFrame) -> dict:
         err = rho[valid] - truth[valid]
         row.update(
             mean=float(rho[valid].mean()),
+            median=float(np.median(rho[valid])),
             median_bias=float(np.median(err)),
             sd=float(rho[valid].std(ddof=1)) if valid.sum() > 1 else np.nan,
             mean_se=float(np.nanmean(g["rho_hat_se"].to_numpy(dtype=float)[valid])),
@@ -543,11 +602,13 @@ def summarize(trials: pd.DataFrame) -> pd.DataFrame:
     """
     Long summary of a per-trial table: one row per cell x estimator.
 
-    Spread estimators get mean, bias and RMSE against both truths (per
-    trial, then averaged), FNPE and the number of defined estimates; the
-    EDGE row also carries the mean of S_hat^2, its standard error and the
-    mean predicted S^2. The `rho_hat` row carries median bias, sd,
-    interval coverage, the z-test rejection rate, the share of trials
+    Means and medians are over the defined estimates, after the reset of
+    negative estimates to zero. Spread estimators get mean, median, bias
+    and RMSE against both truths (per trial, then averaged), FNPE (counted
+    before the reset) and the number of defined estimates; the EDGE row
+    also carries the mean of S_hat^2, its standard error and the mean
+    predicted S^2. The `rho_hat` row carries its mean, median, median bias,
+    sd, interval coverage, the z-test rejection rate, the share of trials
     flagged reliable, and the supplementary `mean_se` and
     `coverage_expected` (see `_rho_hat_row`).
     """

@@ -27,8 +27,10 @@ rho_hat_median_bias, rho_hat_coverage (P1)
     `RHO_HAT_MAX_ABS_MEDIAN_BIAS`, and interval coverage inside
     `RHO_HAT_COVERAGE_RANGE`, against `RHO_HAT_TRUTH`.
 
-Each criterion is scored in every cell it applies to, in every experiment,
-so no cell is picked after the fact. The `se` column is an approximate
+Each criterion is scored in every cell it applies to, in every scored
+experiment (e1, e1b, e6), so no cell is picked after the fact. The
+paper-design experiment e1p is descriptive and gets no verdict (its 21-bar
+samples are outside both regions anyway). The `se` column is an approximate
 standard error of the statistic, to tell a near miss from a clear failure.
 Cells of the failure regions get no row: they are reported as results in
 the experiment summaries, without a threshold.
@@ -48,7 +50,7 @@ import numpy as np
 import pandas as pd
 
 from extension import criteria
-from extension.experiments import EXPERIMENTS, output_paths
+from extension.experiments import SCORED_EXPERIMENTS, output_paths
 from settings import config
 
 FIXTURES_DIR = Path(_SRC) / "estimators" / "_fixtures"
@@ -272,8 +274,11 @@ def build_verdicts(summaries: pd.DataFrame, bidask_diff: float) -> pd.DataFrame:
 
 
 def load_summaries(output_dir: Path) -> pd.DataFrame:
-    """Concatenate the summaries of every experiment in `EXPERIMENTS`."""
-    parts = [pd.read_parquet(output_paths(name, output_dir)[0]) for name in EXPERIMENTS]
+    """Concatenate the summaries of the scored experiments (not e1p)."""
+    parts = [
+        pd.read_parquet(output_paths(name, output_dir)[0])
+        for name in SCORED_EXPERIMENTS
+    ]
     return pd.concat(parts, ignore_index=True)
 
 

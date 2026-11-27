@@ -56,6 +56,22 @@ def test_e1b_grid_thins_by_prob_only():
     assert {c["persistence"] for c in with_rho} == {"time", "trade"}
 
 
+def test_e1p_is_the_papers_design_with_e1s_grid():
+    """21 daily bars, daily volatility 3%, S = 1% and 3%; descriptive only."""
+    cells = ex.experiment_cells("e1p")
+    assert {c["n_bars"] for c in cells} == {21}
+    assert {c["volatility"] for c in cells} == {0.03}
+    assert {c["prob"] for c in cells} == {1.0}
+    assert sorted({c["spread"] for c in cells}) == [0.01, 0.03]
+    assert sorted({round(c["spread_to_volatility"], 4) for c in cells}) == [0.3333, 1.0]
+    e1 = ex.experiment_cells("e1")
+    for key in ("rho", "trades"):
+        assert {c[key] for c in cells} == {c[key] for c in e1}
+    assert len(cells) == 2 * len(e1)
+    assert "e1p" not in ex.SCORED_EXPERIMENTS
+    assert ex.SCORED_EXPERIMENTS == ["e1", "e1b", "e6"]
+
+
 def test_cells_are_indexed_in_order_and_volatility_matches_ratio():
     for name in ex.EXPERIMENTS:
         cells = ex.experiment_cells(name)
@@ -216,6 +232,7 @@ def test_summary_of_spread_estimates_by_hand():
     # Defined estimates: 0.010, 0.012, 0.0 (the NaN trial is dropped).
     assert e.n_valid == 3
     assert e["mean"] == pytest.approx(0.022 / 3)
+    assert e["median"] == pytest.approx(0.010)
     assert e.bias_open_close == pytest.approx((0.0 + 0.002 - 0.010) / 3)
     assert e.rmse_open_close == pytest.approx(np.sqrt((0.0 + 0.002**2 + 0.010**2) / 3))
     assert e.bias_all == pytest.approx((-0.001 + 0.001 - 0.011) / 3)
@@ -229,6 +246,7 @@ def test_summary_of_rho_hat_by_hand():
     s = ex.summarize(_hand_trials())
     r = s[s.estimator == "rho_hat"].iloc[0]
     assert r.n_valid == 3
+    assert r["median"] == pytest.approx(0.5)  # median of (0.4, 0.5, 0.6)
     assert r.median_bias == pytest.approx(0.0)  # median of (-0.1, 0, 0.1)
     assert r.sd == pytest.approx(0.1)
     # Covered in trials 1 and 2; the NaN trial counts as not covered.
