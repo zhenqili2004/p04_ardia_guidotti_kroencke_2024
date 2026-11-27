@@ -127,9 +127,27 @@ exploration and before the final runs, which use new code and new seeds.
 - Analytical results for order splitting and price impact together (MRR-type model).
 - A finite-trades correction for `rho_hat`.
 
-**How to run.** (to be filled in when the pipeline tasks land)
+**How to run.** The extension uses simulated prices only, so it needs no WRDS account and no `.env`:
 
-**Outputs.** (to be filled in when the pipeline tasks land)
+```bash
+doit extension_experiments extension_verdicts
+```
+
+This runs the Priority 1 experiments at the default scale (400 trials per cell; about 6 minutes on
+8 cores, roughly twice that on 4; it uses up to 8 worker processes) and scores them against
+`src/extension/criteria.py`.
+Seeds are committed constants, so every run of the same commit gives the same numbers, whatever
+the number of processes. The numbers in the report come from this default run.
+`python src/extension/experiments.py e1 --full` (1,000 trials per cell) is only a check that the
+conclusions do not change.
+
+**Outputs.** In `_output/extension/`:
+- `e1_order_splitting.parquet`: order splitting, `rho` x trades per bar (every minute trades);
+- `e1b_prob_thinning.parquet`: thinning by minutes without trades, under both sign-persistence models;
+- `e6_precision.parquet`: precision of `rho_hat` by sample size and spread/volatility;
+- each with a `*_trials.parquet` holding every trial;
+- `criteria_verdicts.parquet`: one row per pre-registered criterion and cell it applies to,
+  with the statistic, its bounds and whether it passed. A criterion that is not met is reported, not hidden.
 
 ---
 
