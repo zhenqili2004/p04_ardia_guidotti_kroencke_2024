@@ -70,10 +70,13 @@ When to use it, and when not
   per bar. See the README's Extension section for the simulation evidence.
 - Not for U.S. daily bars: their open and close are set in auctions. An
   auction print carries no bid-ask bounce, which removes the terms that
-  identify rho, so rho_hat is near zero whatever rho is. EDGE then measures
-  the spread of the open and close prints, (S_o^2 + S_c^2) / 2; with an
-  opening auction that is about S / sqrt(2) for a continuous-trading
-  spread S.
+  identify rho, so rho_hat no longer measures rho. With an opening auction
+  only, rho_hat is near zero whatever rho is. With both an opening and a
+  closing auction, both moments lose their spread term: EDGE is near zero,
+  and rho_hat is undefined or a meaningless number (near 1 in simulations),
+  whatever rho is. EDGE measures the spread of the open and close prints,
+  (S_o^2 + S_c^2) / 2; with an opening auction only, that is about
+  S / sqrt(2) for a continuous-trading spread S.
 - It cannot detect informed trading. Permanent price impact shrinks both
   moments by the same factor (1 - alpha), so rho_hat stays near zero while
   EDGE measures sqrt(effective spread x realized spread).
