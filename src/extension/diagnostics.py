@@ -4,12 +4,11 @@ Diagnostics built on EDGE's two moment conditions.
 Functions
 ---------
 - `rho_hat`: an OHLC-only estimate of order-flow (trade-sign)
-  autocorrelation, rho_hat = 1 - mean(x2) / mean(x1).
-- `spread_x1`: a spread estimate that order splitting does not bias,
-  sqrt(max(mean(x1), 0)).
-- `overid_z`: EDGE's over-identification test, z = mean(x1 - x2) / SE.
-  Under the paper's assumptions both moments have the same mean, so a large
-  |z| says they disagree, which is what order splitting does.
+  autocorrelation at bar boundaries, rho_hat = 1 - mean(x2) / mean(x1).
+- `spread_x1`: a spread estimate that order splitting does not bias when
+  bars hold many trades, sqrt(max(mean(x1), 0)).
+- `overid_z`: EDGE's over-identification test of E[x1] = E[x2],
+  z = mean(x1 - x2) / SE.
 - `newey_west_se`: the standard error of a sample mean, Newey-West with
   Bartlett weights.
 - `edge_diagnostics`: all of the above, plus EDGE itself and a `reliable`
@@ -17,17 +16,36 @@ Functions
 
 Why it works
 ------------
-x1 = (OHL + CHL) / 2 pairs the open, and the previous close, each with the
-bar's bounce-free midrange eta = (high + low) / 2. x2 = (OHLC + CHLO) / 2
-pairs the previous close with the next open, which are neighbouring trades.
-With many trades per bar,
+Each trade's log price is the fundamental price plus a bid-ask bounce
+Z = (S/2) D, with D = +1 for a buy and -1 for a sell.
 
-    E[x1] ~ S^2,    E[x2] ~ (1 - rho_b) S^2,
+x2 = (OHLC + CHLO) / 2 contains the jump o_t - c_{t-1} between the previous
+close and the next open. By construction of the bars these are adjacent
+trades, so E[x2] involves E[Z_open,t * Z_close,t-1], which the paper's
+Assumption 3 (uncorrelated bounces) sets to zero.
 
-where rho_b = E[D_open,t * D_close,t-1] is the correlation between the trade
-signs on either side of a bar boundary (rho_b = rho when those two trades
-are adjacent; about rho ** gap when unobserved trades sit between them).
-Hence rho_hat estimates rho_b, and x1 alone still estimates S^2.
+x1 = (OHL + CHL) / 2 pairs the open, and the previous close, with the bar
+midranges eta = (h + l) / 2 instead. eta does carry bounce, from the high and
+low trades. The paper only needs that bounce to be uncorrelated with the
+open and close bounces; the one exception, the open (close) trade being
+itself the high or low trade (Z_h = Z_o), is what the pi coefficients
+correct (Appendix A.2).
+
+Under order splitting the boundary bounces are correlated:
+rho_b = E[D_open,t * D_close,t-1]. When bars hold many trades, the high and
+low trades are far from the boundary trades and their sign correlation with
+them has decayed, so approximately
+
+    E[x1] ~ S^2,    E[x2] ~ (1 - rho_b) S^2.
+
+Hence rho_hat estimates rho_b, and x1 alone still estimates S^2. rho_b
+equals the trade-to-trade sign autocorrelation if persistence passes from
+trade to trade; if it decays with clock time, rho_b is about rho ** Delta,
+where Delta is the time between the two boundary trades.
+
+With few trades per bar the high and low trades sit close to the boundary
+trades and share their sign persistence, so E[x1] ~ S^2 fails and rho_hat
+is biased. The pi coefficients do not correct this.
 
 Standard errors
 ---------------
@@ -38,14 +56,24 @@ default. The standard error of rho_hat comes from the delta method:
     SE(rho_hat) = SE_NW(mean of d_t - rho_hat * x1_t) / mean(x1),
     with d_t = x1_t - x2_t.
 
+The over-identification test
+----------------------------
+z tests E[x1] = E[x2]. It is a test of rho_b = 0 only when order splitting
+is the only departure from the paper's assumptions. Other departures can
+trigger it as well (a tick grid can, even with independent signs), and some
+leave it near zero (price impact, an opening auction). A rejection says that
+the two moment conditions disagree, not which assumption failed.
+
 When to use it, and when not
 ----------------------------
 - Intended for intraday bars during continuous trading, with many trades
   per bar. See the README's Extension section for the simulation evidence.
 - Not for U.S. daily bars: their open and close are set in auctions. An
-  auction price carries no bid-ask bounce, which removes the term that
-  identifies rho; EDGE is then biased too (about S / sqrt(2) with an opening
-  auction).
+  auction print carries no bid-ask bounce, which removes the terms that
+  identify rho, so rho_hat is near zero whatever rho is. EDGE then measures
+  the spread of the open and close prints, (S_o^2 + S_c^2) / 2; with an
+  opening auction that is about S / sqrt(2) for a continuous-trading
+  spread S.
 - It cannot detect informed trading. Permanent price impact shrinks both
   moments by the same factor (1 - alpha), so rho_hat stays near zero while
   EDGE measures sqrt(effective spread x realized spread).
@@ -81,7 +109,7 @@ class EdgeDiagnostics:
         EDGE, sqrt(|S_hat^2|), the same value as `estimators.edge()`.
     spread_x1 : float
         sqrt(max(mean(x1), 0)): the spread from x1 alone, which order
-        splitting does not bias.
+        splitting does not bias when bars hold many trades.
     rho_hat : float
         1 - mean(x2) / mean(x1). NaN if mean(x1) is not positive.
     rho_hat_se : float
@@ -89,7 +117,8 @@ class EdgeDiagnostics:
     rho_hat_ci : tuple of float
         Normal-approximation interval for rho_b at the requested level.
     z_overid : float
-        mean(x1 - x2) / SE_NW(x1 - x2); tests rho_b = 0.
+        mean(x1 - x2) / SE_NW(x1 - x2); tests E[x1] = E[x2]. Not specific
+        to order splitting (see the module docstring).
     w2 : float
         EDGE's weight on mean(x2). Under order splitting EDGE's squared
         spread is about (1 - w2 * rho_b) * S^2.
@@ -232,10 +261,11 @@ def rho_hat(open: _Vec, high: _Vec, low: _Vec, close: _Vec) -> float:
     Estimate order-flow autocorrelation from OHLC prices alone.
 
     rho_hat = 1 - mean(x2) / mean(x1), where x1 and x2 are EDGE's moment
-    conditions. It estimates rho_b, the sign correlation of the trades on
-    either side of a bar boundary (see the module docstring for when that
-    equals the trade-to-trade autocorrelation). It is not clipped to
-    [-1, 1]. For its standard error use `edge_diagnostics`.
+    conditions. It estimates rho_b, the sign correlation of the two
+    adjacent trades at a bar boundary (the previous close and the next
+    open); see the module docstring for when that equals the trade-to-trade
+    autocorrelation. It is not clipped to [-1, 1]. For its standard error
+    use `edge_diagnostics`.
 
     Parameters
     ----------
@@ -256,10 +286,13 @@ def spread_x1(open: _Vec, high: _Vec, low: _Vec, close: _Vec) -> float:
     """
     Spread estimate from EDGE's first moment condition alone.
 
-    sqrt(max(mean(x1), 0)). x1 compares the open and the previous close with
-    the bounce-free midrange, so, unlike EDGE, it is not biased downward by
-    order splitting (autocorrelated trade signs). It is noisier than EDGE
-    when the paper's assumptions hold. A value of 0.01 is a spread of 1%.
+    sqrt(max(mean(x1), 0)). x1 pairs the open and the previous close with
+    the bar midranges (h + l) / 2 rather than with each other, so, unlike
+    EDGE, it is not biased downward by order splitting (autocorrelated trade
+    signs) as long as bars hold many trades; with few trades per bar the
+    high and low trades share the boundary trades' sign persistence and x1
+    is biased too. It is noisier than EDGE when the paper's assumptions
+    hold. A value of 0.01 is a spread of 1%.
 
     Parameters
     ----------
@@ -278,9 +311,12 @@ def overid_z(open: _Vec, high: _Vec, low: _Vec, close: _Vec, lags: int = 1) -> f
     """
     Over-identification test of EDGE's two moment conditions.
 
-    z = mean(x1 - x2) / SE_NW(x1 - x2). Under the paper's assumptions both
-    moments estimate S^2, so z is approximately standard normal; with
-    order splitting (rho_b > 0) mean(x2) is smaller and z is positive.
+    z = mean(x1 - x2) / SE_NW(x1 - x2) tests E[x1] = E[x2]. Under the
+    paper's assumptions both moments estimate S^2, so z is approximately
+    standard normal. Order splitting (rho_b > 0) makes mean(x2) smaller and
+    z positive, but a rejection is not evidence of order splitting in
+    particular: a tick grid can also trigger it, while price impact and an
+    opening auction leave it near zero.
 
     Parameters
     ----------
