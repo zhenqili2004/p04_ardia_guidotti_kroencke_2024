@@ -169,16 +169,16 @@ def test_rho_hat_se_matches_spread_across_seeds():
 
 
 def test_edge_diagnostics_matches_individual_functions():
-    o, h, l, c = df.Open, df.High, df.Low, df.Close
-    d = edge_diagnostics(o, h, l, c)
+    o, h, lo, c = df.Open, df.High, df.Low, df.Close
+    d = edge_diagnostics(o, h, lo, c)
     # The fixture's estimate is positive, so the paper's zero floor and
     # edge()'s sqrt(|s2|) agree here; the short-sample test covers s2 < 0.
-    assert d.spread == pytest.approx(edge(o, h, l, c), rel=1e-12)
-    assert d.s2 == pytest.approx(edge_moments(o, h, l, c).s2, rel=1e-12)
-    assert d.spread_x1 == pytest.approx(spread_x1(o, h, l, c), rel=1e-12)
-    assert d.rho_hat == pytest.approx(rho_hat(o, h, l, c), rel=1e-12)
-    assert d.z_overid == pytest.approx(overid_z(o, h, l, c), rel=1e-12)
-    assert d.w2 == pytest.approx(edge_moments(o, h, l, c).w2, rel=1e-12)
+    assert d.spread == pytest.approx(edge(o, h, lo, c), rel=1e-12)
+    assert d.s2 == pytest.approx(edge_moments(o, h, lo, c).s2, rel=1e-12)
+    assert d.spread_x1 == pytest.approx(spread_x1(o, h, lo, c), rel=1e-12)
+    assert d.rho_hat == pytest.approx(rho_hat(o, h, lo, c), rel=1e-12)
+    assert d.z_overid == pytest.approx(overid_z(o, h, lo, c), rel=1e-12)
+    assert d.w2 == pytest.approx(edge_moments(o, h, lo, c).w2, rel=1e-12)
     half_width = 1.959964 * d.rho_hat_se
     assert d.rho_hat_ci == pytest.approx(
         (d.rho_hat - half_width, d.rho_hat + half_width)
