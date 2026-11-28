@@ -261,3 +261,23 @@ def test_recorded_validation_results_pass():
     assert results["crsp_coverage_pass"], results["crsp_coverage"]
     assert results["link_agreement_pass"], results["link_agreement"]
     assert results["median_hj_to_qs_pass"], results["median_hj_to_qs"]
+
+
+def test_attach_cusip_fills_only_days_missing_from_master():
+    """A day absent from the whole master borrows the nearest date's CUSIP;
+    a symbol absent on a day the master does cover stays unmatched."""
+    d3, far = pd.Timestamp("2010-06-03"), pd.Timestamp("2010-09-01")
+    t = iid(
+        [
+            [d3, "AAPL", None, 10, 0.001, 0.001, 0.001, 0.001],
+            [D2, "AAPL", None, 10, 0.001, 0.001, 0.001, 0.001],
+            [far, "AAPL", None, 10, 0.001, 0.001, 0.001, 0.001],
+        ]
+    )
+    out = attach_cusip(t, master())
+    assert out.cusip_status.tolist() == [
+        "nearest_master_date",
+        "no_master_cusip",
+        "no_master_cusip",
+    ]
+    assert out.cusip.iloc[0] == "037833100"

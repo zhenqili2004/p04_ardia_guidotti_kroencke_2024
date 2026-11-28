@@ -2,7 +2,8 @@
 
 Steps, following the paper's Section 5.1:
 
-1. Attach each TAQ symbol-day's CUSIP from the Daily TAQ master.
+1. Attach each TAQ symbol-day's CUSIP from the Daily TAQ master. On days the
+   master is missing (138 days of 2010), use the nearest master date.
 2. Match to CRSP: same date, same 8-digit CUSIP, and TAQ symbol root equal to
    the CRSP ticker, using Part B's dated identifier history. Ambiguous matches
    (one symbol to several PERMNOs, or one PERMNO to several symbols on a day)
@@ -27,6 +28,7 @@ from pull_taq import years
 from settings import TAQ_BENCHMARK_END, TAQ_BENCHMARK_START, config
 
 WINSOR_QUANTILE = 0.995
+MAX_MASTER_GAP_DAYS = 31
 SPREADS = {"es_ave": "hj", "es_dw": "hj_dw", "es_sw": "hj_sw", "qs_tw": "qs"}
 KEY = ["date", "sym_root", "sym_suffix"]
 
@@ -44,8 +46,14 @@ def normalize_symbols(frame):
     return out
 
 
-def attach_cusip(iid, master):
-    """Add the master CUSIP to each symbol-day; flag symbols with none or several."""
+def attach_cusip(iid, master, max_gap_days=MAX_MASTER_GAP_DAYS):
+    """Add the master CUSIP to each symbol-day; flag symbols with none or several.
+
+    WRDS's master is missing whole trading days (138 days of 2010). On a day
+    absent from the master, a symbol takes its CUSIP from the nearest master
+    date within ``max_gap_days`` (status ``nearest_master_date``). The CRSP
+    CUSIP + ticker check in ``match_crsp`` still has to pass afterwards.
+    """
     iid, master = normalize_symbols(iid), normalize_symbols(master)
     master = master.dropna(subset=["cusip"]).drop_duplicates(KEY + ["cusip"])
     n_cusips = master.groupby(KEY).cusip.transform("size")
@@ -58,6 +66,24 @@ def attach_cusip(iid, master):
         ["ambiguous_cusip", "no_master_cusip"],
         "ok",
     )
+    gap_day = out.cusip_status.eq("no_master_cusip") & ~out.date.isin(master.date)
+    if gap_day.any():
+        left = out.loc[gap_day, KEY].reset_index().sort_values("date")
+        right = unique.rename(columns={"date": "master_date"}).sort_values(
+            "master_date"
+        )
+        near = pd.merge_asof(
+            left,
+            right,
+            left_on="date",
+            right_on="master_date",
+            by=["sym_root", "sym_suffix"],
+            direction="nearest",
+            tolerance=pd.Timedelta(days=max_gap_days),
+        ).set_index("index")
+        found = near.cusip.dropna()
+        out.loc[found.index, "cusip"] = found
+        out.loc[found.index, "cusip_status"] = "nearest_master_date"
     return out
 
 
@@ -68,7 +94,8 @@ def match_crsp(taq, history):
     (``permno, valid_from, valid_to, cusip, ticker``).
     Returns the matched rows and a dict of counts for the audit table.
     """
-    t = taq.loc[taq.cusip_status.eq("ok")].copy()
+    usable = taq.cusip_status.isin(["ok", "nearest_master_date"])
+    t = taq.loc[usable].copy()
     t["cusip8"] = t.cusip.str[:8]
     h = history.dropna(subset=["cusip", "ticker"])[
         ["permno", "valid_from", "valid_to", "cusip", "ticker"]
@@ -82,7 +109,10 @@ def match_crsp(taq, history):
     perm_multi = m.groupby(["permno", "date"]).sym_root.transform("size").gt(1)
     counts = {
         "symbol_days": len(taq),
-        "with_unique_cusip": int(taq.cusip_status.eq("ok").sum()),
+        "with_unique_cusip": int(usable.sum()),
+        "cusip_from_nearest_master_date": int(
+            taq.cusip_status.eq("nearest_master_date").sum()
+        ),
         "matched_any": len(m.drop_duplicates(KEY)),
         "dropped_symbol_to_many_permnos": int(sym_multi.sum()),
         "dropped_permno_to_many_symbols": int((perm_multi & ~sym_multi).sum()),

@@ -5,8 +5,10 @@ the full data were examined:
 
 * Coverage: share of Part B stock-months in the window that receive an HJ
   benchmark. The paper matches 99% of CRSP stocks; we require at least 95%.
-* Reconciliation: on our CUSIP + ticker matches, WRDS's independently built
-  taqmclink must name the same PERMNO at least 99% of the time.
+* Reconciliation: on our CUSIP + ticker matches that WRDS's independently
+  built taqmclink also covers, it must name the same PERMNO at least 99% of
+  the time. (taqmclink omits some security types, so its coverage of our
+  matches is reported separately rather than counted as disagreement.)
 * Economic identity: an effective spread should not systematically exceed the
   quoted spread (trades execute at or inside the quotes), so the median ratio
   HJ / quoted must be at most 1.
@@ -37,7 +39,7 @@ def coverage_by_month(crsp, hj):
     c = crsp.loc[crsp.common_sample.astype(bool), ["permno", "month"]]
     h = hj.loc[hj.hj.notna(), ["permno", "month"]].assign(has_hj=True)
     m = c.merge(h, on=["permno", "month"], how="left")
-    m["has_hj"] = m.has_hj.fillna(False).astype(bool)
+    m["has_hj"] = m.has_hj.notna()
     out = m.groupby("month").agg(crsp=("permno", "size"), with_hj=("has_hj", "sum"))
     out["share"] = out.with_hj / out.crsp
     return out
@@ -65,12 +67,14 @@ def main():
 
     ratio = (hj.hj / hj.qs).where(hj.qs > 0).dropna()
     coverage = cov.with_hj.sum() / cov.crsp.sum()
-    agreement = recon.same_permno.sum() / recon.our_matches.sum()
+    agreement = recon.same_permno.sum() / recon.in_wrds_link.sum()
+    link_coverage = recon.in_wrds_link.sum() / recon.our_matches.sum()
     results = {
         "crsp_coverage": float(coverage),
         "crsp_coverage_pass": bool(coverage >= MIN_COVERAGE),
         "link_agreement": float(agreement),
         "link_agreement_pass": bool(agreement >= MIN_LINK_AGREEMENT),
+        "link_coverage_of_our_matches": float(link_coverage),
         "median_hj_to_qs": float(ratio.median()),
         "median_hj_to_qs_pass": bool(ratio.median() <= MAX_MEDIAN_HJ_TO_QS),
         "share_hj_above_qs": float((ratio > 1).mean()),
