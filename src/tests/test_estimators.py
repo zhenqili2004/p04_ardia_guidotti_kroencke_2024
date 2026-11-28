@@ -236,6 +236,6 @@ def test_length_mismatch_raises(fn):
 )
 def test_flat_prices(fn):
     n = 50
-    o = h = l = c = np.full(n, 100.0)
-    result = fn(o, h, l, c)
+    o = h = lo = c = np.full(n, 100.0)
+    result = fn(o, h, lo, c)
     assert np.isnan(result) or result == pytest.approx(0.0, abs=1e-12)
