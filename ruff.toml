@@ -1,0 +1,15 @@
+# Ruff configuration — committed so "ruff check" is reproducible across
+# reviewers regardless of their installed version.
+#
+# The default rule set has narrowed in recent ruff releases (E741 / E402
+# were removed from defaults around 0.16). Select the classic pycodestyle
+# + pyflakes subset explicitly so the rules this repo relies on stay on.
+
+[lint]
+select = ["E4", "E7", "E9", "F"]
+
+[lint.per-file-ignores]
+# Load-bearing sys.path shim lets `python src/simulations/monte_carlo.py`
+# resolve its sibling imports when run directly; the shim forces the real
+# imports below it, which trip E402.
+"src/simulations/monte_carlo.py" = ["E402"]
