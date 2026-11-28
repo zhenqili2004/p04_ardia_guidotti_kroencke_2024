@@ -56,11 +56,26 @@ def table_columns(conn, schema, table):
 
 
 def master_query(columns, year):
-    """Select date, symbol root/suffix and CUSIP whatever the year's names are."""
-    root = "sym_root" if "sym_root" in columns else "symbol_root"
-    suffix = "sym_suffix" if "sym_suffix" in columns else "symbol_suffix"
-    if {root, suffix, "cusip", "date"} - columns:
-        raise RuntimeError(f"taqmsec.mastm_{year} lacks a symbol/CUSIP column.")
+    """Select date, symbol root/suffix and CUSIP whatever the year's layout is.
+
+    Older masters carry separate root/suffix columns (``sym_*`` or ``symbol_*``),
+    which are sometimes empty; from 2018 only ``symbol_15`` ("ROOT SUFFIX",
+    space separated) exists. Prefer the separate columns and fall back to
+    splitting ``symbol_15``.
+    """
+    if {"symbol_15", "cusip", "date"} - columns:
+        raise RuntimeError(f"taqmsec.mastm_{year} lacks symbol_15/CUSIP columns.")
+    split_root = "split_part(symbol_15, ' ', 1)"
+    split_suffix = "nullif(split_part(symbol_15, ' ', 2), '')"
+    roots = [c for c in ("sym_root", "symbol_root") if c in columns]
+    suffixes = [c for c in ("sym_suffix", "symbol_suffix") if c in columns]
+    root = f"coalesce({', '.join([*roots, split_root])})"
+    suffix = (
+        f"case when coalesce({', '.join(roots)}) is not null "
+        f"then coalesce({', '.join(suffixes)}) else {split_suffix} end"
+        if roots and suffixes
+        else split_suffix
+    )
     return (
         f"select distinct date, {root} as sym_root, {suffix} as sym_suffix, cusip "
         f"from taqmsec.mastm_{year} where date between %s and %s"
