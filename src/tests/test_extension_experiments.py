@@ -95,7 +95,9 @@ def test_seed_ids_are_unique_and_cover_every_experiment():
 # Seeds and reproducibility
 # ---------------------------------------------------------------------------
 def test_trial_rng_depends_on_experiment_cell_and_trial_only():
-    draw = lambda *key: ex.trial_rng(*key).random(3)
+    def draw(*key):
+        return ex.trial_rng(*key).random(3)
+
     np.testing.assert_array_equal(draw("e1", 3, 7), draw("e1", 3, 7))
     for other in [("e1", 3, 8), ("e1", 4, 7), ("e6", 3, 7)]:
         assert not np.array_equal(draw("e1", 3, 7), draw(*other)), other
