@@ -4,6 +4,9 @@ EDGE: Efficient Discrete Generalized Estimator of bid-ask spreads.
 Numeric logic is bit-identical to upstream; only the input parameter type
 annotations were corrected from `np.array` (which is a function, not a type,
 and triggers Pyright errors) to `numpy.typing.ArrayLike`.
+
+Adapted from bidask (https://github.com/eguidotti/bidask), (c) 2024
+Emanuele Guidotti, MIT License; see LICENSE-bidask.txt in this folder.
 """
 
 import warnings

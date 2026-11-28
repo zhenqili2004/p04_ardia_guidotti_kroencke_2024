@@ -3,6 +3,10 @@ Tests for all bid-ask spread estimators in `src/estimators/`:
 EDGE (and its rolling / expanding variants), Roll (1984),
 Corwin-Schultz (2012), Abdi-Ranaldo (2017).
 
+Section 1 is adapted from bidask (https://github.com/eguidotti/bidask),
+(c) 2024 Emanuele Guidotti, MIT License; see
+estimators/LICENSE-bidask.txt. Ported from python/tests/test_edge.py.
+
 The file is organised in three sections:
 
 1. EDGE reference tests
