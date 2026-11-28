@@ -8,6 +8,9 @@ Numeric logic is bit-identical to upstream. Two typing-only differences:
     `np.log(df[col])`, so static type checkers correctly see them as
     `pd.Series` (and thus expose `.shift`). Runtime behavior is the same
     because pandas Series dispatch np.log through __array_ufunc__.
+
+Adapted from bidask (https://github.com/eguidotti/bidask), (c) 2024
+Emanuele Guidotti, MIT License; see LICENSE-bidask.txt in this folder.
 """
 
 import numpy as np
