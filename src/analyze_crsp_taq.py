@@ -131,8 +131,13 @@ def main():
         f"Stock-month spread estimates from daily CRSP prices versus the HJ "
         f"benchmark, {period} ({len(panel):,} matched stock-months). "
         f"{best.Estimator} has the highest Pearson correlation with HJ "
-        f"({best['CorP (%)']:.1f}%). MAPE and RMSE use log spreads on months "
-        f"with positive estimates; FNPE is the share of zero estimates."
+        f"({best['CorP (%)']:.1f}%). FNPE is the share of zero estimates. "
+        f"Deviation from the paper: its MAPE and RMSE are defined in Internet "
+        f"Appendix I.4, which we do not have. We compute both on log spreads, "
+        f"MAPE = mean |log S_hat - log HJ| / |log HJ| and "
+        f"RMSE = sqrt(mean (log S_hat - log HJ)^2), using only months with a "
+        f"positive estimate, so our values are not directly comparable to the "
+        f"paper's."
     )
 
     cs = cross_sectional_corr(panel)

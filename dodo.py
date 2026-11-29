@@ -284,7 +284,7 @@ def task_pull_taq():
     """Pull Daily TAQ spreads (WRDS IID), master CUSIPs and the WRDS link."""
     return {
         "actions": [[sys.executable, "src/pull_taq.py"]],
-        "file_dep": ["src/pull_taq.py", "src/settings.py"],
+        "file_dep": ["src/pull_taq.py", "src/pull_crsp_daily.py", "src/settings.py"],
         "targets": [TAQ_RAW / "complete.json"]
         + [
             TAQ_RAW / f"{name}_{year}.parquet"
@@ -300,9 +300,11 @@ def task_taq_benchmark():
     """Match TAQ symbols to PERMNOs and build the monthly HJ benchmark."""
     return {
         "actions": [[sys.executable, "src/build_taq_benchmark.py"]],
-        "task_dep": ["pull_taq", "clean_crsp_daily"],
         "file_dep": [
             "src/build_taq_benchmark.py",
+            "src/pull_taq.py",
+            "src/clean_crsp_daily.py",
+            "src/pull_crsp_daily.py",
             "src/settings.py",
             TAQ_RAW / "complete.json",
             DATA_DIR / "crsp_daily" / "clean" / "identifier_history.parquet",
@@ -322,9 +324,9 @@ def task_crsp_taq_panel():
     """Keep TAQ-covered Part B stock-months with all four estimators."""
     return {
         "actions": [[sys.executable, "src/merge_crsp_taq.py"]],
-        "task_dep": ["taq_benchmark", "crsp_monthly"],
         "file_dep": [
             "src/merge_crsp_taq.py",
+            "src/clean_crsp_daily.py",
             "src/settings.py",
             DATA_DIR / "taq" / "benchmark" / "hj_monthly.parquet",
             CRSP_MONTHLY_DIR / "complete.json",
@@ -342,9 +344,11 @@ def task_taq_validation():
     """TAQ match coverage, WRDS-link reconciliation and HJ sanity checks."""
     return {
         "actions": [[sys.executable, "src/report_taq_validation.py"]],
-        "task_dep": ["crsp_taq_panel"],
         "file_dep": [
             "src/report_taq_validation.py",
+            "src/merge_crsp_taq.py",
+            "src/pull_crsp_daily.py",
+            "src/settings.py",
             DATA_DIR / "taq" / "benchmark" / "hj_monthly.parquet",
             OUTPUT_DIR / "taq" / "match_counts.csv",
             OUTPUT_DIR / "taq" / "link_reconciliation.csv",
@@ -369,9 +373,10 @@ def task_crsp_taq_report():
     """Table 3 and Figures 4-5: estimators versus the HJ benchmark."""
     return {
         "actions": [[sys.executable, "src/analyze_crsp_taq.py"]],
-        "task_dep": ["crsp_taq_panel"],
         "file_dep": [
             "src/analyze_crsp_taq.py",
+            "src/pull_crsp_daily.py",
+            "src/settings.py",
             DATA_DIR / "crsp_taq" / "panel.parquet",
             DATA_DIR / "crsp_daily" / "clean" / "last_observed_size.parquet",
         ],
