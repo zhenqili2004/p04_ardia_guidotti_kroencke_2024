@@ -22,7 +22,7 @@ python-decouple>=3.8
 python-dotenv>=1.0.1
 pyxlsb>=1.0.10
 requests>=2.32.3
-ruff
+ruff==0.15.2
 black>=24.8.0
 scikit-learn>=1.5.2
 scipy>=1.12.0

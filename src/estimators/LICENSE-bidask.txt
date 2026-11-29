@@ -1,11 +1,24 @@
 Parts of this package are adapted from bidask
 (https://github.com/eguidotti/bidask), the reference implementation of
 Ardia, Guidotti & Kroencke (2024), which is distributed under the MIT
-License reproduced below. As the license requires, this notice accompanies
-the adapted material: the EDGE arithmetic in edge_moments.py and edge.py,
-edge_rolling.py, edge_expanding.py, and the reference test data in
-_fixtures/ (bidask's pseudocode/ohlc.csv and ohlc-miss.csv, simulated
-prices published for testing implementations).
+License reproduced below (the R package carries the same license per
+r/DESCRIPTION: "MIT + file LICENSE"). As the license requires, this notice
+accompanies the adapted material:
+
+- edge_moments.py, edge.py, edge_rolling.py, edge_expanding.py: the EDGE
+  arithmetic (bidask python/bidask/). edge_moments.py holds the
+  computation of edge(), moved there unchanged; edge.py wraps it.
+- _fixtures/ohlc.csv, _fixtures/ohlc-miss.csv: the reference OHLC test
+  data (bidask's pseudocode/ohlc.csv and ohlc-miss.csv, simulated prices
+  published for testing implementations).
+- ../simulations/simulator.py: simulate_ohlc() is a step-by-step Python
+  port of bidask's R sim() (r/R/sim.R): same defaults, draw order, and
+  OHLC rule including the previous-close carry-over for empty periods.
+- ../tests/test_estimators.py (section 1 only, "EDGE reference tests"):
+  test_edge, test_edge_rolling and test_edge_expanding follow bidask's
+  python/tests/test_edge.py with the same expected values and the same
+  parametrization, adapted to read the fixture CSVs from disk instead
+  of over the network.
 
 MIT License
 
