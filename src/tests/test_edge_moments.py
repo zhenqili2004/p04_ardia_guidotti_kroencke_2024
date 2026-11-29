@@ -183,8 +183,8 @@ HAND_EXPECTED = {  # in percent^2, entry 0 is NaN
 
 @pytest.fixture
 def hand_moments():
-    o, h, l, c = np.exp(HAND_LOG_PRICES.T / 100)
-    return edge_moments(o, h, l, c)
+    o, h, lo, c = np.exp(HAND_LOG_PRICES.T / 100)
+    return edge_moments(o, h, lo, c)
 
 
 @pytest.mark.parametrize("field", HAND_EXPECTED)
