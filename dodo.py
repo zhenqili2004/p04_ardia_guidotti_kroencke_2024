@@ -144,6 +144,54 @@ def task_extension_verdicts():
     }
 
 
+# Figures, tables and number macros for reports/extension.tex and the
+# ChartBook site. Names match FIGURES / TABLES in src/extension/make_exhibits.py
+# (src/tests/test_extension_exhibits.py checks that they agree).
+EXTENSION_FIGURES = [
+    "splitting_bias",
+    "rho_hat_vs_truth",
+    "reliability_trades",
+    "reliability_precision",
+    "prob_thinning",
+]
+EXTENSION_TABLES = ["splitting", "rho_hat", "verdicts", "paper_design"]
+EXTENSION_EXHIBITS = (
+    [
+        EXTENSION_DIR / f"fig_{name}.{ext}"
+        for name in EXTENSION_FIGURES
+        for ext in ("pdf", "html")
+    ]
+    + [EXTENSION_DIR / f"tab_{name}.tex" for name in EXTENSION_TABLES]
+    + [EXTENSION_DIR / "extension_macros.tex"]
+)
+EXTENSION_SUMMARIES = [
+    EXTENSION_DIR / f"{stem}.parquet" for stem in EXTENSION_EXPERIMENTS.values()
+]
+
+
+def task_extension_exhibits():
+    """Draw the extension's figures, tables and report macros from its results."""
+    return {
+        "actions": ["python ./src/extension/make_exhibits.py"],
+        "targets": EXTENSION_EXHIBITS,
+        "file_dep": [
+            *EXTENSION_SUMMARIES,
+            EXTENSION_DIR / "e1_order_splitting_trials.parquet",
+            EXTENSION_VERDICTS,
+            "./src/settings.py",
+            "./src/extension/make_exhibits.py",
+            "./src/extension/paper_values.py",
+            "./src/extension/criteria.py",
+            "./src/extension/predictions.py",
+            "./src/extension/diagnostics.py",
+            "./src/extension/experiments.py",
+            "./src/extension/verdicts.py",
+        ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
 def task_build_chartbook_site():
     """Build the ChartBook site (published to GitHub Pages)."""
     return {
@@ -173,10 +221,11 @@ def task_run_pytest():
     return {
         "actions": [run_pytest],
         "targets": [test_output],
-        # The verdict file makes the tests run after the extension's
-        # experiments, and rerun when their results change; the tests check
-        # that file (src/tests/test_extension_verdicts.py).
-        "file_dep": src_py_files + [EXTENSION_VERDICTS],
+        # The verdict file and the exhibits make the tests run after the
+        # extension's pipeline, and rerun when its results change; the tests
+        # check those files (src/tests/test_extension_verdicts.py,
+        # src/tests/test_extension_exhibits.py).
+        "file_dep": src_py_files + [EXTENSION_VERDICTS, *EXTENSION_EXHIBITS],
         "clean": True,
         "verbosity": 2,
     }

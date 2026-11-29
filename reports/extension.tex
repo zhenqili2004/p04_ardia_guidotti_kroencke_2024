@@ -1,0 +1,311 @@
+% Extension section of the report: EDGE when its assumptions fail.
+%
+% A section file with no preamble, for the main report to \input. It needs
+% amsmath, graphicx and booktabs, and paths are relative to reports/ (compile
+% with `latexmk -cd`). Every number in the text comes from the macros below,
+% and every table and figure is written by src/extension/make_exhibits.py
+% (`doit extension_exhibits`); nothing here is typed by hand.
+\input{../_output/extension/extension_macros.tex}
+
+\section{Extension: EDGE when its assumptions fail}
+\label{sec:extension}
+
+\subsection{Question, and who it is for}
+
+EDGE is derived under the paper's Assumptions 1--3: fundamental returns are not
+serially correlated and are uncorrelated with bid-ask bounces, and the bounces
+are serially uncorrelated with mean zero. The paper's Monte Carlo evaluates
+EDGE only where these hold. Order splitting breaks Assumption~3: a large order
+executed as many trades of the same sign makes consecutive trade signs, and so
+the bounces, positively autocorrelated. We ask how EDGE behaves then, and we
+show that EDGE's own two moment conditions identify that autocorrelation from
+open, high, low and close prices alone.
+
+This is useful to anyone who applies EDGE where order flow is persistent. It
+says whether their estimate is biased, by how much, and in which direction, and
+it gives them, from the same prices, a spread estimate that does not depend on
+the autocorrelation and a test of whether the autocorrelation is there. The
+function \texttt{edge\_diagnostics} returns all of these for any OHLC series.
+
+\subsection{Design}
+
+\paragraph{Simulator.} We extend the paper's simulation (its Section~4) with
+trade signs that follow a Markov chain: each trade keeps the previous sign with
+probability $(1+\rho)/2$, so consecutive signs have correlation $\rho$. With
+every switch off, the extended simulator makes the same draws in the same order
+as the replication's and returns identical bars. A bar has \ExtTradesMain{}
+one-minute slots. We vary the number of trades per bar with every slot trading,
+and, separately, the probability that a slot has a trade.
+
+\paragraph{What EDGE should do.} EDGE combines two moments,
+$x_1=(\mathrm{OHL}+\mathrm{CHL})/2$ and $x_2=(\mathrm{OHLC}+\mathrm{CHLO})/2$
+(the paper's Table~1 and Eqs.~(19)--(20)), with weights $w_1$ and $w_2$
+(Eq.~(25)). Let $\rho_b$ be the correlation between the signs of the two trades
+at a bar boundary, the previous close and the next open. With the high and low
+trades far from the boundary, $E[x_1]\approx S^2$ while
+$E[x_2]\approx(1-\rho_b)S^2$, so
+\[
+  E[\hat S^2_{\mathrm{EDGE}}]\approx(1-\bar w_2\rho_b)\,S^2,
+  \qquad
+  \hat\rho = 1-\frac{\bar x_2}{\bar x_1},
+  \qquad
+  \hat S_{x_1}=\sqrt{\max(\bar x_1,0)} .
+\]
+$\hat\rho$ estimates $\rho_b$, and $\hat S_{x_1}$ is a spread estimate that does
+not depend on it. The standard error of $\hat\rho$ is a delta-method
+Newey--West standard error with one lag, and $z=\bar d/\mathrm{SE}(\bar d)$ with
+$d=x_1-x_2$ tests $E[x_1]=E[x_2]$, which in this model is a test of $\rho_b=0$.
+
+\paragraph{Experiments.} The main experiment crosses $\rho$ from zero to
+\ExtRhoMax{} with \ExtTradesMin{} to \ExtTradesMain{} trades per bar, with
+\ExtNBars{} bars per sample, a spread of \ExtSpreadPct\%, and spread over
+per-bar volatility $S/\sigma=\ExtSigmaRatio$. Each cell is simulated
+\ExtNTrials{} times. Spread errors are measured against the effective spread of
+the open and close trades, which is what EDGE targets (the paper's
+Eq.~(1)), and $\hat\rho$ against the realized $\rho_b$ of each simulated path.
+Estimators follow the paper's conventions: a negative squared-spread estimate is
+set to zero only at the final estimate (Eq.~(26)), and CS includes its
+adjustment for overnight returns and averages its two-day estimates before
+that reset.
+
+\paragraph{Pre-registered criteria.} The thresholds were committed to the
+repository before the formal runs
+(\texttt{src/\allowbreak extension/\allowbreak criteria.py}), after a
+prototype whose numbers we had seen. Inside the applicable region (at least
+\ExtRegionMinTrades{} trades per bar, at least \ExtRegionMinBars{} bars,
+$S/\sigma\ge\ExtRegionMinRatio$, no auctions, tick grid or price impact), the
+predicted $S^2$ must be within \ExtPredTolPct\% of EDGE's mean $\hat S^2$, the
+median of $\hat\rho-\rho_b$ must be within \ExtBiasTol{} of zero, and the
+coverage of the \ExtCiLevelPct\% interval must lie between \ExtCovLowPct\% and
+\ExtCovHighPct\%. Separately, our EDGE must match the author's
+\texttt{bidask} package within \ExtBidaskTol{} on the author's reference data.
+
+\subsection{Results}
+
+\paragraph{Order splitting biases EDGE downward, by the predicted amount.}
+Figure~\ref{fig:ext-splitting} and Table~\ref{tab:ext-splitting} show the
+mechanism. The building blocks of $x_1$ stay at the true spread and those of
+$x_2$ fall to $S\sqrt{1-\rho_b}$. EDGE is \ExtEdgeRhoZero\% at $\rho=0$,
+\ExtEdgeRhoHalf\% at $\rho=\ExtHalfRho$ (predicted \ExtPredRhoHalf\%) and
+\ExtEdgeRhoMax\% at $\rho=\ExtRhoMax$ (predicted \ExtPredRhoMax\%), against a
+true spread of \ExtSpreadPct\%. The bias grows faster than $\rho$ because
+EDGE's weight on the biased moment rises from \ExtWtwoRhoZero{} to
+\ExtWtwoRhoMax{}: $x_2$ becomes less variable relative to $x_1$. EDGE's root
+mean squared error rises from \ExtEdgeRmseRhoZero{} to \ExtEdgeRmseRhoMax{}
+basis points. AR, Roll and $\hat S_{x_1}$ are unaffected (\ExtArRhoMax\%,
+\ExtRollRhoMax\% and \ExtXoneRhoMax\% at $\rho=\ExtRhoMax$); CS falls to
+\ExtCsRhoMax\%.
+
+\paragraph{$\hat\rho$ recovers the boundary correlation when trading is
+dense.} With \ExtTradesMain{} trades per bar (Figure~\ref{fig:ext-rho}a and
+Table~\ref{tab:ext-rho}), the median error of $\hat\rho$ is at most
+\ExtRhoHatMaxAbsBiasMain{} in absolute value, and its standard deviation falls
+from \ExtRhoHatSdRhoZero{} at $\rho=0$ to \ExtRhoHatSdRhoMax{} at
+$\rho=\ExtRhoMax$. Across the cells in the applicable region, the mean
+standard error is between \ExtSeRatioLow\% and \ExtSeRatioHigh\% of the
+standard deviation. The $z$-test rejects in \ExtRejectRhoZero\% of samples
+without order splitting and in \ExtRejectSmallRho\% at $\rho=\ExtSmallRho$.
+
+\paragraph{With few trades per bar, both break down.} When a bar has only a few
+trades, its high and low trades sit close to the boundary trades and share their
+sign persistence. The paper's correction for discretely observed prices
+(Appendix~A.2) handles only an open or close trade that is itself the high or
+the low, so it does not remove this. At $\rho=\ExtHalfRho$, the median of
+$\hat\rho$ is \ExtThinMedianTwo, \ExtThinMedianFive, \ExtThinMedianTen,
+\ExtThinMedianTwenty{} and \ExtThinMedianFifty{} with \ExtThinTradesTwo,
+\ExtThinTradesFive, \ExtThinTradesTen, \ExtThinTradesTwenty{} and
+\ExtThinTradesFifty{} trades per bar (Figure~\ref{fig:ext-rho}b).
+Figure~\ref{fig:ext-trades} maps both pre-registered accuracy criteria over
+trades per bar and $\rho$: they fail together at the thin edge, and inside the
+applicable region they fail only at its edge, with \ExtRegionMinTrades{} trades
+and the largest $\rho$.
+
+\paragraph{$\hat\rho$ measures the correlation that matters, under either
+model of persistence.} Thinning trading by minutes without trades is a
+different design (Figure~\ref{fig:ext-prob}). If sign persistence runs through
+time, so that it decays through empty minutes, $\rho_b$ collapses as trading
+thins: with $\rho=\ExtThinningRho$ it is \ExtRhoBProbHalf, \ExtRhoBProbQuarter,
+\ExtRhoBProbTenth{} and \ExtRhoBProbTwentieth{} when a minute trades with
+probability \ExtProbHalf, \ExtProbQuarter, \ExtProbTenth{} and
+\ExtProbTwentieth, and $\hat\rho$ follows it (median \ExtRhoHatProbHalf,
+\ExtRhoHatProbQuarter, \ExtRhoHatProbTenth{} and \ExtRhoHatProbTwentieth). If
+persistence passes from trade to trade instead, $\rho_b$ stays at about
+\ExtRhoBTradeMin{} and EDGE stays biased, at about \ExtEdgeTradeMin\%. Which model
+holds is an empirical question; in both, $\hat\rho$ estimates the $\rho_b$ that
+drives EDGE's bias.
+
+\paragraph{Precision needs a large spread relative to volatility.}
+Figure~\ref{fig:ext-precision} gives the standard deviation of $\hat\rho$ by
+sample size and $S/\sigma$, at $\rho=\ExtSixRho$. With \ExtSixBars{} bars it is
+\ExtSdRatioLow{} at $S/\sigma=\ExtRatioLow$, \ExtSdRatioMain{} at
+\ExtRatioMain{} and \ExtSdRatioHigh{} at \ExtRatioHigh. At
+$S/\sigma=\ExtRatioTiny$ the estimate is unusable at every sample size (the
+standard deviation is at least \ExtSdTinyMin), yet \texttt{edge\_diagnostics}
+flags \ExtReliableShareTiny\% of those samples with \ExtSixBars{} bars as
+reliable: its flag (at least \ExtReliableMinBars{} bars and a standard error of
+at most \ExtReliableMaxSe) trusts the estimated standard error, which is itself
+unreliable when $\bar x_1$ is close to zero. The flag should be read together
+with $S/\sigma$.
+
+\paragraph{The paper's own design.} Table~\ref{tab:ext-paper} runs the paper's
+design (one month of \ExtPaperBars{} daily bars, daily volatility
+\ExtPaperVolPct\%) without order splitting next to the paper's Table~2,
+Panel~A. This is a consistency check of our simulator and conventions, not a
+replication of Table~2, which is the replication's task. At
+$S=\ExtPaperSpreadOne\%$, our EDGE averages \ExtOurEdgeOne\% against the
+paper's \ExtPaperEdgeOne\% and our CS \ExtOurCsOne\% against
+\ExtPaperCsOne\%; at $S=\ExtPaperSpreadThree\%$, EDGE is \ExtOurEdgeThree\%
+against \ExtPaperEdgeThree\% and CS \ExtOurCsThree\% against
+\ExtPaperCsThree\%. In standard errors of our means, the EDGE gaps are
+\ExtGapEdgeOne{} and \ExtGapEdgeThree{} and the CS gaps \ExtGapCsOne{} and
+\ExtGapCsThree. In this design, $\hat\rho$ has a standard deviation of
+\ExtPaperRhoSd{} even without order splitting: one month of daily bars cannot
+estimate $\rho$. Order splitting also raises the share of months in which EDGE
+is not positive, from \ExtFnpeEdgeRhoZero\% at $\rho=0$ to
+\ExtFnpeEdgeRhoMax\% at $\rho=\ExtRhoMax$.
+
+\paragraph{Pre-registered verdicts.} Table~\ref{tab:ext-verdicts} lists every
+criterion. Our EDGE matches \texttt{bidask} (largest absolute difference
+\ExtBidaskDiff). The predicted bias holds in \ExtPredPass{} of \ExtPredTotal{}
+cells, the median-bias criterion in \ExtBiasPass{} of \ExtBiasTotal{} and the
+coverage criterion in \ExtCovPass{} of \ExtCovTotal. The misses are of two
+kinds. Some are at the thin edge of the region, described above. The others are
+over-coverage (up to \ExtCovOverMax\%), at \ExtTradesMain{} trades with a large
+$\rho$ and with $S/\sigma=\ExtRatioHigh$: the realized $\rho_b$ of a path moves
+together with $\hat\rho$, most when the bounce dominates, so the interval covers
+it more often than its level although the standard error matches the spread of
+the estimates. The interval's coverage of
+the $\rho_b$ that the design implies is between \ExtCovExpectedMin\% and
+\ExtCovExpectedMax\% at \ExtTradesMain{} trades. We added that supplementary
+check after seeing the first results and report it as such; the pre-registered
+truth was not changed.
+
+\subsection{Where it stops being reliable}
+
+\begin{itemize}
+  \item Under order splitting, EDGE understates the spread by the factor
+        $\sqrt{1-\bar w_2\rho_b}$. Where $\hat\rho$ is reliable, the bias can
+        be read off or avoided with $\hat S_{x_1}$, at the cost of a larger
+        variance.
+  \item With fewer than \ExtRegionMinTrades{} trades per bar, $\hat\rho$ is
+        biased toward zero and EDGE's bias exceeds the prediction, because the
+        high and low trades inherit the boundary trades' persistence.
+  \item $\hat\rho$ needs both many bars and a spread that is large relative to
+        volatility. With one month of daily bars, as in the paper's design and
+        in its monthly estimates from daily US stock prices, it cannot estimate
+        $\rho$; we make no claim that it works there.
+  \item The \texttt{reliable} flag of \texttt{edge\_diagnostics} is not enough
+        on its own when $S/\sigma$ is very small.
+  \item Opening and closing auctions, a tick grid and permanent price impact
+        (Priority~2 of the agreed extension) are simulated by the same code but
+        are not yet evaluated in this section.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+% Figures
+% ---------------------------------------------------------------------------
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../_output/extension/fig_splitting_bias.pdf}
+  \caption{\textbf{Order splitting biases EDGE by the predicted amount.} Mean
+  estimates against the trade-sign autocorrelation $\rho$, with
+  \ExtTradesMain{} trades per bar, \ExtNBars{} bars and \ExtNTrials{} samples
+  per point. (a) The building blocks of $x_1$ (OHL, CHL) stay at the true
+  spread; those of $x_2$ (OHLC, CHLO) follow $S\sqrt{1-\rho_b}$. (b) EDGE falls
+  along the prediction $S\sqrt{1-\bar w_2\rho_b}$, while AR, Roll and
+  $\hat S_{x_1}$ stay at the true spread.}
+  \label{fig:ext-splitting}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../_output/extension/fig_rho_hat_vs_truth.pdf}
+  \caption{\textbf{$\hat\rho$ tracks the boundary correlation when trading is
+  dense, and is biased toward zero when it is thin.} Each box is the
+  distribution of $\hat\rho$ over \ExtNTrials{} samples of \ExtNBars{} bars,
+  placed at the mean realized $\rho_b$. (a) With \ExtTradesMain{} trades per
+  bar the boxes sit on the diagonal. (b) With \ExtTradesThin{} trades per bar
+  they fall below it as $\rho$ grows.}
+  \label{fig:ext-rho}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../_output/extension/fig_reliability_trades.pdf}
+  \caption{\textbf{Where EDGE's bias is predictable and $\hat\rho$ is
+  unbiased: trades per bar against $\rho$.} (a) Relative error of the
+  predicted $S^2$; (b) absolute median error of $\hat\rho$. Bold cells exceed
+  the pre-registered tolerance; hatched columns lie outside the pre-registered
+  region. Both criteria fail at the thin end, and inside the region only at
+  \ExtRegionMinTrades{} trades with the largest $\rho$.}
+  \label{fig:ext-trades}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../_output/extension/fig_reliability_precision.pdf}
+  \caption{\textbf{$\hat\rho$ needs many bars and a large spread relative to
+  volatility.} (a) Standard deviation of $\hat\rho$ at $\rho=\ExtSixRho$ by
+  sample size and $S/\sigma$; bold cells exceed \ExtReliableMaxSe. (b) Share of
+  samples that \texttt{edge\_diagnostics} flags as reliable. At the smallest
+  $S/\sigma$ the estimate is unusable, yet the flag still accepts some samples,
+  so it must be read together with $S/\sigma$.}
+  \label{fig:ext-precision}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{../_output/extension/fig_prob_thinning.pdf}
+  \caption{\textbf{When minutes go without trades, $\hat\rho$ follows the
+  boundary correlation under either model of persistence.} With persistence
+  running through time, $\rho_b$ falls with the probability that a minute
+  trades, as its formula says, and $\hat\rho$ falls with it; with persistence
+  passing from trade to trade, both stay at $\rho$.}
+  \label{fig:ext-prob}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+% Tables
+% ---------------------------------------------------------------------------
+\begin{table}[htbp]
+  \centering
+  \caption{\textbf{Spread estimates under order splitting.} Means in percent
+  with \ExtTradesMain{} trades per bar, \ExtNBars{} bars and \ExtNTrials{}
+  samples per row; the true spread is \ExtSpreadPct\%. EDGE matches its
+  prediction in every row, while AR, Roll and $\hat S_{x_1}$ do not move with
+  $\rho$.}
+  \label{tab:ext-splitting}
+  \resizebox{\textwidth}{!}{\input{../_output/extension/tab_splitting.tex}}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{\textbf{$\hat\rho$ with dense trading.} \ExtTradesMain{} trades per
+  bar, \ExtNBars{} bars, \ExtNTrials{} samples per row. The median is on
+  $\rho_b$, the mean standard error matches the standard deviation, and the
+  $z$-test rejects at about its size without order splitting and almost
+  always with it.}
+  \label{tab:ext-rho}
+  \input{../_output/extension/tab_rho_hat.tex}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{\textbf{Pre-registered criteria and their verdicts.} Each criterion
+  is scored in every cell of the applicable region. A criterion that is not met
+  is a result, reported with the cells and statistics that missed.}
+  \label{tab:ext-verdicts}
+  \small
+  \input{../_output/extension/tab_verdicts.tex}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{\textbf{The paper's design without order splitting, next to its
+  Table~2, Panel~A.} Mean (standard deviation) of monthly spread estimates in
+  percent: ours over \ExtNTrials{} months, the paper's over \ExtPaperSims.
+  Means and standard deviations agree closely: a consistency check of our
+  simulator and conventions, not a replication.}
+  \label{tab:ext-paper}
+  \input{../_output/extension/tab_paper_design.tex}
+\end{table}
