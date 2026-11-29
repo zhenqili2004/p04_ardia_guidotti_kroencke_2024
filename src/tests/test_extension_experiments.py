@@ -235,6 +235,9 @@ def test_summary_of_spread_estimates_by_hand():
     assert e.n_valid == 3
     assert e["mean"] == pytest.approx(0.022 / 3)
     assert e["median"] == pytest.approx(0.010)
+    # sd across trials of the defined estimates (n - 1 in the denominator).
+    assert e.sd == pytest.approx(np.sqrt((0.010 - 0.022 / 3) ** 2 + (0.012 - 0.022 / 3) ** 2
+                                         + (0.0 - 0.022 / 3) ** 2) / np.sqrt(2))
     assert e.bias_open_close == pytest.approx((0.0 + 0.002 - 0.010) / 3)
     assert e.rmse_open_close == pytest.approx(np.sqrt((0.0 + 0.002**2 + 0.010**2) / 3))
     assert e.bias_all == pytest.approx((-0.001 + 0.001 - 0.011) / 3)

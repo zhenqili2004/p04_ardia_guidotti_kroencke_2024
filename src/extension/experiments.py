@@ -535,6 +535,7 @@ def _spread_row(g: pd.DataFrame, name: str) -> dict:
     row.update(
         mean=float(e.mean()),
         median=float(np.median(e)),
+        sd=float(e.std(ddof=1)) if e.size > 1 else np.nan,
         bias_open_close=float(err_oc.mean()),
         rmse_open_close=float(np.sqrt(np.mean(err_oc**2))),
         bias_all=float(err_all.mean()),
@@ -609,8 +610,9 @@ def summarize(trials: pd.DataFrame) -> pd.DataFrame:
     Long summary of a per-trial table: one row per cell x estimator.
 
     Means and medians are over the defined estimates, after the reset of
-    negative estimates to zero. Spread estimators get mean, median, bias
-    and RMSE against both truths (per trial, then averaged), FNPE (counted
+    negative estimates to zero. Spread estimators get mean, median, sd
+    across trials (the paper's Table 2 reports means and sds), bias and
+    RMSE against both truths (per trial, then averaged), FNPE (counted
     before the reset) and the number of defined estimates; the EDGE row
     also carries the mean of S_hat^2, its standard error and the mean
     predicted S^2. The `rho_hat` row carries its mean, median, median bias,
