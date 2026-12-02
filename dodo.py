@@ -89,7 +89,6 @@ def task_clean_crsp_daily():
     ]
     return {
         "actions": [[sys.executable, "src/clean_crsp_daily.py"]],
-        "task_dep": ["pull:crsp_daily"],
         "file_dep": raw_files
         + ["src/clean_crsp_daily.py", "src/settings.py", "src/pull_crsp_daily.py"],
         "targets": targets + [OUTPUT_DIR / "crsp_daily" / "filter_counts.csv"],
@@ -101,7 +100,6 @@ def task_crsp_coverage():
     """Produce the CRSP-only input-coverage table and figure."""
     return {
         "actions": [[sys.executable, "src/report_crsp_coverage.py"]],
-        "task_dep": ["clean_crsp_daily"],
         "file_dep": [
             "src/report_crsp_coverage.py",
             "src/settings.py",
@@ -122,7 +120,6 @@ def task_crsp_monthly():
     years = range(CRSP_EXTRACT_START.year, CRSP_CORE_END.year + 1)
     return {
         "actions": [[sys.executable, "src/estimate_crsp_monthly.py"]],
-        "task_dep": ["clean_crsp_daily"],
         "file_dep": [
             "src/estimate_crsp_monthly.py",
             "src/estimators/monthly_batch.py",
@@ -151,13 +148,13 @@ def task_crsp_monthly_report():
     root = DATA_DIR / "crsp_daily/monthly"
     return {
         "actions": [[sys.executable, "src/report_crsp_monthly.py"]],
-        "task_dep": ["validate_crsp_monthly"],
         "file_dep": [
             "src/report_crsp_monthly.py",
             "src/estimate_crsp_monthly.py",
             "src/settings.py",
             "src/pull_crsp_daily.py",
             root / "complete.json",
+            OUTPUT_DIR / "crsp_monthly/validation.json",
         ]
         + [
             root / f"estimates_{year}.parquet"
@@ -185,7 +182,6 @@ def task_validate_crsp_monthly():
     root = DATA_DIR / "crsp_daily/monthly"
     return {
         "actions": [[sys.executable, "src/validate_crsp_monthly.py"]],
-        "task_dep": ["crsp_monthly"],
         "file_dep": [
             "src/validate_crsp_monthly.py",
             "src/estimate_crsp_monthly.py",

@@ -7,7 +7,7 @@ assigns each moment to its final observation's month, permitting prior lags.
 
 EDGE uses the equations in the local Part A scalar edge function; differential
 tests enforce agreement. Competitors follow the pinned author R reference,
-with final zero truncation as in paper §2.2, rather than package abs defaults.
+with final zero truncation as in JFE §3.2, Eq. (26), rather than abs defaults.
 No positive estimate is imputed for undefined moments. Units are proportions.
 """
 
