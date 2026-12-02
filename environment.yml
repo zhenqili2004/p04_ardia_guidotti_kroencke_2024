@@ -33,6 +33,7 @@ dependencies:
   - zstandard==0.23.0
   - linearmodels==6.1
   - black==24.8.0
+  - ruff==0.15.2
 
   # Jupyter dependencies
   - jupyter
