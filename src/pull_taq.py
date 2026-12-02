@@ -11,6 +11,17 @@ Three annual extracts, all from Daily TAQ (``taqmsec``) and its WRDS link:
   Used only as an independent reconciliation of our match, never to make it.
 
 Credentials follow Part B: WRDS_USERNAME plus ~/.pgpass, no prompts.
+
+Caching
+-------
+``manifest.json`` records each extract's ``query`` and ``bounds``. A file is
+treated as cached only when both match the current plan; otherwise it is
+re-pulled. ``iid`` and ``link`` queries are deterministic from the constants
+below, so their SQL is compared exactly. ``master``'s SQL depends on WRDS's
+per-year column layout, so only its bounds are compared. If every file in the
+plan is already cached, the WRDS connection is skipped entirely, so edits to
+unrelated ``file_dep`` (``settings.py``, ``pull_crsp_daily.py``) do not log in
+to WRDS or run schema queries when there is nothing to pull.
 """
 
 import argparse
@@ -38,6 +49,7 @@ IID_COLUMNS = {
 LINK_COLUMNS = ["date", "sym_root", "sym_suffix", "permno", "ncusip", "match_lvl"]
 STRINGS = {"sym_root", "sym_suffix", "cusip", "ncusip"}
 INTEGERS = {"permno", "n_trades", "match_lvl"}
+JOB_NAMES = ("iid", "master", "link")
 
 
 def years():
@@ -53,6 +65,22 @@ def table_columns(conn, schema, table):
             (schema, table),
         )
         return {row[0] for row in cur.fetchall()}
+
+
+def iid_query(year):
+    iid_cols = ", ".join(f"{k} as {v}" for k, v in IID_COLUMNS.items())
+    return (
+        f"select {iid_cols} from taqmsec.wrds_iid_{year} "
+        "where date between %s and %s"
+    )
+
+
+def link_query(year):
+    return (
+        f"select {', '.join(LINK_COLUMNS)} "
+        "from wrdsapps_link_crsp_taqm.taqmclink "
+        "where date between %s and %s"
+    )
 
 
 def master_query(columns, year):
@@ -132,6 +160,44 @@ def year_bounds(year):
     return start.date(), end.date()
 
 
+def is_cached(path, entry, expected_bounds, expected_sql=None):
+    """True iff the file exists AND the manifest's recorded fingerprint matches.
+
+    ``expected_sql=None`` means the current SQL is not known without a WRDS
+    connection (the master query depends on the per-year column layout); only
+    bounds are compared in that case. When ``expected_sql`` is given, both
+    must match for the file to count as cached.
+    """
+    if not path.exists() or entry is None:
+        return False
+    if entry.get("bounds") != [str(b) for b in expected_bounds]:
+        return False
+    if expected_sql is not None and entry.get("query") != expected_sql:
+        return False
+    return True
+
+
+def plan_pulls(target_years, manifest, raw):
+    """Decide which (year, name) extracts need pulling, without touching WRDS.
+
+    Returns a list of (year, name, expected_sql_or_None, bounds) jobs to run.
+    An empty list means every file is already cached with the right fingerprint
+    and the caller can skip connecting entirely.
+    """
+    pending = []
+    for year in target_years:
+        bounds = year_bounds(year)
+        expected = {"iid": iid_query(year), "link": link_query(year), "master": None}
+        for name in JOB_NAMES:
+            path = raw / f"{name}_{year}.parquet"
+            entry = manifest.get(f"{name}_{year}")
+            if is_cached(path, entry, bounds, expected[name]):
+                print(f"cached {path.name}")
+                continue
+            pending.append((year, name, expected[name], bounds))
+    return pending
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--years", type=int, nargs="*", help="Subset of years")
@@ -140,42 +206,41 @@ def main():
     raw.mkdir(parents=True, exist_ok=True)
     manifest_path = raw / "manifest.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+    target_years = list(args.years) if args.years else list(years())
+
+    pending = plan_pulls(target_years, manifest, raw)
+    if not pending:
+        # Nothing to pull — do not connect to WRDS.
+        if all(
+            (raw / f"{n}_{y}.parquet").exists() for n in JOB_NAMES for y in years()
+        ):
+            write_json(raw / "complete.json", {"years": list(years())})
+        return
+
     conn = connect()
     try:
-        for year in args.years or years():
-            bounds = year_bounds(year)
-            iid_cols = ", ".join(f"{k} as {v}" for k, v in IID_COLUMNS.items())
-            jobs = {
-                "iid": (
-                    f"select {iid_cols} from taqmsec.wrds_iid_{year} "
-                    "where date between %s and %s"
-                ),
-                "master": master_query(
-                    table_columns(conn, "taqmsec", f"mastm_{year}"), year
-                ),
-                "link": (
-                    f"select {', '.join(LINK_COLUMNS)} "
-                    "from wrdsapps_link_crsp_taqm.taqmclink "
-                    "where date between %s and %s"
-                ),
-            }
-            for name, sql in jobs.items():
-                path = raw / f"{name}_{year}.parquet"
-                if path.exists() and f"{name}_{year}" in manifest:
+        for year, name, sql, bounds in pending:
+            path = raw / f"{name}_{year}.parquet"
+            if name == "master":
+                # master's SQL needs a WRDS connection; now that we have one,
+                # check if the current SQL plus bounds match the manifest.
+                sql = master_query(table_columns(conn, "taqmsec", f"mastm_{year}"), year)
+                entry = manifest.get(f"{name}_{year}")
+                if is_cached(path, entry, bounds, sql):
                     print(f"cached {path.name}")
                     continue
-                n = extract(conn, sql, bounds, path)
-                manifest[f"{name}_{year}"] = {
-                    "rows": n,
-                    "query": sql,
-                    "bounds": [str(b) for b in bounds],
-                    "retrieved": datetime.now(timezone.utc).isoformat(),
-                }
-                write_json(manifest_path, manifest)
-                print(f"{path.name}: {n:,} rows")
+            n = extract(conn, sql, bounds, path)
+            manifest[f"{name}_{year}"] = {
+                "rows": n,
+                "query": sql,
+                "bounds": [str(b) for b in bounds],
+                "retrieved": datetime.now(timezone.utc).isoformat(),
+            }
+            write_json(manifest_path, manifest)
+            print(f"{path.name}: {n:,} rows")
     finally:
         conn.close()
-    if all((raw / f"{n}_{y}.parquet").exists() for n in jobs for y in years()):
+    if all((raw / f"{n}_{y}.parquet").exists() for n in JOB_NAMES for y in years()):
         write_json(raw / "complete.json", {"years": list(years())})
 
 
