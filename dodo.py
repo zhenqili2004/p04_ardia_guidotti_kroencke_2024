@@ -7,7 +7,13 @@ from pathlib import Path
 
 sys.path.insert(1, "./src/")
 
-from settings import CRSP_CORE_END, CRSP_EXTRACT_START, config  # noqa: E402
+from settings import (  # noqa: E402
+    CRSP_CORE_END,
+    CRSP_EXTRACT_START,
+    TAQ_BENCHMARK_END,
+    TAQ_BENCHMARK_START,
+    config,
+)
 
 DOIT_CONFIG = {"backend": "sqlite3", "dep_file": "./.doit-db.sqlite"}
 
@@ -256,6 +262,135 @@ def task_run_pytest():
         "actions": [run_pytest],
         "targets": [test_output],
         "file_dep": src_py_files,
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
+##################################
+## Part C: TAQ benchmark and empirical comparison
+##################################
+
+TAQ_YEARS = range(TAQ_BENCHMARK_START.year, TAQ_BENCHMARK_END.year + 1)
+TAQ_RAW = DATA_DIR / "taq" / "raw"
+CRSP_MONTHLY_DIR = DATA_DIR / "crsp_daily" / "monthly"
+
+
+def task_pull_taq():
+    """Pull Daily TAQ spreads (WRDS IID), master CUSIPs and the WRDS link."""
+    return {
+        "actions": [[sys.executable, "src/pull_taq.py"]],
+        "file_dep": ["src/pull_taq.py", "src/pull_crsp_daily.py", "src/settings.py"],
+        "targets": [TAQ_RAW / "complete.json"]
+        + [
+            TAQ_RAW / f"{name}_{year}.parquet"
+            for name in ["iid", "master", "link"]
+            for year in TAQ_YEARS
+        ],
+        "clean": [],
+        "verbosity": 2,
+    }
+
+
+def task_taq_benchmark():
+    """Match TAQ symbols to PERMNOs and build the monthly HJ benchmark."""
+    return {
+        "actions": [[sys.executable, "src/build_taq_benchmark.py"]],
+        "file_dep": [
+            "src/build_taq_benchmark.py",
+            "src/pull_taq.py",
+            "src/clean_crsp_daily.py",
+            "src/pull_crsp_daily.py",
+            "src/settings.py",
+            TAQ_RAW / "complete.json",
+            DATA_DIR / "crsp_daily" / "clean" / "identifier_history.parquet",
+        ],
+        "targets": [
+            DATA_DIR / "taq" / "benchmark" / "hj_monthly.parquet",
+            DATA_DIR / "taq" / "benchmark" / "complete.json",
+            OUTPUT_DIR / "taq" / "match_counts.csv",
+            OUTPUT_DIR / "taq" / "link_reconciliation.csv",
+        ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
+def task_crsp_taq_panel():
+    """Keep TAQ-covered Part B stock-months with all four estimators."""
+    return {
+        "actions": [[sys.executable, "src/merge_crsp_taq.py"]],
+        "file_dep": [
+            "src/merge_crsp_taq.py",
+            "src/clean_crsp_daily.py",
+            "src/settings.py",
+            DATA_DIR / "taq" / "benchmark" / "hj_monthly.parquet",
+            CRSP_MONTHLY_DIR / "complete.json",
+        ],
+        "targets": [
+            DATA_DIR / "crsp_taq" / "panel.parquet",
+            OUTPUT_DIR / "crsp_taq" / "sample_counts.csv",
+        ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
+def task_taq_validation():
+    """TAQ match coverage, WRDS-link reconciliation and HJ sanity checks."""
+    return {
+        "actions": [[sys.executable, "src/report_taq_validation.py"]],
+        "file_dep": [
+            "src/report_taq_validation.py",
+            "src/merge_crsp_taq.py",
+            "src/pull_crsp_daily.py",
+            "src/settings.py",
+            DATA_DIR / "taq" / "benchmark" / "hj_monthly.parquet",
+            OUTPUT_DIR / "taq" / "match_counts.csv",
+            OUTPUT_DIR / "taq" / "link_reconciliation.csv",
+            CRSP_MONTHLY_DIR / "complete.json",
+        ],
+        "targets": [
+            OUTPUT_DIR / "taq" / name
+            for name in [
+                "validation.json",
+                "validation_table.csv",
+                "coverage_by_month.csv",
+                "coverage.pdf",
+                "coverage_caption.txt",
+            ]
+        ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
+def task_crsp_taq_report():
+    """Table 3 and Figures 4-5: estimators versus the HJ benchmark."""
+    return {
+        "actions": [[sys.executable, "src/analyze_crsp_taq.py"]],
+        "file_dep": [
+            "src/analyze_crsp_taq.py",
+            "src/pull_crsp_daily.py",
+            "src/settings.py",
+            DATA_DIR / "crsp_taq" / "panel.parquet",
+            DATA_DIR / "crsp_daily" / "clean" / "last_observed_size.parquet",
+        ],
+        "targets": [
+            OUTPUT_DIR / "crsp_taq" / name
+            for name in [
+                "table3.csv",
+                "table3.tex",
+                "table3_caption.txt",
+                "fig4.pdf",
+                "fig4_cross_sectional_corr.csv",
+                "fig4_caption.txt",
+                "fig5.pdf",
+                "fig5_size_decile_corr.csv",
+                "fig5_caption.txt",
+                "summary.json",
+            ]
+        ],
         "clean": True,
         "verbosity": 2,
     }
