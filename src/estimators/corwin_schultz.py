@@ -22,9 +22,14 @@ For each two-day window (day t, day t+1), define:
 
     S_t = 2 (e^{α_t} - 1) / (1 + e^{α_t})      ≈ 2 α_t      for small α_t
 
-Following CS (2012, Section 2 and footnote 10), negative two-day spread
-estimates are commonly set to zero before averaging. The sample spread is
-the mean of S_t over all valid two-day windows.
+The sample spread is the mean of S_t over all valid two-day windows.
+Ardia, Guidotti & Kroencke (2024, Table 2 caption; §2.2) follow the paper's
+convention of applying the non-negativity transformation (Eq. 26) to the
+final estimate only; per-window clipping of each S_t biases the mean upward
+when some windows are negative. The caller — the Monte Carlo pipeline — is
+expected to apply ``max(0, ·)`` to the returned mean. ``clip_negative=True``
+restores the older per-window behaviour (CS 2012 footnote 10); the default
+is now ``False``.
 
 The output is a proportional spread (0.01 = 1%).
 
@@ -52,7 +57,7 @@ def corwin_schultz(
     low: _Vec,
     close: _Vec,
     overnight_adjust: bool = False,
-    clip_negative: bool = True,
+    clip_negative: bool = False,
 ) -> float:
     """
     Corwin-Schultz (2012) effective bid-ask spread estimator from high-low.
@@ -70,14 +75,20 @@ def corwin_schultz(
         when close_t < low_{t+1}, subtract (low_{t+1} - close_t) from both
         high_{t+1} and low_{t+1}; when close_t > high_{t+1}, add
         (close_t - high_{t+1}) to both high_{t+1} and low_{t+1}.
-    clip_negative : bool, default True
+    clip_negative : bool, default False
         If True, two-day spread estimates with α < 0 are set to 0 before
-        averaging (CS 2012 footnote 10). If False, negative values are kept.
+        averaging (the older CS 2012 footnote 10 variant). The default is
+        the paper's (Ardia-Guidotti-Kroencke 2024) convention: keep the
+        signed two-day values, average them, and let the caller apply
+        ``max(0, ·)`` to the mean.
 
     Returns
     -------
     float
-        Proportional spread estimate (0.01 = 1%). NaN if fewer than 2
+        Proportional spread estimate (0.01 = 1%). Under the default
+        (``clip_negative=False``), the returned value is the mean of the
+        signed two-day estimates — callers that want the paper's reported
+        spread should wrap it with ``max(0, ·)``. NaN if fewer than 2
         observations or if no valid two-day windows remain.
     """
     # open accepted for signature compatibility with edge() / roll() /

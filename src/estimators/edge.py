@@ -54,7 +54,12 @@ def edge(
     - `close`: array-like
         Vector of close prices sorted in ascending order of the timestamp.
     - `sign`:
-        Whether to return signed estimates.
+        If True, return ``sign(s2) * sqrt(|s2|)``, the signed root used for
+        comparing intermediate values against the bidask oracle. The default
+        ``sign=False`` returns ``sqrt(max(s2, 0))``, Ardia-Guidotti-Kroencke
+        (2024, Eq. 26) applied to the final estimate — a negative squared
+        spread is reported as zero, not as the positive root of its
+        absolute value.
 
     Returns
     -------
@@ -63,10 +68,9 @@ def edge(
     """
     s2 = edge_moments(open, high, low, close).s2
 
-    # compute signed root
-    s = np.sqrt(np.abs(s2))
     if sign:
-        s *= np.sign(s2)
-
-    # return the spread
-    return float(s)
+        # Signed root: keeps the sign of s2 so the oracle comparison against
+        # bidask (which uses sqrt(|s2|) throughout) can match bit-for-bit.
+        return float(np.sign(s2) * np.sqrt(np.abs(s2)))
+    # Paper convention (Eq. 26): treat a negative s2 as zero.
+    return float(np.sqrt(max(s2, 0.0))) if np.isfinite(s2) else float(s2)

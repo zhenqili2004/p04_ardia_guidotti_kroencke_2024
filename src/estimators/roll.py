@@ -22,7 +22,8 @@ consecutive log price changes identifies the effective spread S:
 Hence the sample estimator:
 
     S_Roll = 2 * sqrt(-Cov(Δc_t, Δc_{t-1}))    if Cov < 0
-           = NaN                                 otherwise
+           = 0                                   if Cov ≥ 0 (defined but
+                                                 the implied S² is ≤ 0)
 
 The output is a proportional spread (0.01 = 1%).
 
@@ -54,9 +55,12 @@ def roll(open: _Vec, high: _Vec, low: _Vec, close: _Vec) -> float:
     Returns
     -------
     float
-        Proportional spread estimate (0.01 = 1%). NaN if sample serial
-        covariance of log-returns is non-negative (Roll's estimator is
-        undefined in that case) or if fewer than 3 observations.
+        Proportional spread estimate (0.01 = 1%). 0.0 if the sample serial
+        covariance of log-returns is non-negative — Roll's estimator is
+        defined there but the implied S² is ≤ 0, so Ardia-Guidotti-Kroencke
+        (2024, Table 2) report these observations as zero rather than
+        dropping them. NaN only if the covariance itself is NaN
+        (degenerate data) or if there are fewer than 3 observations.
     """
     # open, high, low accepted for signature compatibility with edge() /
     # corwin_schultz() / abdi_ranaldo(); Roll (1984) uses only close.
@@ -72,6 +76,8 @@ def roll(open: _Vec, high: _Vec, low: _Vec, close: _Vec) -> float:
     # Sample autocovariance at lag 1 (ddof=1 to match the usual unbiased
     # estimator; ddof choice only affects small samples).
     cov = np.cov(dc[1:], dc[:-1], ddof=1)[0, 1]
-    if not np.isfinite(cov) or cov >= 0:
+    if not np.isfinite(cov):
         return np.nan
+    if cov >= 0:
+        return 0.0
     return float(2.0 * np.sqrt(-cov))
