@@ -18,6 +18,9 @@ Run `python src/simulations/monte_carlo.py` for a CI-friendly scale
 
 # Shim so direct-script invocation (`python src/simulations/monte_carlo.py`)
 # finds sibling top-level modules (estimators, settings, simulations.*).
+# Imports below the shim are necessarily after an executable statement,
+# which trips E402. Suppressed via per-file ignore in ruff.toml so this
+# file has no scattered per-line noqa.
 import sys
 from pathlib import Path
 

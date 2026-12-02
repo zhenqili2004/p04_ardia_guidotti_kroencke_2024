@@ -199,11 +199,6 @@ def load_CRSP_index_files(data_dir=DATA_DIR):
     return df
 
 
-def _demo():
-    df_msf = load_CRSP_monthly_file(data_dir=DATA_DIR)
-    df_msix = load_CRSP_index_files(data_dir=DATA_DIR)
-
-
 if __name__ == "__main__":
     df_msf = pull_CRSP_monthly_file(start_date=START_DATE, end_date=END_DATE)
     path = Path(DATA_DIR) / "CRSP_monthly_stock.parquet"
