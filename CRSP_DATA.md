@@ -27,11 +27,11 @@ credentials are configured separately.
 
 | Decision | Implemented rule | Basis |
 |---|---|---|
-| Empirical window | May 1, 1993–December 31, 2021; 344 months | Paper §4.1 |
+| Empirical window | May 1, 1993–December 31, 2021; 344 months | JFE §5.1 |
 | Lag buffer | Extract April 1993 too; exclude it from all reported coverage and monthly output | Project choice for boundary sensitivity |
 | Actual source | WRDS `crsp.dsf` and `crsp.dsenames` | Verified access and completed extraction |
 | Source selection | Prefer a complete legacy schema; fall back to complete CIZ; never mix source families within a cache | Project choice; CIZ has not been verified live |
-| Universe | Historical share codes 10/11 and exchange codes 1/2/3 (NYSE, AMEX, NASDAQ) | Paper §4.1 |
+| Universe | Historical share codes 10/11 and exchange codes 1/2/3 (NYSE, AMEX, NASDAQ) | JFE §5.1 |
 | Security key | PERMNO; preserve PERMCO but do not aggregate securities by company | Project panel definition |
 | History join | Match PERMNO/date within inclusive `namedt`–`nameendt`; no expired identifier carry-forward | Date-valid history |
 | History checks | Stop on duplicate daily keys, missing keys, overlapping or reversed history intervals; no silent deduplication | Project integrity checks |
@@ -65,8 +65,8 @@ Apply historical classification, common-share and exchange filters, then:
 |---|---|---|
 | Negative OHLC price | Set estimator-facing field to missing; never take its absolute value | Paper's quote-price convention |
 | Zero or nonfinite OHLC price | Set to missing | Project safeguard for log prices |
-| Missing H, L or C | Exclude the daily row from cleaned prices | Paper §4.1 |
-| L > H, C outside [L,H], or observed O outside [L,H] | Exclude the daily row | Paper §4.1 |
+| Missing H, L or C | Exclude the daily row from cleaned prices | JFE §5.1 |
+| L > H, C outside [L,H], or observed O outside [L,H] | Exclude the daily row | JFE §5.1 |
 | Missing O but valid HLC | Retain row, flag missing O; no filling | Preserve HLC information and estimator-specific availability |
 | Small number of days | Retain; no arbitrary minimum of 20 or other monthly count cutoff | Paper gives no such screen; estimator computability governs |
 | Zero volume | Retain if prices pass; no added positive-volume screen | No corresponding paper screen established |
@@ -131,9 +131,16 @@ available when otherwise computable. Zero-factor causes remain unverified.
   the final average at zero. Use `2*tanh(alpha/2)` for the spread transformation.
   This is CS, not the CS2 variant that clips each daily contribution. No opens required.
 
-Final zero truncation follows the paper (§2.2). Negative intermediates are saved,
+Final zero truncation follows the paper (JFE §3.2, Eq. (26)). Negative intermediates are saved,
 not discarded. Squared fields have **proportion-squared** units; `cs_signed`
 is a spread, not a squared spread. Estimated spreads are not capped or winsorized.
+
+The coverage report's `zero_fraction_of_available` counts final zeros among
+available estimates: the paper's FNPE (non-positive estimate) definition,
+expressed as a fraction. Multiply by 100 for percent. Its denominator is each
+method's available CRSP months, so it is not the paper's matched common sample.
+`*_negative` instead counts **strictly negative** intermediates and excludes
+exact zeros; do not label that flag's frequency FNPE.
 
 Each method has a `*_status` and `*_negative` flag. Status is `ok` or one of
 `no_clean_rows`, `invalid_price_factor`, `insufficient_pairs`,
@@ -159,7 +166,7 @@ proportions (0.0001 bp). These comparisons measure convention sensitivity, not a
   snapshot. `n_cusips`/`n_tickers` count distinct identifiers in retained daily rows;
   `exchange_code` is their last exchange. Use daily history for date-specific matching.
 - `last_observed_size.parquet` saves each security's final size observation within
-  our bounded panel. The paper uses last-listing-date size (§4.4–4.5); equivalence
+  our bounded panel. The paper uses last-listing-date size (JFE §5.4–5.5); equivalence
   is unresolved. No monthly rebalanced deciles, post-2021 data or size groups
   have been introduced.
 
@@ -233,12 +240,22 @@ below 1.24e-15. See [CRSP_MONTHLY.md](CRSP_MONTHLY.md) for validation details.
 These checks do not establish TAQ identifier matches or independent vendor agreement.
 
 Paper Table 3 has **1,637,621 matched stock-months** and additional component
-estimators; our four-method CRSP common sample is different. TAQ matching,
-benchmark accuracy, exact size groups, original empirical window/adjustment
-conventions and data-vintage equivalence remain unverified. Whether the authors
-filter daily CRSP inputs through TAQ before estimation is also unresolved.
-Do not tune our filters to match aggregate table values. The extension and
-Part C are outside this implementation; Part A simulations were not rerun.
+estimators; our four-method CRSP common sample is different. The original
+empirical window/adjustment conventions, exact size-date equivalence and
+vendor-vintage equivalence remain unverified. Whether the authors filter daily
+CRSP inputs through TAQ before estimation is also unresolved. Do not tune
+filters to match aggregate table values. Part A simulations were not rerun.
+
+**Downstream update:** [Part C PR #4](https://github.com/zhenqili2004/p04_ardia_guidotti_kroencke_2024/pull/4)
+now implements matching and reports 874,583 common stock-months for October 2003–
+December 2021, 98.75% benchmark coverage and 99.98% PERMNO agreement among
+matches covered by WRDS's independent link. These are teammate-reported results,
+not a new local reproduction. PR #4 was merged into this branch on December 2;
+see [TAQ_BENCHMARK.md](TAQ_BENCHMARK.md) for its matching, benchmark, size-group
+choices and limitations. The yearly link-agreement table and cache fixes are
+tracked separately in [PR #11](https://github.com/zhenqili2004/p04_ardia_guidotti_kroencke_2024/pull/11).
+This Part B output
+continues to preserve the CRSP-only universe; Part C applies the matched sample.
 
 ## 8. Reproduce locally and share through Git
 
@@ -251,9 +268,21 @@ to ignore rules before staging. Git ignore rules do not protect arbitrary paths.
 
 From the repo root, use an environment with `environment.yml` dependencies.
 The completed run used the existing `finm` environment; the separately named
-project environment has not been tested. Configure your own `WRDS_USERNAME`
-and matching `~/.pgpass` entry; neither file belongs in Git. The extractor can
-also obtain a username from a matching passfile entry if configuration omits it.
+project environment has not been tested. `psycopg2-binary>=2.9,<2.10` is declared
+explicitly because the daily extractor imports it directly (the same range as
+the installed `wrds` dependency).
+
+Configure `WRDS_USERNAME` in your local `.env` and a matching libpq password file:
+`~/.pgpass` on Unix/macOS, `%APPDATA%\postgresql\pgpass.conf` on Windows, or a
+file selected by `PGPASSFILE`. The daily and TAQ extractors do not prompt for
+passwords. If you initialize the file through the older `wrds` monthly pull,
+accept its prompt to save the password. Keep credentials out of Git.
+
+Username fallback in `connect()` currently reads **only `~/.pgpass`**. Windows
+users, and anyone using only a custom `PGPASSFILE`, should explicitly set
+`WRDS_USERNAME`; libpq can still obtain the password from its normal platform
+or configured path. We have documented this limitation without changing
+credential lookup behavior.
 
 ```bash
 # Access/schema check only; writes inventory, does not pull the price panel.
@@ -282,8 +311,12 @@ is not evidence of bad credentials; capture the exact error before changing setu
 
 ## Sources
 
-- Local working paper `../ssrn-3892335.pdf`: §2.2 (final truncation), §4.1
-  (sample/cleaning, PDF pp. 23–24), §4.4–4.5 (size groups), Table 3 (matched sample).
+- Published [JFE paper, volume 161, article 103916](https://doi.org/10.1016/j.jfineco.2024.103916):
+  §3.2, Eq. (26) (final truncation), §5.1 (sample/cleaning), §5.4–5.5
+  (size groups), Table 3 (matched sample). Unqualified section citations above
+  use this published numbering.
+- Local SSRN working paper `../ssrn-3892335.pdf`: the corresponding sections
+  are §2.2, §4.1 (PDF pp. 23–24), and §4.4–4.5. Its numbering differs from JFE.
 - [Authors' package](https://github.com/eguidotti/bidask): estimator reference,
   not confirmation of the paper's full empirical preprocessing.
 - [Replication archive](https://doi.org/10.7910/DVN/G8DPBM): identified but its

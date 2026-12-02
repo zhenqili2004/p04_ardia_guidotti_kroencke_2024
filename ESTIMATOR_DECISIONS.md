@@ -39,7 +39,7 @@ unfiltered CRSP array directly. All spread outputs are proportions:
 The original local `edge(..., sign=False)` returns `sqrt(abs(s2))`. The signed
 option returns `sign(s2) * sqrt(abs(s2))`. Thus, the default turns a negative
 squared-spread estimate into a positive spread. That is different from the
-paper's final zero-truncation convention (§2.2).
+paper's final zero-truncation convention (JFE §3.2, Eq. (26)).
 
 Part B retains all three representations:
 
@@ -81,6 +81,26 @@ original scalar guard says three prices, but three produce only one pair and
 an undefined sample covariance. The paper's statement of at least three daily
 observations does not settle the covariance/window detail; this remains a
 paper-alignment question, not grounds for inserting a zero or changing `ddof`.
+
+**What pins down these choices?** The pinned `reference_bidask/roll.R` computes
+`-4 * n/(n-1) * (mean(r1*r2) - mean(r1)*mean(r2))`, the sample-covariance
+normalization on our complete HLC inputs. Two usable return pairs are needed
+for that normalization. Final zero truncation comes from JFE §3.2, Eq. (26),
+not from the package's unsigned default (which takes an absolute value).
+The package accepts a window but does not establish how the paper partitions
+calendar months or supplies preceding closes. Our within-month baseline and
+`boundary_` sensitivity therefore remain explicit project choices.
+
+Part C's [review of PR #3](https://github.com/zhenqili2004/p04_ardia_guidotti_kroencke_2024/pull/3#pullrequestreview-6120880684)
+reports Roll correlations above the paper by about 5–12 percentage points
+across its subperiods. That alone does not identify a formula error: the
+finite-sample normalization is reference-backed, zero truncation is paper-backed,
+and month-boundary construction is unverified. A fixed `ddof` scaling across
+all observations would not change Pearson correlation; varying pair counts
+can change relative scaling. Sample, window and benchmark differences should
+be compared on identical keys before attributing the gap. Keep the current
+formula and compare saved `boundary_roll`/`gap_roll` against the same HJ sample
+in Part C; this diagnostic has not been run locally.
 
 ### Corwin–Schultz: clipping order and overnight correction
 
@@ -124,6 +144,15 @@ uses four times the mean of valid terms. The current batch follows the
 executable mean and pinned reference, not that displayed denominator. This
 documentation issue has not been edited in Part A.
 
+### FNPE is not the strictly-negative flag
+
+`*_negative` means an intermediate is strictly below zero. The paper's FNPE
+includes exact zeros as well. `zero_fraction_of_available` in the coverage
+report implements that non-positive definition after final truncation, as a
+fraction on each method's available sample. Use the matched common-sample
+zeros when constructing the paper's FNPE; do not substitute negative flags
+or treat the CRSP-only denominator as the Table 3 denominator.
+
 ## 3. Input and window choices that also change estimates
 
 Correct formula arithmetic does not establish that the paper supplied the
@@ -155,7 +184,7 @@ methods; CS has its specific correction described above.
 
 | Issue | Evidence in the repository | Consequence / next review |
 |---|---|---|
-| Independent EDGE implementation | `edge.py` describes its numeric logic as identical to upstream; the batch follows that algebra | Numerical agreement is not evidence of an independent derivation from the paper. Verify the course deliverable separately. |
+| Independent EDGE implementation | After merged #10, `edge.py` wraps the upstream-adapted `edge_moments.py`; the batch follows that algebra | Numerical agreement is not evidence of an independent derivation from the paper. Verify the course deliverable separately. |
 | Simulation defaults differ from Part B | `monte_carlo.py` calls scalar EDGE, Roll and CS with default arguments | EDGE uses modulus; Roll drops nonnegative covariance; CS lacks overnight correction and clips daily. Review and align definitions before claiming paper simulation replication. |
 | Simulation missingness affects metrics | `bias_rmse()` removes `NaN` estimates separately by method and reports `n_valid` | Roll's defined negative cases are excluded under current defaults. Review availability and metric samples, especially as trading frequency declines. |
 | Additional component estimators | Current empirical pipeline produces EDGE, AR, CS and Roll only | Full corresponding paper tables/columns also require CHL, OHL, CHLO and OHLC; four core methods do not reproduce every column. |
@@ -180,15 +209,32 @@ cover missing inputs, degeneracy, split scaling, boundaries and gaps.
 stock-month or an author implementation of our alternative window definitions.
 The reference is a pinned package version, not a verified copy of the exact
 publication workflow. Agreement does not establish identical CRSP vintage,
-daily filtering, TAQ matching, size groups or benchmark accuracy. The saved
-panel has not yet been validated against TAQ effective spreads.
+daily filtering, TAQ matching, size groups or benchmark accuracy. Downstream
+[Part C PR #4](https://github.com/zhenqili2004/p04_ardia_guidotti_kroencke_2024/pull/4)
+has now reported real-data TAQ validation using this panel. Those results were
+not independently rerun here. PR #4 is now merged into this branch; see
+[TAQ_BENCHMARK.md](TAQ_BENCHMARK.md) for the shorter benchmark window and
+explicit deviations. Its remaining validation-table/cache corrections are
+tracked in [PR #11](https://github.com/zhenqili2004/p04_ardia_guidotti_kroencke_2024/pull/11).
 
 **Next review priorities:** reconcile Part A's transformation/CS/Roll choices
 and independent-derivation requirement; rerun affected simulations if definitions
 change; add component estimators only if required by the chosen replication
 targets; and keep empirical preprocessing assumptions explicit until stronger
 evidence becomes available. Do not change assumptions merely to match Table 3
-aggregate statistics. Part C remains separately planned.
+aggregate statistics. Part C's benchmark and comparisons were integrated through
+PR #4; preserve the column interfaces it already consumes.
 
-This note records the current implementation; writing it did not rerun tests
-or simulations, change estimator code, or download data.
+Merged [PR #10](https://github.com/zhenqili2004/p04_ardia_guidotti_kroencke_2024/pull/10)
+exposes `edge_moments` without changing scalar EDGE's default conversion.
+Open [PR #13](https://github.com/zhenqili2004/p04_ardia_guidotti_kroencke_2024/pull/13)
+addresses scalar/simulation conventions and reference tests. The differences
+listed above describe the code currently integrated here; do not assume all
+are resolved until that follow-up is reviewed, merged and checked, including
+its CS overnight-adjustment implementation.
+The team has agreed to add OHL/CHL/OHLC/CHLO to the monthly panel in a separate
+follow-up, after which Part C can expand its method list. Neither that addition
+nor a scalar/simulation rewrite is included in this review revision.
+
+The review revision changes no monthly estimator arithmetic and downloads no
+market data. Offline verification is recorded in [CRSP_MONTHLY.md](CRSP_MONTHLY.md).

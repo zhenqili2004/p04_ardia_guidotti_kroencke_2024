@@ -88,3 +88,28 @@ split check (PERMNO 14593, August 28–31, 2020) confirmed dividing by CFACPR ga
 about $124.81 before and $129.04 after the factor changed from four to one.
 This checks adjustment direction for that case; it is not external validation
 or an explanation of the 11 securities with zero factors.
+
+## PR #3 review revision
+
+Part B tasks now express ordering solely through `file_dep`/`targets`.
+The monthly report explicitly depends on `crsp_monthly/validation.json`;
+its validation must succeed before the report runs. A new offline task-graph
+test uses the actual task definitions with temporary placeholder outputs to
+check ordering, cached reruns and validation-triggered rebuilding, without
+connecting to WRDS or replacing existing data. The 24-test count above refers
+to the original run, before this additional test.
+
+The branch incorporates merged main changes, including CI on every push/PR and
+the explicit Ruff rule set. Empirical formulas and Part C's consumed column
+names are unchanged. Part C (#4) and current main (including #10's EDGE-moments
+refactor) are now integrated into this branch. The review response and remaining
+follow-ups are recorded in [docs_src/PR3_REVIEW.md](docs_src/PR3_REVIEW.md).
+ChartBook registration and the larger estimator changes remain separate.
+
+December 2 integrated-branch verification (including merged Part C and EDGE
+moments): **183 passed, one WRDS-dependent test deselected**. Python `bidask`
+2.1.0 and pinned Ruff 0.15.2 were supplied from a temporary validation directory,
+so the Python package comparisons ran this time. This supersedes the earlier
+local missing-package limitation; it does not imply a new empirical or R run.
+See the review record for commands, environment details and the single existing
+TAQ timedelta deprecation warning.
