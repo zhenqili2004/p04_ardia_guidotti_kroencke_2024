@@ -165,6 +165,17 @@ conda env create -f environment.yml
 conda activate p04_ardia_guidotti_kroencke_2024
 ```
 
+Set up credentials. Copy `.env.example` to `.env` and fill in
+`WRDS_USERNAME`:
+```bash
+cp .env.example .env     # on Windows: copy .env.example .env
+# then edit .env and set WRDS_USERNAME=<your WRDS username>
+```
+On the first `doit pull` run, WRDS will prompt once for your password
+and cache it in `~/.pgpass` (Unix / macOS) or
+`%APPDATA%\postgresql\pgpass.conf` (Windows). Without `WRDS_USERNAME`
+the CRSP pull task fails before anything else runs.
+
 Finally, run the project tasks:
 ```bash
 doit
