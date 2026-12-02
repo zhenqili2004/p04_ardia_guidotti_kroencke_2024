@@ -18,6 +18,10 @@ With every switch off it returns exactly what `simulate_ohlc` returns for
 the same generator state (same draws, same order), so it nests the
 replication's Monte Carlo. Bars are built by the same `extract_ohlc`.
 
+Adapted from bidask (https://github.com/eguidotti/bidask), (c) 2024
+Emanuele Guidotti, MIT License; see estimators/LICENSE-bidask.txt. The
+draws extend those of `simulate_ohlc`, a port of r/R/sim.R.
+
 Time slots and trades
 ---------------------
 Each bar has `trades` time slots (390 = one per minute), and each slot has
