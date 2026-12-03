@@ -167,10 +167,10 @@ def test_cs_averages_two_day_estimates_before_the_reset(noisy_bars):
         b.Open, b.High, b.Low, b.Close, overnight_adjust=True, clip_negative=False
     )
     window_clipped = corwin_schultz(
-        b.Open, b.High, b.Low, b.Close, overnight_adjust=True
+        b.Open, b.High, b.Low, b.Close, overnight_adjust=True, clip_negative=True
     )
     assert est["CS"] == (max(raw, 0.0), raw <= 0)
-    # Clipping each window first (the module default) would bias CS up.
+    # Clipping each window first (the module default before #13) would bias CS up.
     assert est["CS"][0] < window_clipped
 
 
@@ -178,9 +178,23 @@ def test_cs_averages_two_day_estimates_before_the_reset(noisy_bars):
 def test_roll_is_zero_when_the_serial_covariance_is_not_negative():
     # Accelerating prices: returns rise steadily, so their serial covariance > 0.
     close = np.exp(np.cumsum(np.linspace(0.001, 0.01, 40)))
-    assert np.isnan(roll(close, close, close, close))
+    r = roll(close, close, close, close)
+    assert np.isnan(r) or r == 0.0  # NaN before #13, 0.0 after it
     est, _ = ex.estimate_spreads(close, close * 1.001, close * 0.999, close)
     assert est["Roll"] == (0.0, True)
+
+
+@pytest.mark.filterwarnings(r"ignore:mean\(x1\).*is not positive:RuntimeWarning")
+@pytest.mark.parametrize(
+    "reported, expected",
+    [(np.nan, (0.0, True)), (0.0, (0.0, True)), (0.02, (0.02, False))],
+)
+def test_roll_flag_holds_under_both_conventions(monkeypatch, reported, expected):
+    """roll() reports a non-negative covariance as NaN (before #13) or 0 (after)."""
+    monkeypatch.setattr(ex, "roll", lambda *prices: reported)
+    close = np.exp(np.cumsum(np.linspace(0.001, 0.01, 40)))
+    est, _ = ex.estimate_spreads(close, close * 1.001, close * 0.999, close)
+    assert est["Roll"] == expected
 
 
 def test_spread_x1_matches_the_diagnostics(noisy_bars):
@@ -236,8 +250,12 @@ def test_summary_of_spread_estimates_by_hand():
     assert e["mean"] == pytest.approx(0.022 / 3)
     assert e["median"] == pytest.approx(0.010)
     # sd across trials of the defined estimates (n - 1 in the denominator).
-    assert e.sd == pytest.approx(np.sqrt((0.010 - 0.022 / 3) ** 2 + (0.012 - 0.022 / 3) ** 2
-                                         + (0.0 - 0.022 / 3) ** 2) / np.sqrt(2))
+    assert e.sd == pytest.approx(
+        np.sqrt(
+            (0.010 - 0.022 / 3) ** 2 + (0.012 - 0.022 / 3) ** 2 + (0.0 - 0.022 / 3) ** 2
+        )
+        / np.sqrt(2)
+    )
     assert e.bias_open_close == pytest.approx((0.0 + 0.002 - 0.010) / 3)
     assert e.rmse_open_close == pytest.approx(np.sqrt((0.0 + 0.002**2 + 0.010**2) / 3))
     assert e.bias_all == pytest.approx((-0.001 + 0.001 - 0.011) / 3)
