@@ -1,14 +1,18 @@
 """
 EDGE: Efficient Discrete Generalized Estimator of bid-ask spreads.
 
-Numeric results are bit-identical to upstream. The input parameters are
-annotated with `_Vec` (`Any`, see below) instead of upstream's `np.array`,
-which is a function, not a type, and triggers Pyright errors.
+``edge()`` is a thin wrapper around ``edge_moments()`` that returns
+``sqrt(|s2|)`` (``sign=False``) or ``sign(s2) * sqrt(|s2|)`` (``sign=True``),
+bit-identical to the upstream bidask package. This matches ``edge_rolling``
+and ``edge_expanding`` so the three functions behave consistently.
 
-The moment conditions themselves are computed in `edge_moments.py` (moved
-there unchanged), so that EDGE is computed in one place and the extension's
-diagnostics can reuse the per-bar moments. `edge()` only takes the signed
-root of the squared spread that `edge_moments()` returns.
+For the Ardia-Guidotti-Kroencke (2024) paper's final-estimate convention
+(Eq. 26, "the square root of the final estimate, with negative estimates
+set to zero"), call ``paper_spread(edge(..., sign=True))`` instead. See
+``paper_spread`` below. The paper's §3.2 notes that ``sqrt(|s2|)`` (the
+bidask default) is a consistent alternative and is chosen for the paper
+"only for comparability with prior studies"; this module exposes both
+conventions and lets each caller decide.
 
 Adapted from bidask (https://github.com/eguidotti/bidask), (c) 2024
 Emanuele Guidotti, MIT License; see LICENSE-bidask.txt in this folder.
@@ -54,19 +58,52 @@ def edge(
     - `close`: array-like
         Vector of close prices sorted in ascending order of the timestamp.
     - `sign`:
-        Whether to return signed estimates.
+        If True, return ``sign(s2) * sqrt(|s2|)``. If False (default), return
+        ``sqrt(|s2|)``. Both branches are bit-identical to the upstream
+        bidask package so ``edge_rolling`` / ``edge_expanding`` and the
+        bidask oracle tests stay simple.
 
     Returns
     -------
     float
         The spread estimate. A value of 0.01 corresponds to a spread of 1%.
+
+    Notes
+    -----
+    For the paper's Eq. (26) convention (negative squared spreads reported
+    as zero), wrap the result with ``paper_spread``::
+
+        from estimators import edge, paper_spread
+        spread = paper_spread(edge(o, h, l, c, sign=True))
     """
     s2 = edge_moments(open, high, low, close).s2
 
-    # compute signed root
+    # Bit-identical to upstream bidask: sqrt(|s2|), optionally signed.
     s = np.sqrt(np.abs(s2))
     if sign:
         s *= np.sign(s2)
 
-    # return the spread
     return float(s)
+
+
+def paper_spread(signed_root: float) -> float:
+    """Apply Ardia-Guidotti-Kroencke (2024, Eq. 26) to a signed-root spread.
+
+    The paper reports a negative squared-spread estimate as zero (JFE §3.2):
+    ``S_hat = sqrt(max(s2, 0))``. Given the signed root
+    ``sign(s2) * sqrt(|s2|)`` (what ``edge(..., sign=True)`` or any of the
+    four DGE building blocks from ``edge_moments`` return), this reduces to
+    ``max(0, signed_root)`` — the signed root of a negative s2 is itself
+    negative, so flooring the signed root at zero is equivalent to flooring
+    s2 at zero and then taking the non-negative root.
+
+    This single function is the one place in the repository that implements
+    Eq. (26). Monte Carlo (``monte_carlo.py``) and anything downstream that
+    wants the paper's number should call it rather than reimplementing the
+    ``max(0, ·)``.
+
+    NaN propagates.
+    """
+    if np.isnan(signed_root):
+        return float(signed_root)
+    return float(max(0.0, signed_root))
