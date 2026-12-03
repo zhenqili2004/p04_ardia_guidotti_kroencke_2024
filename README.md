@@ -185,21 +185,6 @@ And that's it!
 
 ### Other commands
 
-#### Unit Tests and Doc Tests
-
-You can run the unit test, including doctests, with the following command:
-```
-pytest --doctest-modules
-```
-
-You can build the documentation with:
-```
-rm ./src/.pytest_cache/README.md
-jupyter-book build -W ./
-```
-Use `del` instead of rm on Windows
-
-
 #### Setting Environment Variables
 
 You can [export your environment variables](https://stackoverflow.com/questions/43267413/how-to-set-environment-variables-from-env-file)
