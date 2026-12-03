@@ -17,3 +17,4 @@ select = ["E4", "E7", "E9", "F"]
 # `python src/extension/<script>.py` finds the sibling packages.
 "src/extension/experiments.py" = ["E402"]
 "src/extension/verdicts.py" = ["E402"]
+"src/extension/make_exhibits.py" = ["E402"]
