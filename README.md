@@ -176,6 +176,19 @@ typed by hand. `chartbook.toml` registers the summaries, the verdicts, the figur
 
 ## Quick Start
 
+For **Part B's CRSP panel**, start with [CRSP_DATA.md](CRSP_DATA.md): sample,
+cleaning, historical identifiers, monthly estimation decisions, column meanings,
+coverage, reproduction commands and Git/data handling. Production code is Python;
+[CRSP_MONTHLY.md](CRSP_MONTHLY.md) records implementation and optional R validation.
+Run `python -m doit crsp_coverage` for daily inputs and
+`python -m doit crsp_monthly_report` for monthly estimates. These are CRSP-only
+outputs; paper-specific preprocessing assumptions are identified in the guide.
+
+For **Part C's TAQ benchmark** (HJ effective spreads, the CRSP–TAQ panel,
+Table 3 and Figures 4–5), see [TAQ_BENCHMARK.md](TAQ_BENCHMARK.md). After Part B's
+monthly estimates exist, run `python -m doit crsp_taq_report taq_validation`.
+The existing `pull:crsp_stock` task is separate monthly-data code.
+
 The quickest way to run code in this repo is to use the following steps.
 
 You must have TexLive (or another LaTeX distribution) installed on your computer and available in your path.
@@ -191,6 +204,17 @@ conda env create -f environment.yml
 conda activate p04_ardia_guidotti_kroencke_2024
 ```
 
+Set up credentials. Copy `.env.example` to `.env` and fill in
+`WRDS_USERNAME`:
+```bash
+cp .env.example .env     # on Windows: copy .env.example .env
+# then edit .env and set WRDS_USERNAME=<your WRDS username>
+```
+On the first `doit pull` run, WRDS will prompt once for your password
+and cache it in `~/.pgpass` (Unix / macOS) or
+`%APPDATA%\postgresql\pgpass.conf` (Windows). Without `WRDS_USERNAME`
+the CRSP pull task fails before anything else runs.
+
 Finally, run the project tasks:
 ```bash
 doit
@@ -199,21 +223,6 @@ And that's it!
 
 
 ### Other commands
-
-#### Unit Tests and Doc Tests
-
-You can run the unit test, including doctests, with the following command:
-```
-pytest --doctest-modules
-```
-
-You can build the documentation with:
-```
-rm ./src/.pytest_cache/README.md
-jupyter-book build -W ./
-```
-Use `del` instead of rm on Windows
-
 
 #### Setting Environment Variables
 
@@ -275,8 +284,9 @@ via `.env`:
 
 `settings.py` is the single source of truth for these paths and for analysis
 constants like `START_DATE` / `END_DATE` / `TAQ_START_DATE`. Dates are *not*
-read from `.env` — two collaborators building the same commit must get the
-same bytes.
+read from `.env`. The same commit fixes the analysis window and method, but
+fresh vendor downloads can differ after historical revisions. Preserve the raw
+cache and its extraction manifest when comparing results across collaborators.
 
 Of course, the _data directory and _output directory can be kept elsewhere on the
 machine. To make this easy, I always include the ability to customize these
