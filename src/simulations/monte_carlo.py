@@ -34,19 +34,30 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from estimators import abdi_ranaldo, corwin_schultz, edge, roll
+from estimators import abdi_ranaldo, corwin_schultz, edge, paper_spread, roll
 from settings import config
 from simulations.simulator import simulate_ohlc
 
+
+def _edge(df) -> float:
+    """EDGE with the paper's convention (Eq. 26) applied to the final estimate.
+
+    ``edge(sign=False)`` returns ``sqrt(|s2|)`` (upstream bidask default);
+    ``paper_spread`` floors the signed root at zero to match the paper's
+    reported spread.
+    """
+    return paper_spread(edge(df.Open, df.High, df.Low, df.Close, sign=True))
+
+
 def _cs(df) -> float:
     """CS with the paper's conventions: overnight-adjusted, signed mean of
-    two-day values, then ``max(0, ·)`` applied at the final step (Eq. 26)."""
+    two-day values, then ``paper_spread`` (Eq. 26) applied to the mean."""
     signed = corwin_schultz(df.Open, df.High, df.Low, df.Close, overnight_adjust=True)
-    return signed if np.isnan(signed) else max(0.0, signed)
+    return paper_spread(signed)
 
 
 ESTIMATORS = {
-    "EDGE": lambda df: edge(df.Open, df.High, df.Low, df.Close),
+    "EDGE": _edge,
     "Roll": lambda df: roll(df.Open, df.High, df.Low, df.Close),
     "CS": _cs,
     "AR": lambda df: abdi_ranaldo(df.Open, df.High, df.Low, df.Close),

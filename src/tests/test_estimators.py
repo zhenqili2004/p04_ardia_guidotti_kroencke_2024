@@ -42,6 +42,7 @@ from estimators import (
     edge,
     edge_expanding,
     edge_rolling,
+    paper_spread,
     roll,
 )
 
@@ -80,15 +81,7 @@ def test_edge():
 @pytest.mark.parametrize("sign", [True, False])
 @pytest.mark.parametrize("step", [1, 2, 5, 10])
 def test_edge_rolling(window: int, step: int, sign: bool):
-    """Rolling vectorized implementation must match the per-window loop.
-
-    ``edge_rolling`` keeps upstream's ``sqrt(|s2|)`` convention so its
-    bidask oracle test stays load-bearing; ``edge(sign=False)`` was
-    switched to the paper's ``sqrt(max(s2, 0))`` by the A1 fix. To compare
-    them, call ``edge(sign=True)`` per window (which gives
-    ``sign(s2) * sqrt(|s2|)``, unchanged) and strip the sign when the
-    rolling call also strips it.
-    """
+    """Rolling vectorized implementation must match the per-window loop."""
     rolling_estimates = edge_rolling(df=df, window=window, step=step, sign=sign)
     assert isinstance(rolling_estimates, pd.Series)
 
@@ -96,17 +89,17 @@ def test_edge_rolling(window: int, step: int, sign: bool):
     for t in range(0, len(df), step):
         t1 = t + 1
         t0 = t1 - window
-        if t0 >= 0:
-            signed = edge(
+        expected_estimates.append(
+            edge(
                 df.Open.values[t0:t1],
                 df.High.values[t0:t1],
                 df.Low.values[t0:t1],
                 df.Close.values[t0:t1],
-                sign=True,
+                sign=sign,
             )
-            expected_estimates.append(signed if sign else abs(signed))
-        else:
-            expected_estimates.append(np.nan)
+            if t0 >= 0
+            else np.nan
+        )
 
     np.testing.assert_allclose(
         actual=rolling_estimates,
@@ -120,29 +113,24 @@ def test_edge_rolling(window: int, step: int, sign: bool):
 @pytest.mark.parametrize("min_periods", [0, 1, 2, 3, 42, 1000])
 @pytest.mark.parametrize("sign", [True, False])
 def test_edge_expanding(min_periods: int, sign: bool):
-    """Expanding vectorized implementation must match the per-window loop.
-
-    Same ``sign=True`` + optional ``abs`` approach as the rolling test; see
-    its docstring for why this compares to ``edge(sign=True)`` instead of
-    ``edge(sign=sign)``.
-    """
+    """Expanding vectorized implementation must match the per-window loop."""
     expanding_estimates = edge_expanding(df=df, min_periods=min_periods, sign=sign)
     assert isinstance(expanding_estimates, pd.Series)
 
     expected_estimates = []
     for t in range(0, len(df)):
         t1 = t + 1
-        if t1 >= min_periods:
-            signed = edge(
+        expected_estimates.append(
+            edge(
                 df.Open.values[0:t1],
                 df.High.values[0:t1],
                 df.Low.values[0:t1],
                 df.Close.values[0:t1],
-                sign=True,
+                sign=sign,
             )
-            expected_estimates.append(signed if sign else abs(signed))
-        else:
-            expected_estimates.append(np.nan)
+            if t1 >= min_periods
+            else np.nan
+        )
 
     np.testing.assert_allclose(
         actual=expanding_estimates,
@@ -313,6 +301,47 @@ def test_abdi_ranaldo_nonpositive_inner_returns_zero():
     """
     got = abdi_ranaldo([0, 0], [2.0, 4.0], [1.0, 2.0], [2.0, 10.0])
     assert got == 0.0
+
+
+# --- 3c. paper_spread and the Monte Carlo wiring ----------------------------
+# edge() returns the bidask convention (sqrt(|s2|)); the paper's Eq. (26)
+# convention lives in paper_spread. Monte Carlo must call paper_spread so
+# its EDGE column reports the paper's number, not the absolute-value one.
+
+
+def test_paper_spread_maps_negative_signed_root_to_zero():
+    """Equivalence of ``max(0, signed_root)`` with ``sqrt(max(s2, 0))``.
+
+    For any s2, the signed root is ``sign(s2) * sqrt(|s2|)``. If s2 < 0 the
+    signed root is negative, so ``max(0, ·)`` returns 0 = sqrt(max(s2, 0)).
+    If s2 >= 0, the signed root equals sqrt(|s2|) = sqrt(max(s2, 0)).
+    """
+    assert paper_spread(0.01) == 0.01
+    assert paper_spread(-0.02) == 0.0
+    assert paper_spread(0.0) == 0.0
+    # NaN propagates.
+    assert np.isnan(paper_spread(np.nan))
+
+
+def test_monte_carlo_edge_uses_paper_spread_on_negative_s2():
+    """MC's ESTIMATORS["EDGE"] must apply Eq. (26); flat bars give s2 < 0 easily.
+
+    Imports done inside the test to avoid making test_estimators.py depend
+    on the simulations module at import time.
+    """
+    from simulations.monte_carlo import ESTIMATORS  # noqa
+
+    # Construct a short OHLC series where edge_moments().s2 is negative, so
+    # bidask-convention sqrt(|s2|) returns a positive spread while the paper's
+    # sqrt(max(s2, 0)) returns 0. The flat-ish three-row input from test_edge
+    # is a documented edge() = NaN case; use a slice of the real fixture where
+    # s2 happens to go negative instead.
+    neg_slice = df.iloc[:10]
+    assert edge(neg_slice.Open, neg_slice.High, neg_slice.Low, neg_slice.Close, sign=True) < 0
+    # Bidask convention: positive.
+    assert edge(neg_slice.Open, neg_slice.High, neg_slice.Low, neg_slice.Close) > 0
+    # MC's EDGE column must be 0 (paper's convention via paper_spread).
+    assert ESTIMATORS["EDGE"](neg_slice) == 0.0
 
 
 # --- 3b. Argument / shape validation ----------------------------------------

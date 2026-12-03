@@ -23,19 +23,28 @@ For each two-day window (day t, day t+1), define:
     S_t = 2 (e^{α_t} - 1) / (1 + e^{α_t})      ≈ 2 α_t      for small α_t
 
 The sample spread is the mean of S_t over all valid two-day windows.
-Ardia, Guidotti & Kroencke (2024, Table 2 caption; §2.2) follow the paper's
-convention of applying the non-negativity transformation (Eq. 26) to the
-final estimate only; per-window clipping of each S_t biases the mean upward
-when some windows are negative. The caller — the Monte Carlo pipeline — is
-expected to apply ``max(0, ·)`` to the returned mean. ``clip_negative=True``
-restores the older per-window behaviour (CS 2012 footnote 10); the default
-is now ``False``.
+Ardia, Guidotti & Kroencke (2024, JFE §3.2 and Table 2 caption) apply the
+non-negativity transformation (Eq. 26) to the final estimate only; clipping
+each two-day S_t before averaging (the older CS 2012 footnote 10 variant,
+which bidask's reference `cs.R` exposes as ``method = "CS2"``) biases the
+mean upward when some windows are negative. The two orderings produce
+materially different numbers (on the paper's Table 2 Panel A design: ~1.03%
+vs ~1.75%). The caller — the Monte Carlo pipeline — is expected to apply
+``paper_spread`` (``max(0, ·)``) to the returned mean. ``clip_negative=True``
+restores the per-window behaviour; the default is now ``False``.
 
 The output is a proportional spread (0.01 = 1%).
 
 Overnight-return adjustment (CS Section 4) is not applied by default — set
 `overnight_adjust=True` to shift H_{t+1} and L_{t+1} by the overnight return
-inferred from close_t vs. {low_{t+1}, high_{t+1}}.
+inferred from close_t vs. {low_{t+1}, high_{t+1}}. Note that this scalar
+shifts **price levels**, whereas the pinned author R implementation
+(``src/tests/reference_bidask/cs.R`` on PR #3, which Part B's
+``monthly_batch.py`` mirrors) shifts **log prices** by
+``pmax(0, c_{t-1} - h_t) + pmin(0, c_{t-1} - l_t)``. The two agree on
+untruncated bars; for pre-adjusted CRSP daily data the numerical
+difference is small but not zero. Aligning this scalar with the author's
+convention is left as a follow-up.
 
 This implementation keeps a uniform signature `(open, high, low, close)` so
 it is drop-in interchangeable with `edge()` for Monte Carlo comparisons.
