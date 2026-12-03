@@ -373,9 +373,11 @@ def estimate_spreads(open, high, low, close) -> tuple[dict, object]:
     cs = corwin_schultz(o, h, low_, c, overnight_adjust=True, clip_negative=False)
     out["CS"] = (max(cs, 0.0), bool(cs <= 0)) if np.isfinite(cs) else (np.nan, False)
 
-    r = roll(o, h, low_, c)  # NaN when the serial covariance is >= 0
+    # A serial covariance >= 0 is reported by roll() as NaN before #13 and as
+    # 0.0 after it. Both are the paper's "reset to zero", so both set the flag.
+    r = roll(o, h, low_, c)
     if np.isfinite(r):
-        out["Roll"] = (r, False)
+        out["Roll"] = (r, bool(r == 0))
     elif c.size >= 3 and np.isfinite(np.log(c)).all():
         out["Roll"] = (0.0, True)
     else:
