@@ -45,6 +45,47 @@ def coverage_by_month(crsp, hj):
     return out
 
 
+def link_metrics(recon: pd.DataFrame) -> dict:
+    """Aggregate link reconciliation across years.
+
+    Returns ``agreement`` and ``coverage`` with the same denominators the
+    per-year table uses, so ``build_validation_table`` and this function
+    cannot drift apart. ``agreement`` is same_permno / in_wrds_link (the
+    denominator the paper's §5.1 agreement comparison implies: only matches
+    the WRDS link actually covers). ``coverage`` is in_wrds_link /
+    our_matches (the share of our matches the link reaches).
+    """
+    in_wrds = float(recon.in_wrds_link.sum())
+    our = float(recon.our_matches.sum())
+    return {
+        "agreement": float(recon.same_permno.sum() / in_wrds) if in_wrds else float("nan"),
+        "coverage": float(in_wrds / our) if our else float("nan"),
+    }
+
+
+def build_validation_table(
+    counts: pd.DataFrame, yearly_coverage: pd.DataFrame, recon: pd.DataFrame
+) -> pd.DataFrame:
+    """Combine per-year match counts, CRSP coverage, and link reconciliation.
+
+    ``link_agreement_%`` uses ``in_wrds_link`` as its denominator so the
+    per-year table and the aggregate reported in ``validation.json`` use the
+    same definition (``link_metrics`` above). An earlier version used
+    ``our_matches`` as the denominator, which conflated agreement with the
+    link's coverage of our matches and made the yearly table disagree with
+    the aggregate by ~28 points. ``link_coverage_%`` reports that coverage
+    separately, as TAQ_BENCHMARK.md §5 promises.
+    """
+    table = (
+        counts.set_index("year")
+        .join(yearly_coverage)
+        .join(recon.set_index("year")[["our_matches", "in_wrds_link", "same_permno"]])
+    )
+    table["link_agreement_%"] = 100 * table.same_permno / table.in_wrds_link
+    table["link_coverage_%"] = 100 * table.in_wrds_link / table.our_matches
+    return table
+
+
 def main():
     data, report = Path(config("DATA_DIR")), Path(config("OUTPUT_DIR")) / "taq"
     report.mkdir(parents=True, exist_ok=True)
@@ -57,24 +98,18 @@ def main():
     recon = pd.read_csv(report / "link_reconciliation.csv")
     yearly = cov.groupby(cov.index.year)[["crsp", "with_hj"]].sum()
     yearly["crsp_coverage_%"] = 100 * yearly.with_hj / yearly.crsp
-    table = (
-        counts.set_index("year")
-        .join(yearly)
-        .join(recon.set_index("year")[["our_matches", "same_permno"]])
-    )
-    table["link_agreement_%"] = 100 * table.same_permno / table.our_matches
+    table = build_validation_table(counts, yearly, recon)
     table.to_csv(report / "validation_table.csv")
 
     ratio = (hj.hj / hj.qs).where(hj.qs > 0).dropna()
     coverage = cov.with_hj.sum() / cov.crsp.sum()
-    agreement = recon.same_permno.sum() / recon.in_wrds_link.sum()
-    link_coverage = recon.in_wrds_link.sum() / recon.our_matches.sum()
+    link = link_metrics(recon)
     results = {
         "crsp_coverage": float(coverage),
         "crsp_coverage_pass": bool(coverage >= MIN_COVERAGE),
-        "link_agreement": float(agreement),
-        "link_agreement_pass": bool(agreement >= MIN_LINK_AGREEMENT),
-        "link_coverage_of_our_matches": float(link_coverage),
+        "link_agreement": link["agreement"],
+        "link_agreement_pass": bool(link["agreement"] >= MIN_LINK_AGREEMENT),
+        "link_coverage_of_our_matches": link["coverage"],
         "median_hj_to_qs": float(ratio.median()),
         "median_hj_to_qs_pass": bool(ratio.median() <= MAX_MEDIAN_HJ_TO_QS),
         "share_hj_above_qs": float((ratio > 1).mean()),
@@ -103,8 +138,9 @@ def main():
         f"a Daily TAQ HJ benchmark, {cov.index.min():%B %Y} to "
         f"{cov.index.max():%B %Y}. Overall {100 * coverage:.1f}% are matched "
         f"(paper: 99%); WRDS's independent link agrees with our PERMNO on "
-        f"{100 * agreement:.2f}% of matches, and the median HJ-to-quoted ratio "
-        f"is {ratio.median():.2f}, so the benchmark behaves like an effective spread."
+        f"{100 * link['agreement']:.2f}% of matches, and the median HJ-to-quoted "
+        f"ratio is {ratio.median():.2f}, so the benchmark behaves like an "
+        f"effective spread."
     )
     print(results)
 

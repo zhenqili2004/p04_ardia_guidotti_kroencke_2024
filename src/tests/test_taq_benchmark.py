@@ -14,6 +14,13 @@ import pytest
 from analyze_crsp_taq import cross_sectional_corr, log_errors, size_deciles, table3
 from build_taq_benchmark import attach_cusip, match_crsp, monthly_hj, reconcile_link
 from merge_crsp_taq import merge_panel
+from pull_taq import (
+    iid_query,
+    is_cached,
+    link_query,
+    plan_pulls,
+)
+from report_taq_validation import build_validation_table, link_metrics
 from settings import config
 
 D1, D2 = pd.Timestamp("2010-06-01"), pd.Timestamp("2010-06-02")
@@ -249,6 +256,155 @@ def test_cross_sectional_corr_and_size_deciles():
     dec = size_deciles(panel, last)
     assert dec.iloc[0] == 10 and dec.iloc[-1] == 1
     assert dec.value_counts().eq(4).all()
+
+
+def test_validation_table_and_json_use_the_same_link_definitions():
+    """build_validation_table and link_metrics must share denominators.
+
+    Earlier the per-year CSV divided same_permno by our_matches while the
+    JSON aggregate divided by in_wrds_link, producing contradictory headline
+    numbers (~72% in the table, ~99.98% in the JSON). Hand-build three years
+    where the aggregate link_agreement is 90 / 100 = 0.9 and link_coverage
+    is 100 / 160 = 0.625, and assert that the table's weighted sums reproduce
+    them exactly. If either function changes denominator unilaterally, this
+    test fails.
+    """
+    counts = pd.DataFrame(
+        {"year": [2003, 2004, 2005], "matched_unique": [50, 60, 50]}
+    )
+    yearly_coverage = pd.DataFrame(
+        {"crsp": [100, 120, 100], "with_hj": [95, 115, 98], "crsp_coverage_%": [95.0, 95.8, 98.0]},
+        index=pd.Index([2003, 2004, 2005], name="year"),
+    )
+    recon = pd.DataFrame(
+        {
+            "year": [2003, 2004, 2005],
+            "our_matches": [50, 60, 50],
+            # in_wrds_link totals 100 across years (36% below our_matches)
+            "in_wrds_link": [30, 40, 30],
+            # same_permno totals 90 → aggregate agreement 90/100 = 0.9
+            "same_permno": [27, 36, 27],
+        }
+    )
+
+    table = build_validation_table(counts, yearly_coverage, recon)
+    agg = link_metrics(recon)
+
+    assert set(table.columns) >= {"link_agreement_%", "link_coverage_%"}
+    # Per-year agreement must use in_wrds_link as its denominator.
+    assert table.loc[2003, "link_agreement_%"] == pytest.approx(100 * 27 / 30)
+    assert table.loc[2004, "link_agreement_%"] == pytest.approx(100 * 36 / 40)
+    # Per-year coverage must be in_wrds_link / our_matches.
+    assert table.loc[2003, "link_coverage_%"] == pytest.approx(100 * 30 / 50)
+    # The table's weighted aggregate equals the JSON's aggregate, bit for bit.
+    weighted_agreement = 100 * table.same_permno.sum() / table.in_wrds_link.sum()
+    weighted_coverage = 100 * table.in_wrds_link.sum() / table.our_matches.sum()
+    assert weighted_agreement == pytest.approx(100 * agg["agreement"])
+    assert weighted_coverage == pytest.approx(100 * agg["coverage"])
+    # The specific numbers the test was written to pin.
+    assert agg["agreement"] == pytest.approx(0.9)
+    assert agg["coverage"] == pytest.approx(0.625)
+
+
+def _touch_year(raw, year):
+    for name in ("iid", "master", "link"):
+        (raw / f"{name}_{year}.parquet").write_bytes(b"x")
+
+
+def test_plan_pulls_treats_matching_fingerprint_as_cached(tmp_path):
+    """iid/link with stored query + bounds matching current, master with
+    matching bounds → nothing pending, so the caller can skip WRDS entirely.
+    """
+    from pull_taq import year_bounds
+
+    year = next(iter(_single_year()))
+    bounds = [str(b) for b in year_bounds(year)]
+    _touch_year(tmp_path, year)
+    manifest = {
+        f"iid_{year}": {"query": iid_query(year), "bounds": bounds},
+        f"link_{year}": {"query": link_query(year), "bounds": bounds},
+        f"master_{year}": {"query": "anything", "bounds": bounds},
+    }
+    assert plan_pulls([year], manifest, tmp_path) == []
+
+
+def test_plan_pulls_reschedules_when_stored_query_differs(tmp_path):
+    """iid's stored query differing from current → only iid is pending."""
+    from pull_taq import year_bounds
+
+    year = next(iter(_single_year()))
+    bounds = [str(b) for b in year_bounds(year)]
+    _touch_year(tmp_path, year)
+    manifest = {
+        f"iid_{year}": {"query": "SELECT 1", "bounds": bounds},
+        f"link_{year}": {"query": link_query(year), "bounds": bounds},
+        f"master_{year}": {"query": "anything", "bounds": bounds},
+    }
+    pending = plan_pulls([year], manifest, tmp_path)
+    assert [(y, n) for y, n, _, _ in pending] == [(year, "iid")]
+
+
+def test_plan_pulls_reschedules_when_stored_bounds_differ(tmp_path):
+    """Bounds changed → every job for that year is pending, master included."""
+    year = next(iter(_single_year()))
+    stale_bounds = ["1999-01-01", "1999-12-31"]
+    _touch_year(tmp_path, year)
+    manifest = {
+        f"iid_{year}": {"query": iid_query(year), "bounds": stale_bounds},
+        f"link_{year}": {"query": link_query(year), "bounds": stale_bounds},
+        f"master_{year}": {"query": "anything", "bounds": stale_bounds},
+    }
+    pending = plan_pulls([year], manifest, tmp_path)
+    assert sorted(n for _, n, _, _ in pending) == ["iid", "link", "master"]
+
+
+def test_plan_pulls_schedules_missing_files_regardless_of_manifest(tmp_path):
+    """Manifest fingerprint OK but the file was deleted → still pending."""
+    from pull_taq import year_bounds
+
+    year = next(iter(_single_year()))
+    bounds = [str(b) for b in year_bounds(year)]
+    # Touch only iid and link; master's file is missing.
+    (tmp_path / f"iid_{year}.parquet").write_bytes(b"x")
+    (tmp_path / f"link_{year}.parquet").write_bytes(b"x")
+    manifest = {
+        f"iid_{year}": {"query": iid_query(year), "bounds": bounds},
+        f"link_{year}": {"query": link_query(year), "bounds": bounds},
+        f"master_{year}": {"query": "anything", "bounds": bounds},
+    }
+    pending = plan_pulls([year], manifest, tmp_path)
+    assert [n for _, n, _, _ in pending] == ["master"]
+
+
+def test_is_cached_requires_file_and_manifest_entry(tmp_path):
+    bounds = ("2020-01-01", "2020-12-31")
+    path = tmp_path / "iid_2020.parquet"
+    # No file → not cached even if the manifest entry matches.
+    assert not is_cached(path, {"bounds": list(bounds), "query": "Q"}, bounds, "Q")
+    path.write_bytes(b"x")
+    # No manifest entry → not cached.
+    assert not is_cached(path, None, bounds, "Q")
+    # Both present + fingerprint matches → cached.
+    assert is_cached(path, {"bounds": list(bounds), "query": "Q"}, bounds, "Q")
+    # Master (expected_sql=None) → bounds alone decide.
+    assert is_cached(path, {"bounds": list(bounds), "query": "any"}, bounds)
+
+
+def _single_year():
+    """Any one year of the configured benchmark window."""
+    from pull_taq import years
+
+    return [next(iter(years()))]
+
+
+def test_link_metrics_returns_nan_on_empty_reconciliation():
+    """No matches → agreement and coverage are NaN, not ZeroDivisionError."""
+    empty = pd.DataFrame(
+        {"our_matches": [0, 0], "in_wrds_link": [0, 0], "same_permno": [0, 0]}
+    )
+    m = link_metrics(empty)
+    assert np.isnan(m["agreement"])
+    assert np.isnan(m["coverage"])
 
 
 @pytest.mark.wrds
