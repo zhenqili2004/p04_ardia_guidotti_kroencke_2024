@@ -49,6 +49,8 @@ bidask>=2.1.0
 
 # WRDS data access
 wrds>=3.2.0
+# Imported directly by pull_crsp_daily; same range as wrds's dependency.
+psycopg2-binary>=2.9,<2.10
 jaydebeapi
 
 

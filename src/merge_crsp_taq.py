@@ -1,0 +1,81 @@
+"""Merge Part B's monthly CRSP spread estimates with the HJ benchmark.
+
+Only stock-months that TAQ covers are kept: an estimate without a benchmark
+cannot be evaluated. Following the paper (Section 5.1), a stock-month is also
+dropped for every estimator when any estimator is missing, which is Part B's
+``common_sample`` flag. Each step's losses are written to a counts table so the
+sample can be traced from Part B's universe to Table 3.
+"""
+
+from pathlib import Path
+
+import pandas as pd
+import pyarrow.parquet as pq
+
+from clean_crsp_daily import save_parquet
+from settings import TAQ_BENCHMARK_END, TAQ_BENCHMARK_START, config
+
+METHODS = ["edge", "ar", "cs", "roll"]
+CRSP_COLUMNS = [
+    "permno",
+    "month",
+    *METHODS,
+    "edge_s2",
+    "edge_abs",
+    "common_sample",
+    "market_cap",
+    "exchange_code",
+    "n_hlc",
+    "n_ohlc",
+]
+HJ_COLUMNS = ["hj", "hj_dw", "hj_sw", "qs", "n_taq_days", "n_trades"]
+
+
+def load_crsp_months(monthly_dir, start=TAQ_BENCHMARK_START, end=TAQ_BENCHMARK_END):
+    """Part B estimates for the benchmark window, one row per PERMNO-month."""
+    frames = []
+    for year in range(start.year, end.year + 1):
+        path = Path(monthly_dir) / f"estimates_{year}.parquet"
+        names = set(pq.read_schema(path).names)
+        frames.append(
+            pd.read_parquet(path, columns=[c for c in CRSP_COLUMNS if c in names])
+        )
+    crsp = pd.concat(frames, ignore_index=True)
+    return crsp.loc[crsp.month.between(start, end)].reset_index(drop=True)
+
+
+def merge_panel(crsp, hj):
+    """Keep TAQ-covered, all-estimator stock-months; return panel and step counts."""
+    counts = [("Part B stock-months in benchmark window", len(crsp))]
+    both = crsp.merge(
+        hj[["permno", "month", *HJ_COLUMNS]],
+        on=["permno", "month"],
+        how="inner",
+        validate="one_to_one",
+    )
+    counts.append(("with a TAQ match", len(both)))
+    both = both.loc[both.hj.notna()]
+    counts.append(("with a finite HJ benchmark", len(both)))
+    panel = both.loc[both.common_sample.astype(bool)].reset_index(drop=True)
+    counts.append(("with all four estimators (final sample)", len(panel)))
+    table = pd.DataFrame(counts, columns=["step", "stock_months"])
+    table["dropped"] = (-table.stock_months.diff()).fillna(0).astype(int)
+    return panel, table
+
+
+def main():
+    data = Path(config("DATA_DIR"))
+    crsp = load_crsp_months(data / "crsp_daily" / "monthly")
+    hj = pd.read_parquet(data / "taq" / "benchmark" / "hj_monthly.parquet")
+    panel, table = merge_panel(crsp, hj)
+    out = data / "crsp_taq"
+    out.mkdir(parents=True, exist_ok=True)
+    save_parquet(panel, out / "panel.parquet")
+    report = Path(config("OUTPUT_DIR")) / "crsp_taq"
+    report.mkdir(parents=True, exist_ok=True)
+    table.to_csv(report / "sample_counts.csv", index=False)
+    print(table.to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()
