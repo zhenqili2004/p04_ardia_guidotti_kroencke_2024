@@ -53,4 +53,6 @@ dependencies:
 
 
       - wrds==3.*
+      # Imported directly by pull_crsp_daily; same range as wrds's dependency.
+      - psycopg2-binary>=2.9,<2.10
 

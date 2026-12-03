@@ -171,6 +171,19 @@ START_DATE = datetime.strptime("1926-01-01", "%Y-%m-%d")
 END_DATE = datetime.strptime("2021-12-31", "%Y-%m-%d")
 TAQ_START_DATE = datetime.strptime("1993-01-01", "%Y-%m-%d")
 
+# Part B core validation panel; April is a retained lag buffer, not analysis.
+# Keep the full-history constants above for the separate historical exercise.
+CRSP_CORE_START = datetime(1993, 5, 1)
+CRSP_CORE_END = datetime(2021, 12, 31)
+CRSP_EXTRACT_START = datetime(1993, 4, 1)
+
+# Part C TAQ benchmark. The paper uses Monthly TAQ for 1993-2003 and Daily TAQ
+# from 2004; only Daily TAQ (taqmsec, from 2003-09-10) is available to our WRDS
+# subscription. Start at the first full Daily TAQ month and report the lost
+# 1993-2003 coverage instead of substituting another benchmark.
+TAQ_BENCHMARK_START = datetime(2003, 10, 1)
+TAQ_BENCHMARK_END = CRSP_CORE_END
+
 
 ## File paths
 def if_relative_make_abs(path):
