@@ -34,14 +34,32 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from estimators import abdi_ranaldo, corwin_schultz, edge, roll
+from estimators import abdi_ranaldo, corwin_schultz, edge, paper_spread, roll
 from settings import config
 from simulations.simulator import simulate_ohlc
 
+
+def _edge(df) -> float:
+    """EDGE with the paper's convention (Eq. 26) applied to the final estimate.
+
+    ``edge(sign=False)`` returns ``sqrt(|s2|)`` (upstream bidask default);
+    ``paper_spread`` floors the signed root at zero to match the paper's
+    reported spread.
+    """
+    return paper_spread(edge(df.Open, df.High, df.Low, df.Close, sign=True))
+
+
+def _cs(df) -> float:
+    """CS with the paper's conventions: overnight-adjusted, signed mean of
+    two-day values, then ``paper_spread`` (Eq. 26) applied to the mean."""
+    signed = corwin_schultz(df.Open, df.High, df.Low, df.Close, overnight_adjust=True)
+    return paper_spread(signed)
+
+
 ESTIMATORS = {
-    "EDGE": lambda df: edge(df.Open, df.High, df.Low, df.Close),
+    "EDGE": _edge,
     "Roll": lambda df: roll(df.Open, df.High, df.Low, df.Close),
-    "CS": lambda df: corwin_schultz(df.Open, df.High, df.Low, df.Close),
+    "CS": _cs,
     "AR": lambda df: abdi_ranaldo(df.Open, df.High, df.Low, df.Close),
 }
 
@@ -57,13 +75,19 @@ def run_cell(n_trials: int, sim_kwargs: dict, rng: np.random.Generator) -> dict:
 
 
 def bias_rmse(estimates: np.ndarray, true_value: float) -> tuple:
+    """Bias and RMSE on all trials, including defined zeros.
+
+    After the A1 fix, Roll returns 0 (not NaN) when the sample covariance is
+    non-negative, so those observations contribute to the mean instead of
+    biasing it by selection. Any remaining NaN is a genuinely undefined
+    estimate (e.g. EDGE on a sample too small to identify po or pc); it
+    propagates into bias and RMSE so the problem is visible in the output
+    rather than silently dropped.
+    """
     arr = np.asarray(estimates, dtype=float)
-    valid = arr[~np.isnan(arr)]
-    if valid.size == 0:
-        return (np.nan, np.nan, 0, np.nan)
-    bias = float(valid.mean() - true_value)
-    rmse = float(np.sqrt(np.mean((valid - true_value) ** 2)))
-    return (bias, rmse, int(valid.size), float(valid.mean()))
+    bias = float(np.mean(arr) - true_value)
+    rmse = float(np.sqrt(np.mean((arr - true_value) ** 2)))
+    return (bias, rmse, int(arr.size), float(np.mean(arr)))
 
 
 def sweep_probability(

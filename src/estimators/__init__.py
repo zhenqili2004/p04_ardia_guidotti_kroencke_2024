@@ -15,7 +15,7 @@ DGE building blocks); `edge()` is computed from it.
 
 from .abdi_ranaldo import abdi_ranaldo
 from .corwin_schultz import corwin_schultz
-from .edge import edge
+from .edge import edge, paper_spread
 from .edge_expanding import edge_expanding
 from .edge_moments import EdgeMoments, edge_moments
 from .edge_rolling import edge_rolling
@@ -27,6 +27,7 @@ __all__ = [
     "EdgeMoments",
     "edge_rolling",
     "edge_expanding",
+    "paper_spread",
     "roll",
     "corwin_schultz",
     "abdi_ranaldo",
