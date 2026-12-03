@@ -22,15 +22,29 @@ For each two-day window (day t, day t+1), define:
 
     S_t = 2 (e^{α_t} - 1) / (1 + e^{α_t})      ≈ 2 α_t      for small α_t
 
-Following CS (2012, Section 2 and footnote 10), negative two-day spread
-estimates are commonly set to zero before averaging. The sample spread is
-the mean of S_t over all valid two-day windows.
+The sample spread is the mean of S_t over all valid two-day windows.
+Ardia, Guidotti & Kroencke (2024, JFE §3.2 and Table 2 caption) apply the
+non-negativity transformation (Eq. 26) to the final estimate only; clipping
+each two-day S_t before averaging (the older CS 2012 footnote 10 variant,
+which bidask's reference `cs.R` exposes as ``method = "CS2"``) biases the
+mean upward when some windows are negative. The two orderings produce
+materially different numbers (on the paper's Table 2 Panel A design: ~1.03%
+vs ~1.75%). The caller — the Monte Carlo pipeline — is expected to apply
+``paper_spread`` (``max(0, ·)``) to the returned mean. ``clip_negative=True``
+restores the per-window behaviour; the default is now ``False``.
 
 The output is a proportional spread (0.01 = 1%).
 
 Overnight-return adjustment (CS Section 4) is not applied by default — set
 `overnight_adjust=True` to shift H_{t+1} and L_{t+1} by the overnight return
-inferred from close_t vs. {low_{t+1}, high_{t+1}}.
+inferred from close_t vs. {low_{t+1}, high_{t+1}}. Note that this scalar
+shifts **price levels**, whereas the pinned author R implementation
+(``src/tests/reference_bidask/cs.R`` on PR #3, which Part B's
+``monthly_batch.py`` mirrors) shifts **log prices** by
+``pmax(0, c_{t-1} - h_t) + pmin(0, c_{t-1} - l_t)``. The two agree on
+untruncated bars; for pre-adjusted CRSP daily data the numerical
+difference is small but not zero. Aligning this scalar with the author's
+convention is left as a follow-up.
 
 This implementation keeps a uniform signature `(open, high, low, close)` so
 it is drop-in interchangeable with `edge()` for Monte Carlo comparisons.
@@ -52,7 +66,7 @@ def corwin_schultz(
     low: _Vec,
     close: _Vec,
     overnight_adjust: bool = False,
-    clip_negative: bool = True,
+    clip_negative: bool = False,
 ) -> float:
     """
     Corwin-Schultz (2012) effective bid-ask spread estimator from high-low.
@@ -70,14 +84,20 @@ def corwin_schultz(
         when close_t < low_{t+1}, subtract (low_{t+1} - close_t) from both
         high_{t+1} and low_{t+1}; when close_t > high_{t+1}, add
         (close_t - high_{t+1}) to both high_{t+1} and low_{t+1}.
-    clip_negative : bool, default True
+    clip_negative : bool, default False
         If True, two-day spread estimates with α < 0 are set to 0 before
-        averaging (CS 2012 footnote 10). If False, negative values are kept.
+        averaging (the older CS 2012 footnote 10 variant). The default is
+        the paper's (Ardia-Guidotti-Kroencke 2024) convention: keep the
+        signed two-day values, average them, and let the caller apply
+        ``max(0, ·)`` to the mean.
 
     Returns
     -------
     float
-        Proportional spread estimate (0.01 = 1%). NaN if fewer than 2
+        Proportional spread estimate (0.01 = 1%). Under the default
+        (``clip_negative=False``), the returned value is the mean of the
+        signed two-day estimates — callers that want the paper's reported
+        spread should wrap it with ``max(0, ·)``. NaN if fewer than 2
         observations or if no valid two-day windows remain.
     """
     # open accepted for signature compatibility with edge() / roll() /
