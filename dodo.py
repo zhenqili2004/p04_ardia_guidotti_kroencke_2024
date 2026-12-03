@@ -2,7 +2,9 @@
 like a Makefile, but is Python-based.
 """
 
+import shutil
 import sys
+from os import environ
 from pathlib import Path
 
 sys.path.insert(1, "./src/")
@@ -352,14 +354,100 @@ def task_extension_exhibits():
     }
 
 
+##################################
+## Notebooks (jupytext percent format, executed and exported to OUTPUT_DIR)
+##################################
+environ["PYDEVD_DISABLE_FILE_VALIDATION"] = "1"
+
+
+def jupyter_execute_notebook(notebook_path):
+    return (
+        "jupyter nbconvert --execute --to notebook "
+        f"--ClearMetadataPreprocessor.enabled=True --inplace {notebook_path}"
+    )
+
+
+def jupyter_to_html(notebook_path, output_dir=OUTPUT_DIR):
+    return f"jupyter nbconvert --to html --output-dir={output_dir} {notebook_path}"
+
+
+def move_file(from_path, to_dir):
+    """A Python action that moves a file into a folder (no shell `mv`/`move`)."""
+
+    def _move():
+        source = Path(from_path)
+        target_dir = Path(to_dir)
+        target_dir.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(source), str(target_dir / source.name))
+
+    return _move
+
+
+# One entry per notebook: its jupytext source, what it reads (it reruns when
+# these change) and any extra files it writes. Add yours here.
+notebook_tasks = {
+    "05_extension_tour.ipynb.py": {
+        "path": "./src/05_extension_tour.ipynb.py",
+        "file_dep": [
+            *EXTENSION_SUMMARIES,
+            EXTENSION_DIR / "e1_order_splitting_trials.parquet",
+            EXTENSION_VERDICTS,
+            "./src/settings.py",
+            "./src/extension/__init__.py",
+            "./src/extension/criteria.py",
+            "./src/extension/diagnostics.py",
+            "./src/extension/experiments.py",
+            "./src/extension/make_exhibits.py",
+            "./src/extension/paper_values.py",
+            "./src/estimators/_fixtures/ohlc.csv",
+        ],
+        "targets": [],
+    },
+}
+
+
+def task_run_notebooks():
+    """Convert, execute and export each notebook in `notebook_tasks`."""
+    for notebook, spec in notebook_tasks.items():
+        pyfile_path = Path(spec["path"])
+        notebook_path = pyfile_path.with_suffix("")  # strips .py, leaves .ipynb
+        notebook_name = notebook_path.stem
+        yield {
+            "name": notebook,
+            "actions": [
+                f"jupytext --to notebook --output {notebook_path} {pyfile_path}",
+                jupyter_execute_notebook(notebook_path),
+                jupyter_to_html(notebook_path),
+                move_file(notebook_path, OUTPUT_DIR),
+            ],
+            "file_dep": [pyfile_path, *spec["file_dep"]],
+            "targets": [
+                OUTPUT_DIR / f"{notebook_name}.html",
+                OUTPUT_DIR / f"{notebook_name}.ipynb",
+                *spec["targets"],
+            ],
+            "clean": True,
+        }
+
+
 def task_build_chartbook_site():
     """Build the ChartBook site (published to GitHub Pages)."""
+    # Everything chartbook.toml registers, so the site is built after it exists.
+    notebook_outputs = [
+        OUTPUT_DIR / f"{Path(spec['path']).with_suffix('').stem}.ipynb"
+        for spec in notebook_tasks.values()
+    ]
     return {
         "actions": ["chartbook docs build -f"],
         "targets": ["./docs/index.html"],
         "file_dep": [
             "./README.md",
             "./chartbook.toml",
+            *notebook_outputs,
+            *EXTENSION_SUMMARIES,
+            EXTENSION_VERDICTS,
+            *(EXTENSION_DIR / f"fig_{name}.html" for name in EXTENSION_FIGURES),
+            *sorted(Path("./docs_src").rglob("*.md")),
         ],
         "clean": True,
     }
