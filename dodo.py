@@ -233,6 +233,38 @@ def task_monte_carlo():
     }
 
 
+def task_table2():
+    """Reproduce Ardia-Guidotti-Kroencke (2024) Table 2 with eight estimators.
+
+    Default scale is 1,000 trials per cell (about one minute on the finm env).
+    To run the paper's full 10,000 trials, invoke the script directly with
+    ``python src/simulations/table2.py --full`` instead of this task.
+    """
+    return {
+        "actions": ["python ./src/simulations/table2.py"],
+        "targets": [
+            OUTPUT_DIR / "simulations" / "table2.csv",
+            OUTPUT_DIR / "simulations" / "table2.tex",
+            OUTPUT_DIR / "simulations" / "table2_diffs.csv",
+        ],
+        "file_dep": [
+            "./src/simulations/__init__.py",
+            "./src/simulations/table2.py",
+            "./src/simulations/paper_values.py",
+            "./src/simulations/simulator.py",
+            "./src/settings.py",
+            "./src/estimators/__init__.py",
+            "./src/estimators/edge.py",
+            "./src/estimators/edge_moments.py",
+            "./src/estimators/roll.py",
+            "./src/estimators/corwin_schultz.py",
+            "./src/estimators/abdi_ranaldo.py",
+        ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
 def task_build_chartbook_site():
     """Build the ChartBook site (published to GitHub Pages)."""
     return {
