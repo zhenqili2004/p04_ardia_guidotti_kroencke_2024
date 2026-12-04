@@ -1,62 +1,76 @@
-"""Pin the Table 2 reproduction against the pre-registered paper values.
+"""Pin the published Table 2 CSV against the pre-registered paper values.
 
-Expensive (about two minutes on the finm env), so it carries
-``@pytest.mark.slow`` and is excluded from the default CI run. Trigger it
-with ``pytest -m slow src/tests/test_table2.py``.
+The test does **not** run a Monte Carlo of its own — it loads
+``_output/simulations/table2.csv`` (produced by ``task_table2`` /
+``src/simulations/table2.py``) and compares every ``(panel, spread,
+estimator)`` cell against ``src/simulations/paper_values.py`` within the
+pre-registered ``MEAN_ABS_TOL`` / ``SD_REL_TOL``. The reported numbers
+are therefore exactly the tested numbers (Jimmy's PR #19 review, item 3).
 
-The tolerances and the trial count are fixed in
-``src/simulations/paper_values.py`` before any run, and the three cells
-whose convention differs from the paper (CS Panel B at S in {3, 5, 8}%)
-are marked ``xfail`` with the reason recorded there.
+``dodo.py``'s ``task_run_pytest`` lists ``table2.csv`` as a ``file_dep``
+so ``doit`` rebuilds it before pytest. The CI workflow does the same
+build step before invoking pytest. If the CSV is missing, this module
+emits one ``skip`` — not a failure — with a message pointing at how to
+build it, mirroring ``test_extension/test_verdicts.py``.
+
+The CSV also carries ``n_trials`` and ``seed`` so a stale build (for
+example a developer re-ran with ``--full``) is rejected with a clear
+assertion rather than silently comparing against a tolerance that was
+sized for a different sample size.
 """
 
+from pathlib import Path
+
+import pandas as pd
 import pytest
 
+from settings import config
 from simulations.paper_values import (
-    MEAN_ABS_TOL_FAST,
-    SD_REL_TOL_FAST,
+    MEAN_ABS_TOL,
+    SD_REL_TOL,
     SPREADS,
     TABLE2_ESTIMATORS,
     TABLE2_PANEL_A,
     TABLE2_PANEL_B,
-    TRIALS_FAST,
+    TRIALS_DEFAULT,
 )
-from simulations.table2 import run_table2
 
-pytestmark = pytest.mark.slow
-
-# Cells where our output differs from the paper by more than the pre-
-# registered tolerance for a known reason, not sample noise. Marked
-# xfail so the test stays honest.
-#
-# All five CS Panel B cells: Part A's ``corwin_schultz.py`` shifts
-# PRICE LEVELS for the overnight adjustment, while bidask's ``cs.R``
-# (and Part B's ``monthly_batch.py``) shift LOG PRICES by
-# ``pmax(0, c_{t-1} - h) + pmin(0, c_{t-1} - l)``. Under thin trading
-# (Panel B) this convention difference shows up as (a) large
-# mean under-shooting at larger S (3, 5, 8%) and (b) large relative sd
-# gap at small S (0.5, 1%) where our CS zeros more aggressively.
-# Documented in ``corwin_schultz.py``'s docstring and in the PR #13
-# review thread. Aligning the scalar is a follow-up.
-#
-# ``strict=False`` because the mean-vs-sd split falls on different
-# sides of the tolerance depending on S, and the two tests apply to the
-# same cell. A follow-up that fixes the convention will make the whole
-# set start passing; a plain ``pytest -m slow`` run will then just
-# report the XPASSes as a signal rather than failing.
-_CS_OVERNIGHT_FOLLOW_UP = {
-    ("B", 0.005, "CS"),
-    ("B", 0.01, "CS"),
-    ("B", 0.03, "CS"),
-    ("B", 0.05, "CS"),
-    ("B", 0.08, "CS"),
-}
+_TABLE2_CSV = Path(str(config("OUTPUT_DIR"))) / "simulations" / "table2.csv"
+_EXPECTED_SEED = 2024
 
 
-# Single Monte Carlo run shared across the parametrized tests.
 @pytest.fixture(scope="module")
-def results():
-    return run_table2(n_trials=TRIALS_FAST, seed=2024)
+def results() -> pd.DataFrame:
+    """Load the published Table 2 CSV; skip if it has not been built.
+
+    Build it with ``python src/simulations/table2.py`` or ``doit
+    task_table2`` (both take ~40 s with ``TRIALS_DEFAULT = 2_000``).
+    """
+    if not _TABLE2_CSV.exists():
+        pytest.skip(
+            f"{_TABLE2_CSV} not built; run `python src/simulations/table2.py` "
+            "or `doit task_table2` first."
+        )
+    df = pd.read_csv(_TABLE2_CSV)
+    required = {"panel", "spread", "estimator", "mean", "sd", "n_trials", "seed"}
+    missing = required - set(df.columns)
+    assert not missing, (
+        f"{_TABLE2_CSV.name} is missing expected columns {missing}; "
+        "rebuild it against the current src/simulations/table2.py"
+    )
+    # Reject stale CSVs built under different settings — the tolerances
+    # in paper_values.py are sized for TRIALS_DEFAULT at seed=2024.
+    n_trials_values = df["n_trials"].unique()
+    seed_values = df["seed"].unique()
+    assert len(n_trials_values) == 1 and n_trials_values[0] == TRIALS_DEFAULT, (
+        f"table2.csv built with n_trials={n_trials_values}, expected "
+        f"{TRIALS_DEFAULT}. Rebuild with default settings."
+    )
+    assert len(seed_values) == 1 and seed_values[0] == _EXPECTED_SEED, (
+        f"table2.csv built with seed={seed_values}, expected {_EXPECTED_SEED}. "
+        "Rebuild with default settings."
+    )
+    return df
 
 
 def _paper_cell(panel: str, spread: float, estimator: str) -> tuple[float, float]:
@@ -65,47 +79,37 @@ def _paper_cell(panel: str, spread: float, estimator: str) -> tuple[float, float
 
 
 def _cells():
-    """Every (panel, spread, estimator) cell, with xfail on the known CS gap."""
+    """Every (panel, spread, estimator) cell in Table 2."""
     for panel in ("A", "B"):
         for spread in SPREADS:
             for estimator in TABLE2_ESTIMATORS:
-                marks = []
-                if (panel, spread, estimator) in _CS_OVERNIGHT_FOLLOW_UP:
-                    marks.append(
-                        pytest.mark.xfail(
-                            reason=(
-                                "CS overnight adjustment shifts price levels "
-                                "in Part A's scalar; the paper and Part B shift "
-                                "log prices. Known deviation, follow-up."
-                            ),
-                            strict=False,
-                        )
-                    )
-                yield pytest.param(panel, spread, estimator, marks=marks,
-                                   id=f"{panel}-{spread:.3f}-{estimator}")
+                yield pytest.param(
+                    panel, spread, estimator,
+                    id=f"{panel}-{spread:.3f}-{estimator}",
+                )
 
 
 @pytest.mark.parametrize("panel,spread,estimator", list(_cells()))
 def test_mean_within_tolerance(results, panel, spread, estimator):
-    """Mean estimate matches the paper within MEAN_ABS_TOL_FAST (absolute)."""
+    """Published mean matches the paper within MEAN_ABS_TOL (absolute)."""
     row = results[
         (results.panel == panel)
         & (results.spread == spread)
         & (results.estimator == estimator)
     ].iloc[0]
-    ours_mean = row["mean"] / 100  # table2.summarise emits percent; tolerance is proportion
+    ours_mean = row["mean"] / 100  # table2.csv emits percent; tolerance is proportion
     paper_mean = _paper_cell(panel, spread, estimator)[0] / 100
-    assert abs(ours_mean - paper_mean) <= MEAN_ABS_TOL_FAST, (
+    assert abs(ours_mean - paper_mean) <= MEAN_ABS_TOL, (
         f"Panel {panel}, S={spread:.3f}, {estimator}: "
         f"mean {ours_mean*100:.3f}% vs paper {paper_mean*100:.3f}%, "
         f"diff {(ours_mean - paper_mean)*1e4:+.1f} bps > "
-        f"{MEAN_ABS_TOL_FAST*1e4:.0f} bps tolerance"
+        f"{MEAN_ABS_TOL*1e4:.0f} bps tolerance"
     )
 
 
 @pytest.mark.parametrize("panel,spread,estimator", list(_cells()))
 def test_sd_within_relative_tolerance(results, panel, spread, estimator):
-    """Standard deviation matches the paper within SD_REL_TOL_FAST (relative)."""
+    """Published sd matches the paper within SD_REL_TOL (relative)."""
     row = results[
         (results.panel == panel)
         & (results.spread == spread)
@@ -117,8 +121,8 @@ def test_sd_within_relative_tolerance(results, panel, spread, estimator):
         assert ours_sd == pytest.approx(0, abs=1e-6)
         return
     rel = abs(ours_sd - paper_sd) / paper_sd
-    assert rel <= SD_REL_TOL_FAST, (
+    assert rel <= SD_REL_TOL, (
         f"Panel {panel}, S={spread:.3f}, {estimator}: "
         f"sd {ours_sd:.3f}% vs paper {paper_sd:.3f}%, "
-        f"rel diff {rel:.2%} > {SD_REL_TOL_FAST:.0%} tolerance"
+        f"rel diff {rel:.2%} > {SD_REL_TOL:.0%} tolerance"
     )

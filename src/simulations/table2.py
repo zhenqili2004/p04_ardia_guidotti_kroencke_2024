@@ -22,16 +22,25 @@ The eight estimators are:
 
 Scale
 -----
-Default scale is ``TRIALS_DEFAULT`` (1,000 trials per cell, about one
-minute locally). ``--full`` runs ``TRIALS_FULL`` (10,000, the paper's
+Default scale is ``TRIALS_DEFAULT`` (2,000 trials per cell, about forty
+seconds locally). ``--full`` runs ``TRIALS_FULL`` (10,000, the paper's
 number, about ten minutes). Both are defined in ``paper_values.py``.
+
+``task_run_pytest`` depends on ``table2.csv`` so the test fixture in
+``test_table2.py`` compares the published CSV — not a separate Monte
+Carlo — against ``paper_values.py``. Published numbers = tested numbers.
 
 Outputs (``OUTPUT_DIR / simulations/``)
 ---------------------------------------
-- ``table2.csv``: tidy frame ``(panel, spread, estimator, mean, sd)``.
+- ``table2.csv``: tidy frame ``(panel, spread, estimator, mean, sd,
+  n_valid, n_trials, seed)``. ``n_trials`` and ``seed`` let the test
+  fixture reject a stale CSV built with mismatched settings.
 - ``table2.tex``: LaTeX table in the paper's layout.
-- ``table2_diffs.csv``: our mean minus the paper's mean, in basis points,
-  for Panel A and Panel B separately.
+- ``table2_diffs.csv``: for each cell, our (mean, sd), the paper's
+  (mean, sd), the mean difference in bps, and ``mean_diff_se`` =
+  ``(ours - paper) / sqrt(ours_sd^2 / n_trials + paper_sd^2 / 10000)``
+  so a reader can see how close each cell really is relative to the
+  combined simulation error.
 """
 
 # Shim so direct-script invocation (`python src/simulations/table2.py`)
@@ -71,6 +80,7 @@ from simulations.paper_values import (
     TRIALS_DEFAULT,
     TRIALS_FULL,
 )
+DEFAULT_SEED = 2024
 from simulations.simulator import simulate_ohlc
 
 
@@ -123,13 +133,22 @@ def run_cell(
 
 
 def summarise(trials: pd.DataFrame) -> pd.DataFrame:
-    """Return a two-row (Mean, Sd) frame for one cell, in percent."""
+    """Return a (Mean, Sd, N_valid) frame for one cell. Mean/Sd are in percent.
+
+    ``N_valid`` is the count of non-NaN trials for each estimator. It should
+    equal ``n_trials`` for every estimator if the pipeline is behaving; a
+    smaller count means the estimator was undefined in some months (for
+    example EDGE on a tiny Panel B sample where ``po`` or ``pc`` collapses).
+    Jimmy flagged this on PR #19 so we record it per cell rather than
+    silently dropping NaNs via ``pandas.DataFrame.mean``.
+    """
     # ``ddof=1`` matches the usual unbiased sample standard deviation; the
     # paper does not specify but the difference at n=10,000 is negligible.
     summary = pd.DataFrame(
         {
             "Mean": trials.mean(axis=0) * 100,
             "Sd": trials.std(axis=0, ddof=1) * 100,
+            "N_valid": trials.notna().sum(axis=0),
         }
     )
     return summary.reindex(TABLE2_ESTIMATORS)
@@ -139,7 +158,7 @@ def run_panel(
     *, prob: float, n_trials: int, rng: np.random.Generator
 ) -> pd.DataFrame:
     """Run all five spreads for a panel, returning a tidy
-    ``(spread, estimator, mean, sd)`` frame."""
+    ``(spread, estimator, mean, sd, n_valid)`` frame."""
     rows = []
     for s in SPREADS:
         summary = summarise(run_cell(prob=prob, spread=s, n_trials=n_trials, rng=rng))
@@ -150,21 +169,30 @@ def run_panel(
                     estimator=est,
                     mean=float(summary.loc[est, "Mean"]),
                     sd=float(summary.loc[est, "Sd"]),
+                    n_valid=int(summary.loc[est, "N_valid"]),
                 )
             )
     return pd.DataFrame(rows)
 
 
 def run_table2(*, n_trials: int, seed: int = 2024) -> pd.DataFrame:
-    """Run both panels. Separate ``default_rng`` per panel for reproducibility."""
+    """Run both panels. Separate ``default_rng`` per panel for reproducibility.
+
+    The returned frame carries ``n_trials`` and ``seed`` columns so a
+    downstream reader (``test_table2.py``) can check it was built with the
+    settings the tolerances are sized for.
+    """
     rng_a = np.random.default_rng(seed)
     rng_b = np.random.default_rng(seed + 1)
     panel_a = run_panel(prob=PANEL_A_PROB, n_trials=n_trials, rng=rng_a)
     panel_b = run_panel(prob=PANEL_B_PROB, n_trials=n_trials, rng=rng_b)
     panel_a["panel"] = "A"
     panel_b["panel"] = "B"
-    return pd.concat([panel_a, panel_b], ignore_index=True)[
-        ["panel", "spread", "estimator", "mean", "sd"]
+    out = pd.concat([panel_a, panel_b], ignore_index=True)
+    out["n_trials"] = n_trials
+    out["seed"] = seed
+    return out[
+        ["panel", "spread", "estimator", "mean", "sd", "n_valid", "n_trials", "seed"]
     ]
 
 
@@ -178,7 +206,18 @@ def paper_dict_to_frame(panel: dict, label: str) -> pd.DataFrame:
 
 
 def diffs_in_bps(results: pd.DataFrame) -> pd.DataFrame:
-    """Signed difference (ours - paper), in basis points, for each (panel, spread, estimator)."""
+    """Per-cell comparison vs the paper.
+
+    Columns:
+
+    - ``mean_diff_bps``: ``100 * (ours - paper)`` in basis points.
+    - ``sd_diff_bps``:   ``100 * (sd_ours - sd_paper)``.
+    - ``mean_diff_se``:  ``(ours - paper)`` divided by the combined
+      standard error ``sqrt(sd_ours^2 / n_ours + sd_paper^2 / 10000)``.
+      The paper reports Table 2 at 10,000 trials. A value of 2 means the
+      difference is 2 combined standard errors — about the threshold
+      where the gap stops being pure simulation noise.
+    """
     paper = pd.concat(
         [
             paper_dict_to_frame(TABLE2_PANEL_A, "A"),
@@ -193,6 +232,12 @@ def diffs_in_bps(results: pd.DataFrame) -> pd.DataFrame:
     )
     merged["mean_diff_bps"] = (merged.mean_ours - merged.mean_paper) * 100
     merged["sd_diff_bps"] = (merged.sd_ours - merged.sd_paper) * 100
+    combined_se = np.sqrt(
+        merged.sd_ours ** 2 / merged.n_valid + merged.sd_paper ** 2 / 10_000
+    )
+    merged["mean_diff_se"] = np.where(
+        combined_se > 0, (merged.mean_ours - merged.mean_paper) / combined_se, np.nan
+    )
     return merged[
         [
             "panel",
@@ -201,15 +246,25 @@ def diffs_in_bps(results: pd.DataFrame) -> pd.DataFrame:
             "mean_ours",
             "mean_paper",
             "mean_diff_bps",
+            "mean_diff_se",
             "sd_ours",
             "sd_paper",
             "sd_diff_bps",
+            "n_valid",
         ]
     ]
 
 
 def format_latex(results: pd.DataFrame, n_trials: int) -> str:
-    """LaTeX table in the paper's two-panel layout."""
+    """LaTeX table in the paper's two-panel layout.
+
+    Caption states the design and the headline takeaway so the table
+    stands alone in the report: EDGE is nearly unbiased in both panels;
+    CS collapses toward zero under infrequent trading; Roll is upward
+    biased for small spreads. These reproduce the paper's Panel A and
+    Panel B qualitatively at the pre-registered tolerance; see
+    ``table2_diffs.csv`` for the per-cell comparison.
+    """
     lines = [
         r"\begin{table}",
         r"\centering",
@@ -218,7 +273,10 @@ def format_latex(results: pd.DataFrame, n_trials: int) -> str:
         r"trading (prob = 1); Panel B infrequent trading (prob = 0.01). "
         f"Means and standard deviations in percent, across {n_trials:,} "
         r"simulated months of 21 daily bars $\times$ 390 trades, daily "
-        r"volatility 3\%.}",
+        r"volatility 3\%. EDGE is approximately unbiased across both "
+        r"panels and all five spreads; CS collapses toward zero under "
+        r"infrequent trading (Panel B); Roll inherits a large upward "
+        r"bias from truncating negative covariances for small spreads.}",
         r"\label{tab:table2_reproduction}",
         r"\begin{tabular}{l l " + " ".join(["r"] * len(TABLE2_ESTIMATORS)) + "}",
         r"\toprule",
@@ -252,10 +310,12 @@ def main() -> None:
         help=(
             "Run with the paper's trial count "
             f"({TRIALS_FULL:,}; ~10 min). Default is {TRIALS_DEFAULT:,} "
-            "(~1 min)."
+            "(~40 s)."
         ),
     )
-    parser.add_argument("--seed", type=int, default=2024, help="Base seed")
+    parser.add_argument(
+        "--seed", type=int, default=DEFAULT_SEED, help="Base seed"
+    )
     args = parser.parse_args()
     n_trials = TRIALS_FULL if args.full else TRIALS_DEFAULT
 

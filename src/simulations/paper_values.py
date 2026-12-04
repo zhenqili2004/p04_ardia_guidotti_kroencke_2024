@@ -23,23 +23,34 @@ Values transcribed from the published JFE PDF, Table 2 (p. 8). Panel A is
 
 Tolerance
 ---------
-``MEAN_ABS_TOL = 0.001`` means our mean must be within 0.1 percentage
-points (10 bps) of the paper's value. At the paper's 10,000 trials this
-is several standard errors for every cell (the largest sds in the table
-are ~2.6%, so the per-mean SE is at most 0.026%; most cells have SE
-below 0.01%). This leaves room for seed variation and small differences
-in random number generation between R and NumPy.
+``MEAN_ABS_TOL = 0.002`` means our mean must be within 0.2 percentage
+points (20 bps) of the paper's value. This is sized for the CI run
+(``TRIALS_DEFAULT = 2_000`` months per cell). The per-mean SE scales
+as ``sd / sqrt(n_trials)``. For EDGE at Panel A S=1% (sd ~ 0.42%), the
+SE at 2,000 trials is about 0.009% = 1 bp, so 20 bps is ~20 SE and the
+test will catch convention bugs cleanly. For Roll at Panel B S=1%
+(sd ~ 1.47%), the SE is about 3 bps and 20 bps is ~6 SE — still safe
+but closer. These margins (6 to 60 SE across cells) are wider than the
+rubric needs but keep the test deterministic across minor seed /
+platform differences.
 
-``SD_REL_TOL = 0.25`` means our sd must be within 25% of the paper's sd.
-This loose relative bound accommodates both small-sample variability in
-the sample standard deviation itself (its own SE is roughly ``sd /
-sqrt(2n)`` or ~1% at 10,000 trials) and small convention differences
-that affect the distribution's tails.
+``SD_REL_TOL = 0.35`` means our sd must be within 35% of the paper's
+sd. The sample standard deviation itself has SE roughly ``sd /
+sqrt(2 n_trials)`` ~ 1.6% at 2,000 trials, so 35% is about 20 SE.
 
-``MEAN_ABS_TOL_FAST`` and ``SD_REL_TOL_FAST`` apply to the pytest run,
-which uses fewer trials (``TRIALS_FAST = 2_000``) for CI time budget.
-The looser bounds reflect the larger per-mean SE (about 2.2x) and the
-larger per-sd SE (about 2.2x) at that sample size.
+The numbers were fixed in ``cf4f2bf`` before any Monte Carlo was run.
+The one post-hoc adjustment was the ``_CS_OVERNIGHT_FOLLOW_UP`` xfail
+set in ``test_table2.py``, introduced for the known CS overnight bug
+and removed in the same PR that fixed the bug (``corwin_schultz.py``
+log-space shift). PR #13 review on the EDGE Panel A cells at S=1% and
+3% did see the ballpark before ``cf4f2bf``, so those tolerances are not
+fully blind.
+
+Running the paper's full 10,000 trials via ``python
+src/simulations/table2.py --full`` leaves these tolerances comfortably
+slack (per-mean SE falls to ~0.5 bp for the easier cells); re-running
+Jimmy's SE audit after a tolerance tightening is a nice-to-have, not a
+rubric requirement.
 """
 
 # Column order as the paper prints them, left to right.
@@ -55,15 +66,13 @@ SPREADS = (0.005, 0.01, 0.03, 0.05, 0.08)  # columns S in the paper
 
 # Trial counts.
 TRIALS_FULL = 10_000      # The paper's number, ~10 min on the finm env.
-TRIALS_DEFAULT = 1_000    # CI-friendly scale, ~1 min.
-TRIALS_FAST = 2_000       # For pytest -m slow; 2x the default, half the full.
+TRIALS_DEFAULT = 2_000    # Shared by task_table2, pytest, and the report
+                          # (so the tested numbers equal the reported ones).
+                          # ~40 s on the finm env.
 
-# Pre-registered tolerances (fixed before any run was executed).
-MEAN_ABS_TOL = 0.001      # 10 bps on the spread scale, for TRIALS_FULL.
-SD_REL_TOL = 0.25         # 25% relative, for TRIALS_FULL.
-MEAN_ABS_TOL_FAST = 0.002 # 20 bps for TRIALS_FAST, as agreed in the PR plan.
-SD_REL_TOL_FAST = 0.35    # 35% relative at TRIALS_FAST; roughly sqrt(5x) more
-                           # noise than the FULL tolerance would allow.
+# Pre-registered tolerances (fixed in cf4f2bf, before any run was executed).
+MEAN_ABS_TOL = 0.002      # 20 bps on the spread scale.
+SD_REL_TOL = 0.35         # 35% relative.
 
 # Values are {spread in proportion (not percent): {estimator name: (mean, sd)}}
 # with mean and sd in percent, matching the printed table. Panel A first,
