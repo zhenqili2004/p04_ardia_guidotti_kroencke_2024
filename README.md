@@ -148,7 +148,6 @@ outputs; paper-specific preprocessing assumptions are identified in the guide.
 For **Part C's TAQ benchmark** (HJ effective spreads, the CRSP–TAQ panel,
 Table 3 and Figures 4–5), see [TAQ_BENCHMARK.md](TAQ_BENCHMARK.md). After Part B's
 monthly estimates exist, run `python -m doit crsp_taq_report taq_validation`.
-The existing `pull:crsp_stock` task is separate monthly-data code.
 
 The quickest way to run code in this repo is to use the following steps.
 
