@@ -29,6 +29,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Build Table 2 CSV (fixture for test_table2.py)
+        # test_table2.py reads _output/simulations/table2.csv instead of
+        # running its own Monte Carlo, so the published numbers equal the
+        # tested numbers (Jimmy's PR #19 review, item 3). ~40 s at
+        # TRIALS_DEFAULT = 2,000.
+        run: python src/simulations/table2.py
+
       - name: Run tests (skip WRDS/credential-dependent)
         # Tests that need WRDS or other credentials should be marked with
         # @pytest.mark.wrds and are excluded here. pull_CRSP_stock.py is not
