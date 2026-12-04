@@ -70,8 +70,12 @@ from settings import config
 from simulations.paper_values import (
     DAILY_VOLATILITY,
     DAYS_PER_MONTH,
+    MEAN_ABS_TOL,
+    MEAN_ABS_TOL_FAST,
     PANEL_A_PROB,
     PANEL_B_PROB,
+    SD_REL_TOL,
+    SD_REL_TOL_FAST,
     SPREADS,
     TABLE2_ESTIMATORS,
     TABLE2_PANEL_A,
@@ -255,16 +259,36 @@ def diffs_in_bps(results: pd.DataFrame) -> pd.DataFrame:
     ]
 
 
-def format_latex(results: pd.DataFrame, n_trials: int) -> str:
+def format_latex(
+    results: pd.DataFrame,
+    n_trials: int,
+    diffs: pd.DataFrame,
+    mean_abs_tol: float,
+    sd_rel_tol: float,
+) -> str:
     """LaTeX table in the paper's two-panel layout.
 
-    Caption states the design and the headline takeaway so the table
-    stands alone in the report: EDGE is nearly unbiased in both panels;
-    CS collapses toward zero under infrequent trading; Roll is upward
-    biased for small spreads. These reproduce the paper's Panel A and
-    Panel B qualitatively at the pre-registered tolerance; see
-    ``table2_diffs.csv`` for the per-cell comparison.
+    The caption's qualitative claims are drawn from Table 2 itself (EDGE
+    close to S except at the smallest spread; CS collapses under
+    infrequent trading; all estimators are biased up at S = 0.5%
+    because negative estimates are reset to zero). The "within
+    tolerance" claim is generated from ``diffs`` at runtime so a rerun
+    with different numbers keeps the caption true.
     """
+    n_cells = len(diffs)
+    n_mean_within = int((diffs["mean_diff_bps"].abs() <= mean_abs_tol * 1e4).sum())
+    sd_rel = (diffs["sd_ours"] - diffs["sd_paper"]).abs() / diffs["sd_paper"]
+    n_sd_within = int((sd_rel <= sd_rel_tol).sum())
+    pass_str = (
+        f"All {n_cells} mean and {n_cells} sd checks pass the pre-registered "
+        f"tolerance ({int(mean_abs_tol * 1e4)} bps absolute for the mean, "
+        f"{int(sd_rel_tol * 100)}\\% relative for the sd)"
+        if (n_mean_within == n_cells and n_sd_within == n_cells)
+        else (
+            f"{n_mean_within} of {n_cells} mean checks and {n_sd_within} of "
+            f"{n_cells} sd checks within the pre-registered tolerance"
+        )
+    )
     lines = [
         r"\begin{table}",
         r"\centering",
@@ -273,10 +297,11 @@ def format_latex(results: pd.DataFrame, n_trials: int) -> str:
         r"trading (prob = 1); Panel B infrequent trading (prob = 0.01). "
         f"Means and standard deviations in percent, across {n_trials:,} "
         r"simulated months of 21 daily bars $\times$ 390 trades, daily "
-        r"volatility 3\%. EDGE is approximately unbiased across both "
-        r"panels and all five spreads; CS collapses toward zero under "
-        r"infrequent trading (Panel B); Roll inherits a large upward "
-        r"bias from truncating negative covariances for small spreads.}",
+        r"volatility 3\%. EDGE is close to the true spread $S$ in every "
+        r"cell except $S=0.5\%$; CS collapses toward zero under infrequent "
+        r"trading (Panel B); every estimator is biased upward at "
+        r"$S=0.5\%$ because negative estimates are reset to zero. "
+        f"{pass_str}.}}",
         r"\label{tab:table2_reproduction}",
         r"\begin{tabular}{l l " + " ".join(["r"] * len(TABLE2_ESTIMATORS)) + "}",
         r"\toprule",
@@ -329,9 +354,18 @@ def main() -> None:
     )
     results = run_table2(n_trials=n_trials, seed=args.seed)
     results.to_csv(output_dir / "table2.csv", index=False)
-    (output_dir / "table2.tex").write_text(format_latex(results, n_trials))
     diffs = diffs_in_bps(results)
     diffs.to_csv(output_dir / "table2_diffs.csv", index=False)
+    # Caption's "within tolerance" line is generated from diffs, so the
+    # claim stays true across reruns. --full uses the stricter (10 bps,
+    # 25%) pair; the default 2,000-trial run uses the _FAST pair.
+    if args.full:
+        mean_tol, sd_tol = MEAN_ABS_TOL, SD_REL_TOL
+    else:
+        mean_tol, sd_tol = MEAN_ABS_TOL_FAST, SD_REL_TOL_FAST
+    (output_dir / "table2.tex").write_text(
+        format_latex(results, n_trials, diffs, mean_tol, sd_tol)
+    )
 
     biggest = diffs.reindex(diffs.mean_diff_bps.abs().sort_values(ascending=False).index)
     print(f"\nWrote table2.csv, table2.tex, table2_diffs.csv to {output_dir}")

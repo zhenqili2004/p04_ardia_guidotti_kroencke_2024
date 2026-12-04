@@ -26,8 +26,8 @@ import pytest
 
 from settings import config
 from simulations.paper_values import (
-    MEAN_ABS_TOL,
-    SD_REL_TOL,
+    MEAN_ABS_TOL_FAST,
+    SD_REL_TOL_FAST,
     SPREADS,
     TABLE2_ESTIMATORS,
     TABLE2_PANEL_A,
@@ -49,7 +49,7 @@ def results() -> pd.DataFrame:
     if not _TABLE2_CSV.exists():
         pytest.skip(
             f"{_TABLE2_CSV} not built; run `python src/simulations/table2.py` "
-            "or `doit task_table2` first."
+            "or `doit table2` first."
         )
     df = pd.read_csv(_TABLE2_CSV)
     required = {"panel", "spread", "estimator", "mean", "sd", "n_trials", "seed"}
@@ -91,7 +91,12 @@ def _cells():
 
 @pytest.mark.parametrize("panel,spread,estimator", list(_cells()))
 def test_mean_within_tolerance(results, panel, spread, estimator):
-    """Published mean matches the paper within MEAN_ABS_TOL (absolute)."""
+    """Published mean matches the paper within MEAN_ABS_TOL_FAST (absolute).
+
+    ``_FAST`` is the test's tolerance at ``TRIALS_DEFAULT = 2,000``;
+    the stricter ``MEAN_ABS_TOL`` (10 bps) applies to ``--full`` runs.
+    See ``paper_values.py`` docstring.
+    """
     row = results[
         (results.panel == panel)
         & (results.spread == spread)
@@ -99,17 +104,17 @@ def test_mean_within_tolerance(results, panel, spread, estimator):
     ].iloc[0]
     ours_mean = row["mean"] / 100  # table2.csv emits percent; tolerance is proportion
     paper_mean = _paper_cell(panel, spread, estimator)[0] / 100
-    assert abs(ours_mean - paper_mean) <= MEAN_ABS_TOL, (
+    assert abs(ours_mean - paper_mean) <= MEAN_ABS_TOL_FAST, (
         f"Panel {panel}, S={spread:.3f}, {estimator}: "
         f"mean {ours_mean*100:.3f}% vs paper {paper_mean*100:.3f}%, "
         f"diff {(ours_mean - paper_mean)*1e4:+.1f} bps > "
-        f"{MEAN_ABS_TOL*1e4:.0f} bps tolerance"
+        f"{MEAN_ABS_TOL_FAST*1e4:.0f} bps tolerance"
     )
 
 
 @pytest.mark.parametrize("panel,spread,estimator", list(_cells()))
 def test_sd_within_relative_tolerance(results, panel, spread, estimator):
-    """Published sd matches the paper within SD_REL_TOL (relative)."""
+    """Published sd matches the paper within SD_REL_TOL_FAST (relative)."""
     row = results[
         (results.panel == panel)
         & (results.spread == spread)
@@ -121,8 +126,8 @@ def test_sd_within_relative_tolerance(results, panel, spread, estimator):
         assert ours_sd == pytest.approx(0, abs=1e-6)
         return
     rel = abs(ours_sd - paper_sd) / paper_sd
-    assert rel <= SD_REL_TOL, (
+    assert rel <= SD_REL_TOL_FAST, (
         f"Panel {panel}, S={spread:.3f}, {estimator}: "
         f"sd {ours_sd:.3f}% vs paper {paper_sd:.3f}%, "
-        f"rel diff {rel:.2%} > {SD_REL_TOL:.0%} tolerance"
+        f"rel diff {rel:.2%} > {SD_REL_TOL_FAST:.0%} tolerance"
     )
