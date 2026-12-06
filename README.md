@@ -170,10 +170,22 @@ Set up credentials. Copy `.env.example` to `.env` and fill in
 cp .env.example .env     # on Windows: copy .env.example .env
 # then edit .env and set WRDS_USERNAME=<your WRDS username>
 ```
-On the first `doit pull` run, WRDS will prompt once for your password
-and cache it in `~/.pgpass` (Unix / macOS) or
-`%APPDATA%\postgresql\pgpass.conf` (Windows). Without `WRDS_USERNAME`
-the CRSP pull task fails before anything else runs.
+Then do the one-time WRDS password setup — the data-pulling tasks use
+`psycopg2.connect()` directly and will not prompt; they read the
+password from `~/.pgpass` (Unix / macOS) or
+`%APPDATA%\postgresql\pgpass.conf` (Windows), which does not exist yet
+on a fresh machine. Run the `wrds` package's bootstrap once to create
+it:
+```bash
+python -c "import wrds; wrds.Connection()"
+# username: <enter your WRDS username, same as .env>
+# password: <enter your WRDS password>
+# "Create .pgpass file now?" -> y
+```
+This writes the credential file with `chmod 600` permissions (plain
+text, not encrypted) and is safe to re-run. After this, `doit pull`
+runs non-interactively; if it fails with a libpq "no password
+supplied" error, the `.pgpass` file is missing or unreadable.
 
 Finally, run the project tasks:
 ```bash
