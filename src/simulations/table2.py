@@ -268,12 +268,17 @@ def format_latex(
 ) -> str:
     """LaTeX table in the paper's two-panel layout.
 
-    The caption's qualitative claims are drawn from Table 2 itself (EDGE
-    close to S except at the smallest spread; CS collapses under
-    infrequent trading; all estimators are biased up at S = 0.5%
-    because negative estimates are reset to zero). The "within
-    tolerance" claim is generated from ``diffs`` at runtime so a rerun
-    with different numbers keeps the caption true.
+    The caption's qualitative claims are drawn from Table 2 itself:
+    EDGE tracks the true spread closely across both panels; CS is
+    severely downward biased under infrequent trading; finite-sample
+    bias remains at the smallest spread, in both directions (EDGE sits
+    below S at S=0.5% Panel A; Roll sits far above). The earlier
+    "every estimator biased up at S=0.5%" claim was wrong (Weijie's
+    PR #19 review): zero-truncation adds upward pressure but does not
+    always dominate finite-sample noise.
+
+    The "within tolerance" claim is generated from ``diffs`` at runtime
+    so a rerun with different numbers keeps the caption true.
     """
     n_cells = len(diffs)
     n_mean_within = int((diffs["mean_diff_bps"].abs() <= mean_abs_tol * 1e4).sum())
@@ -294,13 +299,15 @@ def format_latex(
         r"\centering",
         r"\caption{Reproduction of Ardia, Guidotti \& Kroencke (2024), Table 2. "
         r"Monthly estimates from simulated daily prices. Panel A frequent "
-        r"trading (prob = 1); Panel B infrequent trading (prob = 0.01). "
+        r"trading (prob = 1, one trade per minute slot); Panel B infrequent "
+        r"trading (prob = 0.01, about 3.9 observed trades per day). "
         f"Means and standard deviations in percent, across {n_trials:,} "
-        r"simulated months of 21 daily bars $\times$ 390 trades, daily "
-        r"volatility 3\%. EDGE is close to the true spread $S$ in every "
-        r"cell except $S=0.5\%$; CS collapses toward zero under infrequent "
-        r"trading (Panel B); every estimator is biased upward at "
-        r"$S=0.5\%$ because negative estimates are reset to zero. "
+        r"simulated months of 21 daily bars $\times$ 390 minute slots, "
+        r"daily volatility 3\%. EDGE tracks the true spread $S$ closely in "
+        r"both panels; CS is severely downward biased under infrequent "
+        r"trading (Panel B at $S=0.5\%$ reports 0.02\% against the true "
+        r"0.5\%); finite-sample bias remains at $S=0.5\%$ in both "
+        r"directions (EDGE Panel A 0.44\% below $S$; Roll 1.44\% above). "
         f"{pass_str}.}}",
         r"\label{tab:table2_reproduction}",
         r"\begin{tabular}{l l " + " ".join(["r"] * len(TABLE2_ESTIMATORS)) + "}",

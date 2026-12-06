@@ -20,7 +20,7 @@ For each two-day window (day t, day t+1), define:
 
     α_t = ( sqrt(2 β_t) - sqrt(β_t) ) / (3 - 2√2) - sqrt( γ_t / (3 - 2√2) )
 
-    S_t = 2 (e^{α_t} - 1) / (1 + e^{α_t})      ≈ 2 α_t      for small α_t
+    S_t = 2 (e^{α_t} - 1) / (1 + e^{α_t})      ≈ α_t        for small α_t
 
 The sample spread is the mean of S_t over all valid two-day windows.
 Ardia, Guidotti & Kroencke (2024, JFE §3.2 and Table 2 caption) apply the
