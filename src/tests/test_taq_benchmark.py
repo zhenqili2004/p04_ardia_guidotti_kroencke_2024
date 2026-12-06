@@ -11,7 +11,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from analyze_crsp_taq import cross_sectional_corr, log_errors, size_deciles, table3
+from analyze_crsp_taq import (
+    cross_sectional_corr,
+    last_observed_size,
+    log_errors,
+    size_deciles,
+    split_windows,
+    table3,
+    window_table3,
+)
 from build_taq_benchmark import attach_cusip, match_crsp, monthly_hj, reconcile_link
 from merge_crsp_taq import merge_panel
 from pull_taq import (
@@ -269,11 +277,13 @@ def test_validation_table_and_json_use_the_same_link_definitions():
     them exactly. If either function changes denominator unilaterally, this
     test fails.
     """
-    counts = pd.DataFrame(
-        {"year": [2003, 2004, 2005], "matched_unique": [50, 60, 50]}
-    )
+    counts = pd.DataFrame({"year": [2003, 2004, 2005], "matched_unique": [50, 60, 50]})
     yearly_coverage = pd.DataFrame(
-        {"crsp": [100, 120, 100], "with_hj": [95, 115, 98], "crsp_coverage_%": [95.0, 95.8, 98.0]},
+        {
+            "crsp": [100, 120, 100],
+            "with_hj": [95, 115, 98],
+            "crsp_coverage_%": [95.0, 95.8, 98.0],
+        },
         index=pd.Index([2003, 2004, 2005], name="year"),
     )
     recon = pd.DataFrame(
@@ -437,3 +447,56 @@ def test_attach_cusip_fills_only_days_missing_from_master():
         "no_master_cusip",
     ]
     assert out.cusip.iloc[0] == "037833100"
+
+
+def window_panel():
+    """Two stocks, Nov 2021 - Feb 2022: two months on each side of the paper end."""
+    months = pd.to_datetime(["2021-11-30", "2021-12-31", "2022-01-31", "2022-02-28"])
+    rows = []
+    for permno, cap0 in [(1, 100.0), (2, 50.0)]:
+        for k, m in enumerate(months):
+            # Stock 2 quadruples every month, so its last cap depends on the window.
+            cap = cap0 * (4.0**k if permno == 2 else 1.0)
+            hj = 0.01 * (k + 1) * permno
+            rows.append(
+                dict(
+                    permno=permno,
+                    month=m,
+                    market_cap=cap,
+                    hj=hj,
+                    edge=hj,
+                    ar=hj,
+                    cs=hj / 2,
+                    roll=hj * 2,
+                )
+            )
+    return pd.DataFrame(rows)
+
+
+def test_split_windows_cuts_at_the_paper_sample_end():
+    w = split_windows(window_panel(), paper_end=pd.Timestamp("2021-12-31"))
+    assert w["paper_window"].month.max() == pd.Timestamp("2021-12-31")
+    assert w["post_paper"].month.min() == pd.Timestamp("2022-01-31")
+    assert len(w["paper_window"]) + len(w["post_paper"]) == len(w["extended"]) == 8
+
+
+def test_window_table3_records_realized_sample_and_handles_empty_window():
+    panel = window_panel()
+    t = window_table3(panel.loc[panel.month <= "2021-12-31"], "paper_window")
+    assert set(t.window) == {"paper_window"}
+    assert (t.sample_start == pd.Timestamp("2021-11-30").date()).all()
+    assert (t.sample_end == pd.Timestamp("2021-12-31").date()).all()
+    assert (t.n_stock_months == 4).all()
+    assert list(t.Estimator) == ["EDGE", "AR", "CS", "ROLL", "HJ"]
+
+    empty = window_table3(panel.iloc[0:0], "post_paper")
+    assert empty.empty and {"window", "sample_end", "n_stock_months"} <= set(empty)
+
+
+def test_last_observed_size_uses_only_months_inside_the_window():
+    w = split_windows(window_panel(), paper_end=pd.Timestamp("2021-12-31"))
+    paper = last_observed_size(w["paper_window"]).set_index("permno").market_cap
+    full = last_observed_size(w["extended"]).set_index("permno").market_cap
+    # Stock 2 is worth 200 in Dec 2021 (paper window) but 3,200 by Feb 2022.
+    assert paper.to_dict() == {1: 100.0, 2: 200.0}
+    assert full.to_dict() == {1: 100.0, 2: 3200.0}

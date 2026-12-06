@@ -13,7 +13,7 @@ import pandas as pd
 import pyarrow.parquet as pq
 
 from clean_crsp_daily import save_parquet
-from settings import TAQ_BENCHMARK_END, TAQ_BENCHMARK_START, config
+from settings import CRSP_CORE_END, TAQ_BENCHMARK_END, TAQ_BENCHMARK_START, config
 
 METHODS = ["edge", "ar", "cs", "roll"]
 CRSP_COLUMNS = [
@@ -31,8 +31,17 @@ CRSP_COLUMNS = [
 HJ_COLUMNS = ["hj", "hj_dw", "hj_sw", "qs", "n_taq_days", "n_trades"]
 
 
-def load_crsp_months(monthly_dir, start=TAQ_BENCHMARK_START, end=TAQ_BENCHMARK_END):
-    """Part B estimates for the benchmark window, one row per PERMNO-month."""
+def load_crsp_months(
+    monthly_dir,
+    start=TAQ_BENCHMARK_START,
+    end=min(TAQ_BENCHMARK_END, CRSP_CORE_END),
+):
+    """Part B estimates for the benchmark window, one row per PERMNO-month.
+
+    The default end is the earlier of the TAQ and CRSP windows: TAQ can run
+    ahead of Part B's CRSP extract, and months without an estimate cannot
+    enter the comparison.
+    """
     frames = []
     for year in range(start.year, end.year + 1):
         path = Path(monthly_dir) / f"estimates_{year}.parquet"
