@@ -486,21 +486,32 @@ def task_crsp_taq_report():
             "src/analyze_crsp_taq.py",
             "src/pull_crsp_daily.py",
             "src/settings.py",
+            "src/simulations/paper_values_empirical.py",
             DATA_DIR / "crsp_taq" / "panel.parquet",
-            DATA_DIR / "crsp_daily" / "clean" / "last_observed_size.parquet",
         ],
         "targets": [
             OUTPUT_DIR / "crsp_taq" / name
             for name in [
-                "table3.csv",
-                "table3.tex",
-                "table3_caption.txt",
+                *(
+                    f"table3_{window}{suffix}"
+                    for window in ["paper_window", "extended", "post_paper"]
+                    for suffix in [".csv", ".tex", "_caption.txt"]
+                ),
+                *(
+                    f"table3_diffs_{window}.csv"
+                    for window in ["paper_window", "extended", "post_paper"]
+                ),
+                *(
+                    f"fig5_size_decile_corr_{window}.csv"
+                    for window in ["paper_window", "extended", "post_paper"]
+                ),
                 "fig4.pdf",
                 "fig4_cross_sectional_corr.csv",
                 "fig4_caption.txt",
                 "fig5.pdf",
-                "fig5_size_decile_corr.csv",
                 "fig5_caption.txt",
+                "fig5_extended.pdf",
+                "fig5_extended_caption.txt",
                 "summary.json",
             ]
         ],

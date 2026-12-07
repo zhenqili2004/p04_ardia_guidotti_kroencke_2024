@@ -11,10 +11,22 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from analyze_crsp_taq import cross_sectional_corr, log_errors, size_deciles, table3
+from analyze_crsp_taq import (
+    cross_sectional_corr,
+    fig4_caption,
+    last_observed_size,
+    log_errors,
+    size_deciles,
+    split_windows,
+    table3,
+    table3_diffs,
+    window_table3,
+)
 from build_taq_benchmark import attach_cusip, match_crsp, monthly_hj, reconcile_link
-from merge_crsp_taq import merge_panel
+import merge_crsp_taq
+from merge_crsp_taq import load_crsp_months, merge_panel
 from pull_taq import (
+    extract,
     iid_query,
     is_cached,
     link_query,
@@ -227,6 +239,9 @@ def test_table3_metrics_on_known_values():
     assert t.loc["AR", "FNPE (%)"] == pytest.approx(100 / 3)
     assert t.loc["CS", "RMSE"] == pytest.approx(np.log(2))
     assert np.isnan(t.loc["HJ", "CorP (%)"])
+    # n_valid counts non-missing months; n_log the positive ones MAPE/RMSE use.
+    assert t.loc["AR", "n_valid"] == 3 and t.loc["AR", "n_log"] == 2
+    assert t.loc["EDGE", "n_log"] == 3
 
 
 def test_log_errors_ignore_zero_estimates():
@@ -269,11 +284,13 @@ def test_validation_table_and_json_use_the_same_link_definitions():
     them exactly. If either function changes denominator unilaterally, this
     test fails.
     """
-    counts = pd.DataFrame(
-        {"year": [2003, 2004, 2005], "matched_unique": [50, 60, 50]}
-    )
+    counts = pd.DataFrame({"year": [2003, 2004, 2005], "matched_unique": [50, 60, 50]})
     yearly_coverage = pd.DataFrame(
-        {"crsp": [100, 120, 100], "with_hj": [95, 115, 98], "crsp_coverage_%": [95.0, 95.8, 98.0]},
+        {
+            "crsp": [100, 120, 100],
+            "with_hj": [95, 115, 98],
+            "crsp_coverage_%": [95.0, 95.8, 98.0],
+        },
         index=pd.Index([2003, 2004, 2005], name="year"),
     )
     recon = pd.DataFrame(
@@ -437,3 +454,181 @@ def test_attach_cusip_fills_only_days_missing_from_master():
         "no_master_cusip",
     ]
     assert out.cusip.iloc[0] == "037833100"
+
+
+def window_panel():
+    """Two stocks, Nov 2021 - Feb 2022: two months on each side of the paper end."""
+    months = pd.to_datetime(["2021-11-30", "2021-12-31", "2022-01-31", "2022-02-28"])
+    rows = []
+    for permno, cap0 in [(1, 100.0), (2, 50.0)]:
+        for k, m in enumerate(months):
+            # Stock 2 quadruples every month, so its last cap depends on the window.
+            cap = cap0 * (4.0**k if permno == 2 else 1.0)
+            hj = 0.01 * (k + 1) * permno
+            rows.append(
+                dict(
+                    permno=permno,
+                    month=m,
+                    market_cap=cap,
+                    hj=hj,
+                    edge=hj,
+                    ar=hj,
+                    cs=hj / 2,
+                    roll=hj * 2,
+                )
+            )
+    return pd.DataFrame(rows)
+
+
+def test_split_windows_cuts_at_the_paper_sample_end():
+    w = split_windows(window_panel(), paper_end=pd.Timestamp("2021-12-31"))
+    assert w["paper_window"].month.max() == pd.Timestamp("2021-12-31")
+    assert w["post_paper"].month.min() == pd.Timestamp("2022-01-31")
+    assert len(w["paper_window"]) + len(w["post_paper"]) == len(w["extended"]) == 8
+
+
+def test_window_table3_records_realized_sample_and_handles_empty_window():
+    panel = window_panel()
+    t = window_table3(panel.loc[panel.month <= "2021-12-31"], "paper_window")
+    assert set(t.window) == {"paper_window"}
+    assert (t.sample_start == pd.Timestamp("2021-11-30").date()).all()
+    assert (t.sample_end == pd.Timestamp("2021-12-31").date()).all()
+    assert (t.n_stock_months == 4).all()
+    assert list(t.Estimator) == ["EDGE", "AR", "CS", "ROLL", "HJ"]
+
+    empty = window_table3(panel.iloc[0:0], "post_paper")
+    assert empty.empty and {"window", "sample_end", "n_stock_months"} <= set(empty)
+
+
+def test_last_observed_size_uses_only_months_inside_the_window():
+    w = split_windows(window_panel(), paper_end=pd.Timestamp("2021-12-31"))
+    paper = last_observed_size(w["paper_window"]).set_index("permno").market_cap
+    full = last_observed_size(w["extended"]).set_index("permno").market_cap
+    # Stock 2 is worth 200 in Dec 2021 (paper window) but 3,200 by Feb 2022.
+    assert paper.to_dict() == {1: 100.0, 2: 200.0}
+    assert full.to_dict() == {1: 100.0, 2: 3200.0}
+
+
+class _Cursor:
+    """Minimal stand-in for a psycopg2 named cursor over a fixed result."""
+
+    def __init__(self, rows, names):
+        self._rows, self.description = (
+            list(rows),
+            [type("C", (), {"name": n}) for n in names],
+        )
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def execute(self, sql, params):
+        pass
+
+    def fetchmany(self, n):
+        out, self._rows = self._rows[:n], self._rows[n:]
+        return out
+
+
+class _Conn:
+    def __init__(self, rows, names):
+        self.rows, self.names = rows, names
+
+    def cursor(self, name=None):
+        return _Cursor(self.rows, self.names)
+
+
+def test_extract_writes_empty_link_year_but_rejects_other_empty_queries(tmp_path):
+    names = ["date", "sym_root", "sym_suffix", "permno", "ncusip", "match_lvl"]
+    path = tmp_path / "link_2025.parquet"
+    # WRDS's link ends in 2024: a 2025 link year is empty and must not stop the pull.
+    assert extract(_Conn([], names), "sql", (), path, allow_empty=True) == 0
+    link = pd.read_parquet(path)
+    assert link.empty and list(link.columns) == names
+    matched = pd.DataFrame(
+        {"date": [D1], "sym_root": ["AAA"], "sym_suffix": [""], "permno": [1]}
+    )
+    assert reconcile_link(matched, link) == {
+        "our_matches": 1,
+        "in_wrds_link": 0,
+        "same_permno": 0,
+    }
+    # Any other empty extract (IID, master) is still an error.
+    with pytest.raises(RuntimeError, match="zero rows"):
+        extract(_Conn([], names), "sql", (), tmp_path / "iid_2025.parquet")
+    assert not (tmp_path / "iid_2025.parquet").exists()
+
+
+def test_table3_diffs_uses_the_right_standard_error_per_metric():
+    t3 = pd.DataFrame(
+        [
+            {
+                "Estimator": "EDGE",
+                "N": 10_000,
+                "Mean (%)": 1.0,
+                "Med (%)": 0.5,
+                "Sd (%)": 2.0,
+                "CorP (%)": 60.0,
+                "CorS (%)": 50.0,
+                "MAPE (%)": 20.0,
+                "RMSE": 1.5,
+                "FNPE (%)": 30.0,
+            },
+        ]
+    )
+    d = table3_diffs(t3, "paper_window").set_index("metric")
+    # Paper's EDGE row: N 1,637,621, Mean 2.11, Sd 3.37, Cor_P 78.86, FNPE 25.63.
+    n_p = 1_637_621
+    assert d.loc["Mean (%)", "paper"] == 2.11
+    assert d.loc["Mean (%)", "combined_se"] == pytest.approx(
+        np.sqrt(2.0**2 / 10_000 + 3.37**2 / n_p)
+    )
+    se_r = 100 * np.sqrt((1 - 0.6**2) ** 2 / 9_997 + (1 - 0.7886**2) ** 2 / (n_p - 3))
+    assert d.loc["CorP (%)", "combined_se"] == pytest.approx(se_r)
+    assert d.loc["CorP (%)", "diff_se"] == pytest.approx((60.0 - 78.86) / se_r)
+    se_p = 100 * np.sqrt(0.3 * 0.7 / 10_000 + 0.2563 * 0.7437 / n_p)
+    assert d.loc["FNPE (%)", "combined_se"] == pytest.approx(se_p)
+    # No sampling SE without the paper's micro data.
+    assert d.loc["RMSE", "se_method"] == "none" and np.isnan(d.loc["RMSE", "diff_se"])
+    assert set(d.window) == {"paper_window"}
+    assert table3_diffs(t3.iloc[0:0], "post_paper").empty
+
+
+def test_fig4_caption_splits_win_rate_only_when_later_months_exist():
+    months = pd.date_range("2021-10-31", periods=4, freq="ME")
+    cs = pd.DataFrame(
+        {"EDGE": [0.9, 0.9, 0.9, 0.1], "CS": [0.1, 0.1, 0.1, 0.5]}, index=months
+    )
+    end = pd.Timestamp("2021-12-31")
+    split = fig4_caption(cs, "Oct 2021 to Jan 2022", paper_end=end)
+    assert "100% of the 3 months up to December 2021" in split
+    assert "0% of the 1 months after it" in split
+    only = fig4_caption(cs.loc[:end], "Oct to Dec 2021", paper_end=end)
+    assert "after it" not in only
+
+
+def test_load_crsp_months_stops_at_the_earlier_of_taq_and_crsp_end(
+    tmp_path, monkeypatch
+):
+    pd.DataFrame(
+        {
+            "permno": [1, 1],
+            "month": pd.to_datetime(["2021-11-30", "2021-12-31"]),
+            "edge": 0.01,
+            "ar": 0.01,
+            "cs": 0.01,
+            "roll": 0.01,
+            "common_sample": True,
+            "market_cap": 1.0,
+        }
+    ).to_parquet(tmp_path / "estimates_2021.parquet")
+    # TAQ runs to 2024 but CRSP stops in 2021: no estimates_2022+ files exist.
+    monkeypatch.setattr(
+        merge_crsp_taq, "TAQ_BENCHMARK_START", pd.Timestamp("2021-01-01")
+    )
+    monkeypatch.setattr(merge_crsp_taq, "TAQ_BENCHMARK_END", pd.Timestamp("2024-12-31"))
+    monkeypatch.setattr(merge_crsp_taq, "CRSP_CORE_END", pd.Timestamp("2021-12-31"))
+    out = load_crsp_months(tmp_path, start=pd.Timestamp("2021-01-01"))
+    assert out.month.max() == pd.Timestamp("2021-12-31") and len(out) == 2
