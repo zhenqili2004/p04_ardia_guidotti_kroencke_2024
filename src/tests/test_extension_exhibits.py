@@ -128,6 +128,33 @@ def test_verdicts_table_counts_passes_and_lists_misses():
     assert bidask["Cells that did not pass (statistic)"] == "none"
 
 
+def test_describe_cells_names_every_cell():
+    def cell(trades, rho, ratio=0.67, n_bars=2000.0, prob=1.0):
+        return {"trades": trades, "rho": rho, "spread_to_volatility": ratio,
+                "n_bars": n_bars, "prob": prob}
+
+    rows = pd.DataFrame(
+        [
+            cell(390, 0.8),
+            cell(100, 0.6),
+            cell(390, 0.7),
+            cell(390, 0.3, ratio=2.0),
+            cell(390, 0.3, ratio=2.0, n_bars=10000.0),
+            cell(390, 0.5, prob=0.25),
+        ]
+    )
+    base = {"base_ratio": 0.67, "base_bars": 2000.0}
+    # Grouped by spread / volatility, then trades per bar, then probability.
+    assert mx.describe_cells(rows, **base) == (
+        r"$\rho=0.6$ with 100 trades per bar, "
+        r"$\rho=0.5$ with 390 trades per bar, a minute trading with probability 0.25, "
+        r"$\rho\in\{0.7, 0.8\}$ with 390 trades per bar and "
+        r"$\rho=0.3$ with 390 trades per bar at $S/\sigma=2$ (2{,}000 and 10{,}000 bars)"
+    )
+    assert mx.describe_cells(rows.iloc[[1]], **base) == r"$\rho=0.6$ with 100 trades per bar"
+    assert mx.describe_cells(rows.iloc[[]], **base) == "no cell"
+
+
 def test_macro_names_must_be_letters():
     assert mx.MACRO_NAME.match("ExtEdgeRhoHalf")
     assert not mx.MACRO_NAME.match("ExtEdgeRho05")  # LaTeX names cannot hold digits
@@ -229,6 +256,13 @@ def test_every_macro_the_report_uses_is_defined(built_macros):
     missing = used - set(built_macros)
     assert not missing, f"undefined in {mx.MACROS_FILE}: {sorted(missing)}"
     assert all(value and value != "nan" for value in built_macros.values())
+
+
+def test_every_generated_macro_is_used(built_macros):
+    """build_macros writes only numbers the report cites, so none goes stale unseen."""
+    used = set(re.findall(r"\\(Ext[A-Za-z]+)", REPORT.read_text(encoding="utf-8")))
+    unused = set(built_macros) - used
+    assert not unused, f"never used in reports/extension.tex: {sorted(unused)}"
 
 
 def test_macros_match_the_current_results(built_macros):

@@ -71,10 +71,13 @@ that reset.
 \paragraph{Pre-registered criteria.} The thresholds were committed to the
 repository before the formal runs
 (\texttt{src/\allowbreak extension/\allowbreak criteria.py}), after a
-prototype whose numbers we had seen. Inside the applicable region (at least
+prototype whose numbers we had seen. In every cell where the order-splitting
+prediction applies (no auctions, tick grid or price impact) with at least
+\ExtPredMinTrades{} trades per bar and at least \ExtPredMinBars{} bars,
+whatever $S/\sigma$, the predicted $S^2$ must be within \ExtPredTolPct\% of
+EDGE's mean $\hat S^2$. Inside the applicable region for $\hat\rho$ (at least
 \ExtRegionMinTrades{} trades per bar, at least \ExtRegionMinBars{} bars,
 $S/\sigma\ge\ExtRegionMinRatio$, no auctions, tick grid or price impact), the
-predicted $S^2$ must be within \ExtPredTolPct\% of EDGE's mean $\hat S^2$, the
 median of $\hat\rho-\rho_b$ must be within \ExtBiasTol{} of zero, and the
 coverage of the \ExtCiLevelPct\% interval must lie between \ExtCovLowPct\% and
 \ExtCovHighPct\%. Separately, our EDGE must match the author's
@@ -102,8 +105,8 @@ Table~\ref{tab:ext-rho}), the median error of $\hat\rho$ is at most
 \ExtRhoHatMaxAbsBiasMain{} in absolute value, and its standard deviation falls
 from \ExtRhoHatSdRhoZero{} at $\rho=0$ to \ExtRhoHatSdRhoMax{} at
 $\rho=\ExtRhoMax$. Across the cells in the applicable region, the mean
-standard error is between \ExtSeRatioLow\% and \ExtSeRatioHigh\% of the
-standard deviation. The $z$-test rejects in \ExtRejectRhoZero\% of samples
+standard error differs from the standard deviation by \ExtSeRatioLow\% to
+\ExtSeRatioHigh\%. The $z$-test rejects in \ExtRejectRhoZero\% of samples
 without order splitting and in \ExtRejectSmallRho\% at $\rho=\ExtSmallRho$.
 
 \paragraph{With few trades per bar, both break down.} When a bar has only a few
@@ -117,8 +120,8 @@ $\hat\rho$ is \ExtThinMedianTwo, \ExtThinMedianFive, \ExtThinMedianTen,
 \ExtThinTradesFifty{} trades per bar (Figure~\ref{fig:ext-rho}b).
 Figure~\ref{fig:ext-trades} maps both pre-registered accuracy criteria over
 trades per bar and $\rho$: they fail together at the thin edge, and inside the
-applicable region they fail only at its edge, with \ExtRegionMinTrades{} trades
-and the largest $\rho$.
+region only at its edge: the prediction at \ExtPredMissCells{}, and the median
+bias at \ExtBiasMissCells.
 
 \paragraph{$\hat\rho$ measures the correlation that matters, under either
 model of persistence.} Thinning trading by minutes without trades is a
@@ -165,15 +168,22 @@ is not positive, from \ExtFnpeEdgeRhoZero\% at $\rho=0$ to
 \ExtFnpeEdgeRhoMax\% at $\rho=\ExtRhoMax$.
 
 \paragraph{Pre-registered verdicts.} Table~\ref{tab:ext-verdicts} lists every
-criterion that the Priority~1 experiments score. The price-impact and
-opening-auction predictions, also registered in \texttt{criteria.py}, are
-scored by the Priority~2 experiments, which have not been run. Our EDGE matches \texttt{bidask} (largest absolute difference
+criterion that the Priority~1 experiments score. Two other pre-registered
+criteria are scored elsewhere. That the simulator reproduces the paper's
+Table~2 when no assumption fails is scored by the replication, which compares
+its reproduction of that table with the paper under its own pre-registered
+tolerances; the paper's design above is only a consistency check. The
+price-impact and opening-auction predictions, also registered in
+\texttt{criteria.py}, are scored by the Priority~2 experiments, which have not
+been run. Our EDGE matches \texttt{bidask} (largest absolute difference
 \ExtBidaskDiff). The predicted bias holds in \ExtPredPass{} of \ExtPredTotal{}
-cells, the median-bias criterion in \ExtBiasPass{} of \ExtBiasTotal{} and the
-coverage criterion in \ExtCovPass{} of \ExtCovTotal. The misses are of two
-kinds. Some are at the thin edge of the region, described above. The others are
-over-coverage (up to \ExtCovOverMax\%), at \ExtTradesMain{} trades with a large
-$\rho$ and with $S/\sigma=\ExtRatioHigh$: the realized $\rho_b$ of a path moves
+cells (more cells than the other two criteria, because it is also checked
+below $S/\sigma=\ExtRegionMinRatio$), the median-bias criterion in
+\ExtBiasPass{} of \ExtBiasTotal{} and the coverage criterion in \ExtCovPass{}
+of \ExtCovTotal. The prediction and the median bias miss only at the thin edge
+of the region, described above. Coverage falls below the band at
+\ExtCovUnderCells{}, also at that edge, and above it (up to \ExtCovOverMax\%)
+at \ExtCovOverCells. Above the band, the realized $\rho_b$ of a path moves
 together with $\hat\rho$, most when the bounce dominates, so the interval covers
 it more often than its level although the standard error matches the spread of
 the estimates. The interval's coverage of
@@ -238,8 +248,9 @@ truth was not changed.
   unbiased: trades per bar against $\rho$.} (a) Relative error of the
   predicted $S^2$; (b) absolute median error of $\hat\rho$. Bold cells exceed
   the pre-registered tolerance; hatched columns lie outside the pre-registered
-  region. Both criteria fail at the thin end, and inside the region only at
-  \ExtRegionMinTrades{} trades with the largest $\rho$.}
+  region. Both criteria fail at the thin end. Inside the region the prediction
+  misses only at \ExtPredMissCells{}, and the median bias only at
+  \ExtBiasMissCells.}
   \label{fig:ext-trades}
 \end{figure}
 
@@ -285,8 +296,8 @@ truth was not changed.
   \caption{\textbf{$\hat\rho$ with dense trading.} \ExtTradesMain{} trades per
   bar, \ExtNBars{} bars, \ExtNTrials{} samples per row. The median is on
   $\rho_b$, the mean standard error matches the standard deviation, and the
-  $z$-test rejects at about its size without order splitting and almost
-  always with it.}
+  $z$-test rejects at about its size without order splitting; its rejection
+  rate rises with $\rho$, to \ExtRejectSmallRho\% at $\rho=\ExtSmallRho$.}
   \label{tab:ext-rho}
   \input{../_output/extension/tab_rho_hat.tex}
 \end{table}
@@ -294,12 +305,13 @@ truth was not changed.
 \begin{table}[htbp]
   \centering
   \caption{\textbf{Pre-registered criteria and their verdicts.} Each criterion
-  is scored in every cell of the applicable region. A criterion that is not met
-  is a result, reported with the cells and statistics that missed. Coverage
-  above the band does not mean the standard error is too large: it matches the
-  spread of the estimates, but the realized $\rho_b$ of a path moves together
-  with $\hat\rho$. The price-impact and opening-auction predictions belong to
-  Priority~2 and have no rows until those experiments are run.}
+  is scored in every cell where it applies (see the text). A criterion that is
+  not met is a result, reported with the cells and statistics that missed.
+  Coverage above the band does not mean the standard error is too large: it
+  matches the spread of the estimates, but the realized $\rho_b$ of a path
+  moves together with $\hat\rho$. The price-impact and opening-auction
+  predictions belong to Priority~2 and have no rows until those experiments are
+  run; the Table~2 criterion is scored by the replication.}
   \label{tab:ext-verdicts}
   \small
   \input{../_output/extension/tab_verdicts.tex}
