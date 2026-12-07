@@ -13,13 +13,12 @@ import numpy as np
 import pandas as pd
 
 from clean_crsp_daily import save_parquet
-from estimators.monthly_batch import estimate_batch
+from estimators.monthly_batch import ALL_METHODS, METHODS, estimate_batch
 from pull_crsp_daily import write_json
 from settings import CRSP_CORE_END, CRSP_CORE_START, config
 
-METHODS = ["edge", "ar", "cs", "roll"]
 VARIANTS = ["", "raw_", "boundary_", "gap_"]
-VERSION = 2
+VERSION = 3
 COLS = [
     "permno",
     "date",
@@ -155,7 +154,7 @@ def estimate_packed(packed, batch_size=4096):
                 boundary=prefix == "boundary_",
                 adjacent=adjacent[start:end] if prefix == "gap_" else None,
             )
-            for method in METHODS:
+            for method in ALL_METHODS:
                 result[method + "_status"][invalid] = "invalid_price_factor"
             pieces.append(pd.DataFrame(result))
         values = pd.concat(pieces, ignore_index=True).add_prefix(prefix)
@@ -174,7 +173,7 @@ def complete_universe(estimates, coverage, size):
         validate="one_to_one",
     )
     for prefix in VARIANTS:
-        for method in METHODS:
+        for method in ALL_METHODS:
             status = prefix + method + "_status"
             result[status] = result[status].fillna("no_clean_rows").astype("category")
             result[prefix + method + "_negative"] = (
@@ -183,12 +182,10 @@ def complete_universe(estimates, coverage, size):
                 .fillna(False)
                 .astype(bool)
             )
-        result[prefix + "common_sample"] = (
-            result[prefix + "common_sample"]
-            .astype("boolean")
-            .fillna(False)
-            .astype(bool)
-        )
+        for flag in ["common_sample", "common_sample_8"]:
+            result[prefix + flag] = (
+                result[prefix + flag].astype("boolean").fillna(False).astype(bool)
+            )
     result = result.merge(
         size, on=["permno", "month"], how="left", validate="one_to_one"
     )
@@ -255,7 +252,9 @@ def main():
             )
             save_parquet(result, output / filename)
             manifest["files"][filename] = dict(
-                rows=len(result), common_sample=int(result.common_sample.sum())
+                rows=len(result),
+                common_sample=int(result.common_sample.sum()),
+                common_sample_8=int(result.common_sample_8.sum()),
             )
             write_json(manifest_path, manifest)
             print(
@@ -280,6 +279,10 @@ def main():
             units="proportion; 0.01=1%",
             paper_empirical_scripts_verified=False,
             size_groups_assigned=False,
+            version=VERSION,
+            methods=ALL_METHODS,
+            common_sample_methods=METHODS,
+            common_sample_8_methods=ALL_METHODS,
         ),
     )
 

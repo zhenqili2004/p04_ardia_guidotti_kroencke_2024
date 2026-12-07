@@ -15,6 +15,10 @@ import warnings
 
 import numpy as np
 
+METHODS = ["edge", "ar", "cs", "roll"]
+COMPONENT_METHODS = ["ohl", "chl", "ohlc", "chlo"]
+ALL_METHODS = METHODS + COMPONENT_METHODS
+
 
 def lag(x, periods=1):
     result = np.full_like(x, np.nan)
@@ -96,6 +100,22 @@ def estimate_batch(prices, current, boundary=False, adjacent=None):
         edge_s2 = np.where(vt > 0, (v2 * e1 + v1 * e2) / vt, (e1 + e2) / 2)
         edge_s2[(nt < 2) | (po == 0) | (pc == 0)] = np.nan
 
+        # Table 1 DGEs: -8 / p * (E[a*b] - E[a]*E[tau*b]/E[tau]).
+        # Use separate available-case expectations, as in pinned r/R/ohlc.R.
+        # Averaging (a - E[a]/pt*tau)*b instead need not be equivalent
+        # under missing inputs (notably CHLO with partially missing opens).
+        # Each DGE checks only its own denominator; CHL needs no open.
+        components = {}
+        for name, a, b, probability in [
+            ("ohl", r1, r2, po),
+            ("chl", r3, r4, pc),
+            ("ohlc", r1, r5, po),
+            ("chlo", r5, r4, pc),
+        ]:
+            s2 = -8 / probability * (mean(a * b) - mean(a) * mean(tau * b) / pt)
+            s2[(nt < 2) | (probability == 0)] = np.nan
+            components[name] = (s2, probability, np.isfinite(a * b).sum(axis=1))
+
         ar_terms = np.where(pair, 4 * (c1 - m1) * (c1 - m), np.nan)
         ar_s2 = mean(ar_terms)
 
@@ -132,12 +152,16 @@ def estimate_batch(prices, current, boundary=False, adjacent=None):
         ar_pairs=np.isfinite(ar_terms).sum(axis=1),
         cs_pairs=np.isfinite(cs_terms).sum(axis=1),
     )
+    for name, (s2, _, pairs) in components.items():
+        result[name + "_s2"] = s2
+        result[name + "_signed"] = signed_root(s2)
+        result[name + "_pairs"] = pairs
     for name, value in [
         ("edge", edge_s2),
         ("ar", ar_s2),
         ("roll", roll_s2),
         ("cs", cs_signed),
-    ]:
+    ] + [(name, values[0]) for name, values in components.items()]:
         finite = np.isfinite(value)
         estimate = (
             np.maximum(value, 0) if name == "cs" else np.sqrt(np.maximum(value, 0))
@@ -145,11 +169,15 @@ def estimate_batch(prices, current, boundary=False, adjacent=None):
         result[name] = np.where(finite, estimate, np.nan)
         result[name + "_negative"] = finite & (value < 0)
         status = np.where(finite, "ok", "nonfinite_moments").astype(object)
-        if name == "edge":
+        if name == "edge" or name in COMPONENT_METHODS:
             status[~finite & (nt < 2)] = "insufficient_informative_periods"
-            status[~finite & ((po == 0) | (pc == 0))] = "degenerate_prices"
-            no_open = ~np.any(current & np.isfinite(o), axis=1)
-            status[~finite & no_open] = "missing_open"
+            degenerate = (
+                (po == 0) | (pc == 0) if name == "edge" else components[name][1] == 0
+            )
+            status[~finite & degenerate] = "degenerate_prices"
+            if name != "chl":
+                no_open = ~np.any(current & np.isfinite(o), axis=1)
+                status[~finite & no_open] = "missing_open"
         else:
             count = result[name + "_pairs"]
             status[~finite & (count < (2 if name == "roll" else 1))] = (
@@ -157,6 +185,9 @@ def estimate_batch(prices, current, boundary=False, adjacent=None):
             )
         result[name + "_status"] = status
     result["common_sample"] = np.logical_and.reduce(
-        [np.isfinite(result[m]) for m in ["edge", "ar", "cs", "roll"]]
+        [np.isfinite(result[m]) for m in METHODS]
+    )
+    result["common_sample_8"] = np.logical_and.reduce(
+        [np.isfinite(result[m]) for m in ALL_METHODS]
     )
     return result
