@@ -316,7 +316,6 @@ python -m doit crsp_coverage
 python -m doit crsp_monthly_report
 ```
 
-The old `pull:crsp_stock` task is separate monthly-data code, not this OHLC pipeline.
 All production stages are Python; R is optional for reference validation.
 Extraction uses a read-only WRDS session, streaming chunks, annual partitions
 and atomic completion. Matching cached partitions are reused after interruption.
