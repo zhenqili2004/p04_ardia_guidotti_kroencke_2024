@@ -364,7 +364,7 @@ def task_extension_exhibits():
             EXTENSION_VERDICTS,
             "./src/settings.py",
             "./src/extension/make_exhibits.py",
-            "./src/extension/paper_values.py",
+            "./src/simulations/paper_values.py",
             "./src/extension/criteria.py",
             "./src/extension/predictions.py",
             "./src/extension/diagnostics.py",
