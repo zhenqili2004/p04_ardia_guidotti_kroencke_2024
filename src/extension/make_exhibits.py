@@ -198,6 +198,40 @@ def prediction_error(edge_row: pd.Series) -> float:
     return float(edge_row["mean_s2"] / edge_row["mean_predicted_s2"] - 1.0)
 
 
+def describe_cells(rows: pd.DataFrame, base_ratio: float, base_bars: float) -> str:
+    """Design cells of some verdict rows, in words, for the report's prose.
+
+    Cells are grouped by spread / volatility, trades per bar and the chance
+    that a minute trades; each group lists its rho values, and gives its
+    spread / volatility and sample sizes only where they differ from the base
+    design (`base_ratio`, `base_bars`). For example,
+    "$\\rho=0.6$ with 100 trades per bar and $\\rho\\in\\{0.7, 0.8\\}$ with 390
+    trades per bar". No rows give "no cell".
+    """
+    if rows.empty:
+        return "no cell"
+    phrases = []
+    keys = ["spread_to_volatility", "trades", "prob"]
+    for (ratio, trades, prob), g in rows.groupby(keys, sort=True):
+        rhos = sorted(g.rho.unique())
+        if len(rhos) == 1:
+            text = f"$\\rho={short(rhos[0])}$"
+        else:
+            text = "$\\rho\\in\\{" + ", ".join(short(r) for r in rhos) + "\\}$"
+        text += f" with {integer(trades)} trades per bar"
+        if not np.isclose(prob, 1.0):
+            text += f", a minute trading with probability {short(prob)},"
+        if not np.isclose(ratio, base_ratio):
+            text += f" at $S/\\sigma={short(ratio)}$"
+        bars = sorted(g.n_bars.unique())
+        if len(bars) > 1 or not np.isclose(bars[0], base_bars):
+            text += " (" + " and ".join(integer(b) for b in bars) + " bars)"
+        phrases.append(text.rstrip(","))
+    if len(phrases) == 1:
+        return phrases[0]
+    return ", ".join(phrases[:-1]) + " and " + phrases[-1]
+
+
 # ---------------------------------------------------------------------------
 # Number formatting for LaTeX.
 # ---------------------------------------------------------------------------
@@ -266,12 +300,16 @@ def build_macros(inputs: dict[str, pd.DataFrame]) -> dict[str, str]:
     m["ExtRhoMax"] = short(rho_max)
 
     # Order splitting at 390 trades per bar (Figure: splitting_bias).
+    # The text cites EDGE at all three rho, its prediction where rho > 0, and
+    # the weight w2 and the RMSE at the two ends of the grid.
     for name, rho in (("Zero", 0.0), ("Half", THIN_RHO), ("Max", rho_max)):
         row = one(edge_main.reset_index(), rho=rho)
         m[f"ExtEdgeRho{name}"] = pct(row["mean"], 2)
-        m[f"ExtPredRho{name}"] = pct(predicted_spread(row), 2)
-        m[f"ExtWtwoRho{name}"] = fmt(row["mean_w2"], 2)
-        m[f"ExtEdgeRmseRho{name}"] = fmt(1e4 * row["rmse_open_close"], 1)
+        if name != "Zero":
+            m[f"ExtPredRho{name}"] = pct(predicted_spread(row), 2)
+        if name != "Half":
+            m[f"ExtWtwoRho{name}"] = fmt(row["mean_w2"], 2)
+            m[f"ExtEdgeRmseRho{name}"] = fmt(1e4 * row["rmse_open_close"], 1)
     for estimator, key in (("AR", "Ar"), ("CS", "Cs"), ("Roll", "Roll"), ("spread_x1", "Xone")):
         row = one(main, estimator=estimator, rho=rho_max)
         m[f"Ext{key}RhoMax"] = pct(row["mean"], 2)
@@ -309,16 +347,17 @@ def build_macros(inputs: dict[str, pd.DataFrame]) -> dict[str, str]:
     trade_rho_b = trade[trade.estimator == "rho_hat"]["rho_b_realized_mean"]
     m["ExtThinningRho"] = short(E1B_RHO)
     m["ExtRhoBTradeMin"] = fmt(trade_rho_b.min(), 2)
-    m["ExtRhoBTradeMax"] = fmt(trade_rho_b.max(), 2)
     m["ExtEdgeTradeMin"] = pct(trade_edge.min(), 2)
-    m["ExtEdgeTradeMax"] = pct(trade_edge.max(), 2)
 
     # Precision (Figure: reliability_precision).
     rho6 = e6[e6.estimator == "rho_hat"]
     ratios = sorted(rho6.spread_to_volatility.unique())
     for word, ratio in zip(("Tiny", "Low", "Main", "High"), ratios):
         m[f"ExtRatio{word}"] = short(ratio)
-        m[f"ExtSdRatio{word}"] = fmt(one(rho6, n_bars=E6_N_BARS, spread_to_volatility=ratio)["sd"], 3)
+        if word != "Tiny":  # at the smallest ratio the text cites ExtSdTinyMin
+            m[f"ExtSdRatio{word}"] = fmt(
+                one(rho6, n_bars=E6_N_BARS, spread_to_volatility=ratio)["sd"], 3
+            )
     tiny = select(rho6, spread_to_volatility=float(ratios[0]))
     m["ExtSdTinyMin"] = fmt(tiny["sd"].min(), 2)
     m["ExtReliableShareTiny"] = pct(
@@ -333,6 +372,9 @@ def build_macros(inputs: dict[str, pd.DataFrame]) -> dict[str, str]:
     m["ExtRegionMinTrades"] = integer(region["min_trades_per_bar"])
     m["ExtRegionMinBars"] = integer(region["min_n_bars"])
     m["ExtRegionMinRatio"] = short(region["min_spread_to_volatility"])
+    check = criteria.PREDICTION_CHECK_REGION
+    m["ExtPredMinTrades"] = integer(check["min_trades_per_bar"])
+    m["ExtPredMinBars"] = integer(check["min_n_bars"])
     m["ExtPredTolPct"] = pct(criteria.PREDICTION_MAX_REL_ERROR_S2, 0)
     m["ExtBiasTol"] = fmt(criteria.RHO_HAT_MAX_ABS_MEDIAN_BIAS, 2)
     m["ExtCovLowPct"] = pct(criteria.RHO_HAT_COVERAGE_RANGE[0], 0)
@@ -353,6 +395,22 @@ def build_macros(inputs: dict[str, pd.DataFrame]) -> dict[str, str]:
     # of the design's rho_b_expected (a supplementary column).
     coverage = verdicts[verdicts.criterion == "rho_hat_coverage"]["value"]
     m["ExtCovOverMax"] = pct(coverage.max(), 1)
+    # Every cell that missed, in words, so the prose names all the misses and
+    # stays true after a rerun.
+    base = {
+        "base_ratio": float(e1.spread_to_volatility.iloc[0]),
+        "base_bars": float(e1.n_bars.iloc[0]),
+    }
+    failed = verdicts[~verdicts["passed"].astype(bool)]
+    cov = failed[failed.criterion == "rho_hat_coverage"]
+    m["ExtPredMissCells"] = describe_cells(
+        failed[failed.criterion == "prediction_order_splitting"], **base
+    )
+    m["ExtBiasMissCells"] = describe_cells(
+        failed[failed.criterion == "rho_hat_median_bias"], **base
+    )
+    m["ExtCovUnderCells"] = describe_cells(cov[cov.value < cov.threshold_low], **base)
+    m["ExtCovOverCells"] = describe_cells(cov[cov.value > cov.threshold_high], **base)
     m["ExtCovExpectedMin"] = pct(rho_main["coverage_expected"].min(), 1)
     m["ExtCovExpectedMax"] = pct(rho_main["coverage_expected"].max(), 1)
 
