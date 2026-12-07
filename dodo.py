@@ -422,7 +422,7 @@ notebook_tasks = {
             "./src/extension/diagnostics.py",
             "./src/extension/experiments.py",
             "./src/extension/make_exhibits.py",
-            "./src/extension/paper_values.py",
+            "./src/simulations/paper_values.py",
             "./src/estimators/_fixtures/ohlc.csv",
         ],
         "targets": [],
