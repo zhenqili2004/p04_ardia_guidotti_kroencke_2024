@@ -31,8 +31,7 @@ jobs:
 
       - name: Run tests (skip WRDS/credential-dependent)
         # Tests that need WRDS or other credentials should be marked with
-        # @pytest.mark.wrds and are excluded here. pull_CRSP_stock.py is not
-        # a test file (no test_ prefix) and is therefore not collected.
+        # @pytest.mark.wrds and are excluded here.
         run: pytest -v -m "not wrds" src/
         env:
           WRDS_USERNAME: ""

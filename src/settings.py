@@ -184,6 +184,16 @@ CRSP_EXTRACT_START = datetime(1993, 4, 1)
 TAQ_BENCHMARK_START = datetime(2003, 10, 1)
 TAQ_BENCHMARK_END = CRSP_CORE_END
 
+# Paper replication window end (Ardia, Guidotti, Kroencke 2024 JFE, sample
+# ends 2021-12-31). Separate from CRSP_CORE_END / TAQ_BENCHMARK_END so those
+# can move to the latest WRDS-available month for the rubric's "Update"
+# condition while the Table 3 / Table 4 replication still pins against the
+# paper's sample. Any analysis that compares our numbers to the paper's
+# Table 3 / 4 must filter by date <= PAPER_SAMPLE_END; analyses that answer
+# "has the paper's conclusion held after publication?" use the full extended
+# window (date <= CRSP_CORE_END / TAQ_BENCHMARK_END).
+PAPER_SAMPLE_END = datetime(2021, 12, 31)
+
 
 ## File paths
 def if_relative_make_abs(path):
