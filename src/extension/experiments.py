@@ -47,8 +47,12 @@ lowers the per-bar volatility to 1% / 0.67 = 1.49%, so S / volatility =
 0.27 by the prototype's rule sd ~ 1.3 / sqrt(N) * (volatility / S)^2 (e6
 measures 0.28), too large to show how rho_hat tracks rho_b; and the pre-registered
 applicable region for rho_hat (`criteria.APPLICABLE_REGION`) requires
-S / volatility >= 0.67, so at 0.33 no e1 cell would be scored. This was
-decided before the first run. e6 and e1p cover S / volatility = 0.33.
+S / volatility >= 0.67, so at 0.33 no e1 cell would be scored. The record
+in git: the region's bound of 0.67 was committed in 1415da9 (`criteria.py`,
+PR #1), before this file existed, and e1's ratio of 0.67 is already in this
+file's first commit, e5e3b1f, and has not changed since (`git log -S "0.67"
+-- src/extension/criteria.py src/extension/experiments.py`). e6 and e1p
+cover S / volatility = 0.33.
 
 Estimators and conventions
 --------------------------

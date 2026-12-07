@@ -165,7 +165,9 @@ is not positive, from \ExtFnpeEdgeRhoZero\% at $\rho=0$ to
 \ExtFnpeEdgeRhoMax\% at $\rho=\ExtRhoMax$.
 
 \paragraph{Pre-registered verdicts.} Table~\ref{tab:ext-verdicts} lists every
-criterion. Our EDGE matches \texttt{bidask} (largest absolute difference
+criterion that the Priority~1 experiments score. The price-impact and
+opening-auction predictions, also registered in \texttt{criteria.py}, are
+scored by the Priority~2 experiments, which have not been run. Our EDGE matches \texttt{bidask} (largest absolute difference
 \ExtBidaskDiff). The predicted bias holds in \ExtPredPass{} of \ExtPredTotal{}
 cells, the median-bias criterion in \ExtBiasPass{} of \ExtBiasTotal{} and the
 coverage criterion in \ExtCovPass{} of \ExtCovTotal. The misses are of two
@@ -293,7 +295,11 @@ truth was not changed.
   \centering
   \caption{\textbf{Pre-registered criteria and their verdicts.} Each criterion
   is scored in every cell of the applicable region. A criterion that is not met
-  is a result, reported with the cells and statistics that missed.}
+  is a result, reported with the cells and statistics that missed. Coverage
+  above the band does not mean the standard error is too large: it matches the
+  spread of the estimates, but the realized $\rho_b$ of a path moves together
+  with $\hat\rho$. The price-impact and opening-auction predictions belong to
+  Priority~2 and have no rows until those experiments are run.}
   \label{tab:ext-verdicts}
   \small
   \input{../_output/extension/tab_verdicts.tex}
