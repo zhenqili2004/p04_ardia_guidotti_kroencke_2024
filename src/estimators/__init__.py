@@ -1,11 +1,6 @@
 """
 Bid-ask spread estimators from OHLC prices.
 
-Implementations of EDGE (Ardia, Guidotti & Kroencke 2024), Roll (1984),
-Corwin & Schultz (2012) and Abdi & Ranaldo (2017) from their paper
-equations. The installed `bidask` package is used as an independent
-numerical oracle in the test suite.
-
 `edge_moments` exposes EDGE's per-bar moment conditions (x1, x2 and the four
 DGE building blocks); `edge()` is computed from it.
 """

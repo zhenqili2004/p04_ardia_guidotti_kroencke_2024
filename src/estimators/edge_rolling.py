@@ -17,32 +17,7 @@ import pandas as pd
 def edge_rolling(
     df: pd.DataFrame, window: int, sign: bool = False, **kwargs
 ) -> pd.Series:
-    """
-    Rolling Estimates of Bid-Ask Spreads from Open, High, Low, and Close Prices
 
-    Implements a rolling window calculation of the efficient estimator of bid-ask spreads
-    from open, high, low, and close prices described in Ardia, Guidotti, & Kroencke (JFE, 2024):
-    https://doi.org/10.1016/j.jfineco.2024.103916
-
-    Parameters
-    ----------
-    - `df` : pd.DataFrame
-        DataFrame with columns 'open', 'high', 'low', 'close' (case-insensitive).
-    - `window` : int, timedelta, str, offset, or BaseIndexer subclass
-        Size of the moving window. For more information about this parameter, see
-        https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.rolling.html
-    - `sign` : bool, default False
-        Whether to return signed estimates.
-    - `kwargs` : dict, optional
-        Additional keyword arguments to pass to the pandas rolling function.
-        For more information about the rolling parameters, see
-        https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.rolling.html
-
-    Returns
-    -------
-    pd.Series
-        A pandas Series of rolling spread estimates. A value of 0.01 corresponds to a spread of 1%.
-    """
     # compute log-prices
     # `.apply(np.log)` preserves the pd.Series type for static type-checkers;
     # equivalent to `np.log(df["open"])` at runtime.

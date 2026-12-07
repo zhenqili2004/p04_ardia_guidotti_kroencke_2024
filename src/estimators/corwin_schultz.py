@@ -1,15 +1,5 @@
 """
-Corwin & Schultz (2012) high-low bid-ask spread estimator.
-
-Reference
----------
-Corwin, S.A., Schultz, P. (2012). "A Simple Way to Estimate Bid-Ask Spreads
-from Daily High and Low Prices." *Journal of Finance*, 67(2), 719-760.
-https://doi.org/10.1111/j.1540-6261.2012.01729.x
-
-Reviewed as a benchmark in:
-    Ardia, D., Guidotti, E., Kroencke, T.A. (2024). *JFE*, 161, 103916.
-    https://doi.org/10.1016/j.jfineco.2024.103916
+high-low bid-ask spread estimator.
 
 Formula
 -------
@@ -25,8 +15,7 @@ For each two-day window (day t, day t+1), define:
 The sample spread is the mean of S_t over all valid two-day windows.
 Ardia, Guidotti & Kroencke (2024, JFE §3.2 and Table 2 caption) apply the
 non-negativity transformation (Eq. 26) to the final estimate only; clipping
-each two-day S_t before averaging (the older CS 2012 footnote 10 variant,
-which bidask's reference `cs.R` exposes as ``method = "CS2"``) biases the
+each two-day S_t before averaging biases the
 mean upward when some windows are negative. The two orderings produce
 materially different numbers (on the paper's Table 2 Panel A design: ~1.03%
 vs ~1.75%). The caller — the Monte Carlo pipeline — is expected to apply
@@ -38,10 +27,7 @@ The output is a proportional spread (0.01 = 1%).
 Overnight-return adjustment (CS Section 4) is not applied by default — set
 `overnight_adjust=True` to shift H_{t+1} and L_{t+1} by the overnight return
 inferred from close_t vs. {low_{t+1}, high_{t+1}}. Note that this scalar
-shifts **price levels**, whereas the pinned author R implementation
-(``src/tests/reference_bidask/cs.R`` on PR #3, which Part B's
-``monthly_batch.py`` mirrors) shifts **log prices** by
-``pmax(0, c_{t-1} - h_t) + pmin(0, c_{t-1} - l_t)``. The two agree on
+shifts **price levels**, whereas the pinned author R implementation. The two agree on
 untruncated bars; for pre-adjusted CRSP daily data the numerical
 difference is small but not zero. Aligning this scalar with the author's
 convention is left as a follow-up.
@@ -106,7 +92,9 @@ def corwin_schultz(
     del open
 
     h = np.asarray(high, dtype=float).copy()
-    l = np.asarray(low, dtype=float).copy()  # noqa: E741  (low price, alongside h and c)
+    l = np.asarray(
+        low, dtype=float
+    ).copy()  # noqa: E741  (low price, alongside h and c)
     c = np.asarray(close, dtype=float)
     nobs = h.shape[0]
     if l.shape[0] != nobs or c.shape[0] != nobs:
@@ -116,10 +104,10 @@ def corwin_schultz(
 
     if overnight_adjust:
         # Shift h[t+1] and l[t+1] by the overnight return inferred from c[t].
-        gap_up = c[:-1] > h[1:]                    # close above next day's high
-        gap_dn = c[:-1] < l[1:]                    # close below next day's low
-        shift_up = np.where(gap_up, c[:-1] - h[1:], 0.0)    # positive shift
-        shift_dn = np.where(gap_dn, c[:-1] - l[1:], 0.0)    # negative shift
+        gap_up = c[:-1] > h[1:]  # close above next day's high
+        gap_dn = c[:-1] < l[1:]  # close below next day's low
+        shift_up = np.where(gap_up, c[:-1] - h[1:], 0.0)  # positive shift
+        shift_dn = np.where(gap_dn, c[:-1] - l[1:], 0.0)  # negative shift
         h[1:] = h[1:] + shift_up + shift_dn
         l[1:] = l[1:] + shift_up + shift_dn
 

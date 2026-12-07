@@ -8,9 +8,6 @@ here, so EDGE is computed in exactly one place (no duplicated arithmetic).
 
 What it returns
 ---------------
-EDGE (Ardia, Guidotti & Kroencke 2024, eqs. 19-25) averages two moment
-conditions, each the mean of two "discrete generalized estimators" (DGEs,
-the paper's Table 1):
 
     x1_t = (OHL_t  + CHL_t ) / 2
     x2_t = (OHLC_t + CHLO_t) / 2

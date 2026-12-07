@@ -1,16 +1,5 @@
 """
-Abdi & Ranaldo (2017) close-high-low bid-ask spread estimator.
-
-Reference
----------
-Abdi, F., Ranaldo, A. (2017). "A Simple Estimation of Bid-Ask Spreads from
-Daily Close, High, and Low Prices." *Review of Financial Studies*,
-30(12), 4437-4480.
-https://doi.org/10.1093/rfs/hhx084
-
-Reviewed as a benchmark in:
-    Ardia, D., Guidotti, E., Kroencke, T.A. (2024). *JFE*, 161, 103916.
-    https://doi.org/10.1016/j.jfineco.2024.103916
+bid-ask spread estimator.
 
 Formula
 -------

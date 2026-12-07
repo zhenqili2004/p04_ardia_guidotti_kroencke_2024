@@ -1,15 +1,5 @@
 """
-Roll (1984) effective bid-ask spread estimator.
-
-Reference
----------
-Roll, R. (1984). "A Simple Implicit Measure of the Effective Bid-Ask Spread
-in an Efficient Market." *Journal of Finance*, 39(4), 1127-1139.
-https://doi.org/10.1111/j.1540-6261.1984.tb03897.x
-
-Reviewed as a benchmark in:
-    Ardia, D., Guidotti, E., Kroencke, T.A. (2024). *JFE*, 161, 103916.
-    https://doi.org/10.1016/j.jfineco.2024.103916
+bid-ask spread estimator.
 
 Formula
 -------
@@ -72,7 +62,7 @@ def roll(open: _Vec, high: _Vec, low: _Vec, close: _Vec) -> float:
         return np.nan
 
     c = np.log(close_arr)
-    dc = np.diff(c)                      # log returns, length nobs-1
+    dc = np.diff(c)  # log returns, length nobs-1
     # Sample autocovariance at lag 1 (ddof=1 to match the usual unbiased
     # estimator; ddof choice only affects small samples).
     cov = np.cov(dc[1:], dc[:-1], ddof=1)[0, 1]
