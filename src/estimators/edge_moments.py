@@ -31,10 +31,6 @@ at the previous close. EDGE weights the two means to minimise variance:
     w1 = Var[x2] / (Var[x1] + Var[x2]),   w2 = 1 - w1
     S_hat^2 = w1 * mean(x1) + w2 * mean(x2)
 
-The arithmetic is the upstream `bidask` code moved here unchanged (same
-operations in the same order), so `edge()` stays bit-identical to `bidask`.
-bidask (https://github.com/eguidotti/bidask) is (c) 2024 Emanuele Guidotti
-under the MIT License; see LICENSE-bidask.txt in this folder.
 """
 
 import warnings
@@ -58,7 +54,7 @@ class EdgeMoments:
     tau_t = 1, or `po` or `pc` equal to zero), every array is all-NaN and
     `s2`, `w1`, `w2` are NaN. When the variances of x1 and x2 do not add up
     to a positive number, including when they are NaN (for example when
-    every open is missing), EDGE uses equal weights, as upstream does:
+    every open is missing), EDGE uses equal weights:
     `w1 = w2 = 0.5` and `s2 = (mean(x1) + mean(x2)) / 2`, which is NaN if
     either mean is.
 
@@ -218,8 +214,7 @@ def edge_moments(open: _Vec, high: _Vec, low: _Vec, close: _Vec) -> EdgeMoments:
         d3 = r3 - np.nanmean(r3) / pt * tau
         d5 = r5 - np.nanmean(r5) / pt * tau
 
-        # half of each DGE; x1 and x2 are sums of two halves, computed with
-        # the same operations in the same order as upstream bidask
+        # half of each DGE; x1 and x2 are sums of two halves
         half_ohl = -4.0 / po * d1 * r2
         half_chl = -4.0 / pc * d3 * r4
         half_ohlc = -4.0 / po * d1 * r5

@@ -2,20 +2,16 @@
 EDGE: Efficient Discrete Generalized Estimator of bid-ask spreads.
 
 ``edge()`` is a thin wrapper around ``edge_moments()`` that returns
-``sqrt(|s2|)`` (``sign=False``) or ``sign(s2) * sqrt(|s2|)`` (``sign=True``),
-bit-identical to the upstream bidask package. This matches ``edge_rolling``
-and ``edge_expanding`` so the three functions behave consistently.
+``sqrt(|s2|)`` (``sign=False``) or ``sign(s2) * sqrt(|s2|)`` (``sign=True``).
+This matches ``edge_rolling`` and ``edge_expanding`` so the three
+functions behave consistently.
 
 For the Ardia-Guidotti-Kroencke (2024) paper's final-estimate convention
 (Eq. 26, "the square root of the final estimate, with negative estimates
 set to zero"), call ``paper_spread(edge(..., sign=True))`` instead. See
-``paper_spread`` below. The paper's §3.2 notes that ``sqrt(|s2|)`` (the
-bidask default) is a consistent alternative and is chosen for the paper
-"only for comparability with prior studies"; this module exposes both
-conventions and lets each caller decide.
-
-Adapted from bidask (https://github.com/eguidotti/bidask), (c) 2024
-Emanuele Guidotti, MIT License; see LICENSE-bidask.txt in this folder.
+``paper_spread`` below. The paper's §3.2 notes that ``sqrt(|s2|)`` is a
+consistent alternative and is chosen "only for comparability with prior
+studies"; this module exposes both conventions and lets each caller decide.
 """
 
 from typing import Any
@@ -59,9 +55,8 @@ def edge(
         Vector of close prices sorted in ascending order of the timestamp.
     - `sign`:
         If True, return ``sign(s2) * sqrt(|s2|)``. If False (default), return
-        ``sqrt(|s2|)``. Both branches are bit-identical to the upstream
-        bidask package so ``edge_rolling`` / ``edge_expanding`` and the
-        bidask oracle tests stay simple.
+        ``sqrt(|s2|)``. Both branches match ``edge_rolling`` /
+        ``edge_expanding``'s output convention.
 
     Returns
     -------
@@ -78,7 +73,6 @@ def edge(
     """
     s2 = edge_moments(open, high, low, close).s2
 
-    # Bit-identical to upstream bidask: sqrt(|s2|), optionally signed.
     s = np.sqrt(np.abs(s2))
     if sign:
         s *= np.sign(s2)

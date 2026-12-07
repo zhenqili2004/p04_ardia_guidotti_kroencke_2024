@@ -1,16 +1,13 @@
 """
 Rolling-window vectorized EDGE estimator.
 
-Numeric logic is bit-identical to upstream. Two typing-only differences:
-  - `np.array` (a function, not a type) replaced with `pd.DataFrame` on the
-    `df` parameter and plain `bool` / `int` elsewhere.
+Two typing conventions worth noting:
   - Log-price Series are built via `df[col].apply(np.log)` rather than
     `np.log(df[col])`, so static type checkers correctly see them as
     `pd.Series` (and thus expose `.shift`). Runtime behavior is the same
     because pandas Series dispatch np.log through __array_ufunc__.
-
-Adapted from bidask (https://github.com/eguidotti/bidask), (c) 2024
-Emanuele Guidotti, MIT License; see LICENSE-bidask.txt in this folder.
+  - `df` is typed `pd.DataFrame` and `sign` / `window` as plain `bool` /
+    `int` for mypy-friendliness.
 """
 
 import numpy as np

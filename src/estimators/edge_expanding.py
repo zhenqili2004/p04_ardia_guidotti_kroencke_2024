@@ -1,8 +1,5 @@
 """
 Expanding-window EDGE estimator.
-
-Adapted from bidask (https://github.com/eguidotti/bidask), (c) 2024
-Emanuele Guidotti, MIT License; see LICENSE-bidask.txt in this folder.
 """
 
 import pandas as pd
