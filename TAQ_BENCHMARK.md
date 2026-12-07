@@ -2,7 +2,8 @@
 
 Part C builds the HJ effective-spread benchmark from Daily TAQ, matches it to
 Part B's PERMNO-month panel, keeps only stock-months that TAQ covers, and
-produces Table 3 and Figures 4–5. For the CRSP panel itself, see
+produces Table 3 and Figures 4–5, both for the paper's sample period and for
+the data released since. For the CRSP panel itself, see
 [CRSP_DATA.md](CRSP_DATA.md).
 
 ## 1. Run it
@@ -32,7 +33,8 @@ All spreads are proportions (`0.01 = 1%`), the same units as Part B.
 
 | Issue | Rule | Basis |
 |---|---|---|
-| **Window** | **October 2003 – December 2021** | Our WRDS subscription has Daily TAQ (`taqmsec`, from 2003-09-10) but not Monthly TAQ, which the paper uses for 1993–2003. We start at the first full Daily TAQ month and report the lost coverage rather than substitute another benchmark. |
+| **Start** | **October 2003** | Our WRDS subscription has Daily TAQ (`taqmsec`, from 2003-09-10) but not Monthly TAQ, which the paper uses for 1993–2003. We start at the first full Daily TAQ month and report the lost coverage rather than substitute another benchmark. |
+| **End** | `TAQ_BENCHMARK_END` = **December 2024**; exhibits split at `PAPER_SAMPLE_END` = December 2021 (§4) | December 2024 is the last month in both CRSP's legacy daily file (`crsp.dsf`, which Part B reads) and WRDS's CRSP–TAQ link. TAQ itself runs into 2026. Only months with a Part B estimate enter, so the effective end is the earlier of this and `CRSP_CORE_END`. |
 | Daily spread | `effectivespread_percent_ave` (baseline); dollar- and share-weighted versions and time-weighted quoted spread kept as `hj_dw`, `hj_sw`, `qs` | Paper §5.1 does not name the weighting |
 | Matching | Same date, TAQ master CUSIP[:8] = CRSP historical CUSIP, TAQ symbol root = CRSP ticker, within Part B's inclusive identifier interval | Paper §5.1 |
 | Master gaps | WRDS's 2010 master lacks 138 trading days; on a day absent from the whole master, a symbol uses the nearest master date within 31 days (`nearest_master_date`, counted in `match_counts.csv`). The CRSP CUSIP + ticker check still applies | Keeps 2010 comparable to other years (without it, 2010 matched 0.74M vs ~1.6M symbol-days) |
@@ -40,9 +42,25 @@ All spreads are proportions (`0.01 = 1%`), the same units as Part B.
 | Monthly HJ | Each month, cap the pooled daily spreads at the 99.5th percentile (one-sided), then root mean square per stock | Paper §5.1 ("for each month, we winsorize ... and compute the root mean squared spread for each stock") |
 | Sample | Inner join with Part B on `(permno, month)`; keep finite HJ and Part B's `common_sample` | "Remove what TAQ does not have"; paper drops a stock-month for all estimators if any is missing |
 | MAPE / RMSE | On log spreads: MAPE = mean \|log Ŝ − log S\| / \|log S\|, RMSE = √mean(log Ŝ − log S)²; months with a zero estimate are excluded (log undefined) | Paper cites Internet Appendix I.4, which we do not have; FNPE reports the excluded share |
-| Size deciles (Fig. 5) | Rank stocks by Part B's `last_observed_size` market cap | Paper §5.4 (last listing date) |
+| Size deciles (Fig. 5) | Within each window, rank stocks by market cap in their last month in that window's sample | Paper Table 4 note ("market capitalization at the last observed period for each individual stock"); per window, so the paper-window ranks don't use later market caps |
 
-## 4. Outputs
+## 4. Sample windows
+
+Every Table 3 and Figure 5 output is produced for three windows. Each Table 3
+file records its `window`, `sample_start`, `sample_end` and `n_stock_months`,
+so a stale or truncated run is visible in the file itself.
+
+| Window | Months | Question it answers |
+|---|---|---|
+| `paper_window` | Oct 2003 – `PAPER_SAMPLE_END` (Dec 2021) | Do we reproduce the paper's Tables 3–4 on its sample period? |
+| `extended` | Oct 2003 – the latest month with both CRSP and TAQ | Does the result hold on all data available today? |
+| `post_paper` | After Dec 2021 only | Does EDGE still rank first on data the paper never saw? |
+
+`post_paper` is empty (a header-only table with an explanatory caption) until
+Part B's `CRSP_CORE_END` moves past 2021. Figure 4 covers the whole span, with
+a dashed line at the end of the paper's sample when later months exist.
+
+## 5. Outputs
 
 Data (`DATA_DIR`): `taq/raw/*`, `taq/benchmark/hj_monthly.parquet`
 (`permno, month, hj, hj_dw, hj_sw, qs, n_taq_days, n_trades`), and
@@ -56,9 +74,13 @@ Reports (`OUTPUT_DIR`):
 | `taq/link_reconciliation.csv` | Agreement of our PERMNO with WRDS's link |
 | `taq/validation_table.csv`, `coverage.pdf`, `validation.json` | Data-validation table, figure and pass/fail results |
 | `crsp_taq/sample_counts.csv` | Step-by-step sample from Part B's universe to Table 3 |
-| `crsp_taq/table3.*`, `fig4.pdf`, `fig5.pdf`, `*_caption.txt` | Main exhibits with code-generated captions |
+| `crsp_taq/table3_{paper_window,extended,post_paper}.{csv,tex}` | Table 3 per window, with `sample_start`, `sample_end`, `n_stock_months`; per estimator, `n_valid` (non-missing months) and `n_log` (positive months, the MAPE/RMSE base) |
+| `crsp_taq/table3_diffs_{window}.csv` | Each cell vs the paper's Table 3: `ours`, `paper`, `diff`, `combined_se`, `diff_se`, `se_method`. The SEs are i.i.d. (mean: pooled; correlations: Fisher z; FNPE: binomial; none for Med, Sd, MAPE, RMSE, N), so they ignore within-stock and within-month dependence and are far too small; and the paper's values cover 1993–2021, so large `diff_se` mostly reflects the sample period. Table 4 Panel B (`simulations/paper_values_empirical.py`) is the like-for-like comparison |
+| `crsp_taq/fig4.pdf` | Monthly cross-sectional correlation over the whole span |
+| `crsp_taq/fig5.pdf`, `fig5_extended.pdf` | Size-decile correlation, paper window and extended window |
+| `crsp_taq/fig5_size_decile_corr_*.csv`, `*_caption.txt`, `summary.json` | Decile tables for all three windows; captions and per-window totals generated from the numbers. `summary.json` is keyed by window (`{"paper_window": {...}, ...}`) |
 
-## 5. Validation (thresholds fixed before the full data were examined)
+## 6. Validation (thresholds fixed before the full data were examined)
 
 | Check | Threshold |
 |---|---|
@@ -75,7 +97,7 @@ with the threshold unchanged.
 `src/tests/test_taq_benchmark.py` covers matching, HJ, merging and metrics on
 hand-built data (runs in CI) and asserts `validation.json` when data exist.
 
-## 6. Results (recorded run, November 28, 2026)
+## 7. Results, paper window (recorded run, November 28, 2026)
 
 | Check / result | Value |
 |---|---|
@@ -94,7 +116,35 @@ for 2003–07 / 2008–11 / 2012–15 / 2016–21 versus the paper's
 67.7 / 69.9 / 60.8 / 54.0%. Unlike the paper, CS (27.2%) rather than EDGE
 (30.3%) has the lowest fraction of zero estimates in this recent sample.
 
-## 7. Known limits
+## 8. Results, extended and post-publication windows (recorded run, December 6, 2026)
+
+This run used Part B's pipeline with `CRSP_CORE_END` moved to December 2024
+locally, in a separate `DATA_DIR`. That change belongs to Part B's own
+follow-up and is not part of this repository yet. Re-pulling CRSP left every
+2003–2021 number unchanged: the paper-window table is identical to §7.
+
+| Check / result | Extended (Oct 2003 – Dec 2024) |
+|---|---|
+| Part B common-sample stock-months with HJ | 98.80% |
+| WRDS link agreement / coverage of our matches | 99.99% / 71.4% |
+| Median HJ / quoted spread | 0.71 (10.6% of stock-months above 1) |
+| Final sample | 1,023,119 stock-months (148,536 after 2021) |
+
+| Pearson / Spearman correlation with HJ (%) | EDGE | AR | CS | ROLL |
+|---|---|---|---|---|
+| Paper window, 2003–2021 | **66.8** / **53.9** | 55.8 / 41.4 | 35.2 / 33.6 | 42.6 / 28.2 |
+| Extended, 2003–2024 | **65.6** / **53.5** | 53.9 / 40.6 | 35.9 / 35.1 | 40.0 / 27.3 |
+| Post-publication, 2022–2024 | **58.8** / **51.3** | 43.6 / 36.0 | 51.8 / 43.5 | 26.3 / 22.5 |
+
+The paper's ranking holds on data it never saw. In 2022–2024, EDGE keeps the
+highest Pearson and Spearman correlation and the lowest MAPE (22.9%) and RMSE
+(1.75). It ranks first in the monthly cross-section in 86% of the 36 months
+(98% before 2022), and in all 10 size deciles of the extended window. The gap
+has narrowed, however. CS rises to 51.8%, continuing its upward trend in the
+paper's Table 4 Panel B (33.9% in 2003–07 to 39.3% in 2016–21), and it has the
+lowest fraction of zero estimates (32.4% vs EDGE's 33.8%).
+
+## 9. Known limits
 
 - No 1993–2003 benchmark (see Window), so Table 3 covers a shorter, more
   recent and more liquid sample than the paper's 1,637,621 stock-months.
