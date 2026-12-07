@@ -70,8 +70,7 @@ def table_columns(conn, schema, table):
 def iid_query(year):
     iid_cols = ", ".join(f"{k} as {v}" for k, v in IID_COLUMNS.items())
     return (
-        f"select {iid_cols} from taqmsec.wrds_iid_{year} "
-        "where date between %s and %s"
+        f"select {iid_cols} from taqmsec.wrds_iid_{year} where date between %s and %s"
     )
 
 
@@ -124,24 +123,31 @@ def typed(frame):
     return frame
 
 
-def extract(conn, sql, params, path):
-    """Stream a query to parquet; an interrupted pull never leaves a final file."""
+def extract(conn, sql, params, path, allow_empty=False):
+    """Stream a query to parquet; an interrupted pull never leaves a final file.
+
+    Zero rows is an error unless ``allow_empty``, in which case an empty file
+    with the query's columns is written. That is used for WRDS's CRSP-TAQ link,
+    which lags TAQ (it ends in 2024 while TAQ runs into 2026) and only feeds the
+    reconciliation check.
+    """
     tmp = path.with_suffix(".parquet.tmp")
     writer, count = None, 0
     try:
         with conn.cursor(name="taq_stream") as cur:
             cur.execute(sql, params)
             while rows := cur.fetchmany(200_000):
-                frame = typed(
-                    pd.DataFrame.from_records(
-                        rows, columns=[c.name for c in cur.description]
-                    )
-                )
+                columns = [c.name for c in cur.description]
+                frame = typed(pd.DataFrame.from_records(rows, columns=columns))
                 table = pa.Table.from_pandas(frame, preserve_index=False)
                 if writer is None:
                     writer = pq.ParquetWriter(tmp, table.schema, compression="zstd")
                 writer.write_table(table)
                 count += len(frame)
+            if writer is None and allow_empty and cur.description:
+                empty = typed(pd.DataFrame(columns=[c.name for c in cur.description]))
+                table = pa.Table.from_pandas(empty, preserve_index=False)
+                writer = pq.ParquetWriter(tmp, table.schema, compression="zstd")
         if writer is None:
             raise RuntimeError(f"Query for {path.name} returned zero rows.")
         writer.close()
@@ -211,9 +217,7 @@ def main():
     pending = plan_pulls(target_years, manifest, raw)
     if not pending:
         # Nothing to pull — do not connect to WRDS.
-        if all(
-            (raw / f"{n}_{y}.parquet").exists() for n in JOB_NAMES for y in years()
-        ):
+        if all((raw / f"{n}_{y}.parquet").exists() for n in JOB_NAMES for y in years()):
             write_json(raw / "complete.json", {"years": list(years())})
         return
 
@@ -224,12 +228,14 @@ def main():
             if name == "master":
                 # master's SQL needs a WRDS connection; now that we have one,
                 # check if the current SQL plus bounds match the manifest.
-                sql = master_query(table_columns(conn, "taqmsec", f"mastm_{year}"), year)
+                sql = master_query(
+                    table_columns(conn, "taqmsec", f"mastm_{year}"), year
+                )
                 entry = manifest.get(f"{name}_{year}")
                 if is_cached(path, entry, bounds, sql):
                     print(f"cached {path.name}")
                     continue
-            n = extract(conn, sql, bounds, path)
+            n = extract(conn, sql, bounds, path, allow_empty=name == "link")
             manifest[f"{name}_{year}"] = {
                 "rows": n,
                 "query": sql,
