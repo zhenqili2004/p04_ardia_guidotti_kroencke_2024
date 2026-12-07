@@ -60,26 +60,34 @@ The over-identification test
 ----------------------------
 z tests E[x1] = E[x2]. It is a test of rho_b = 0 only when order splitting
 is the only departure from the paper's assumptions. Other departures can
-trigger it as well (a tick grid can, even with independent signs), and some
-leave it near zero (price impact, an opening auction). A rejection says that
-the two moment conditions disagree, not which assumption failed.
+trigger it as well (a tick grid can, even with independent signs). In the
+simulator's designs with price impact alone (rho = 0) or an opening auction
+alone, z stays near zero. A rejection says that the two moment conditions
+disagree, not which assumption failed.
 
 When to use it, and when not
 ----------------------------
 - Intended for intraday bars during continuous trading, with many trades
   per bar. See the README's Extension section for the simulation evidence.
-- Not for U.S. daily bars: their open and close are set in auctions. An
-  auction print carries no bid-ask bounce, which removes the terms that
-  identify rho, so rho_hat no longer measures rho. With an opening auction
-  only, rho_hat is near zero whatever rho is. With both an opening and a
-  closing auction, both moments lose their spread term: EDGE is near zero,
-  and rho_hat is undefined or a meaningless number (near 1 in simulations),
-  whatever rho is. EDGE measures the spread of the open and close prints,
-  (S_o^2 + S_c^2) / 2; with an opening auction only, that is about
-  S / sqrt(2) for a continuous-trading spread S.
-- It cannot detect informed trading. Permanent price impact shrinks both
-  moments by the same factor (1 - alpha), so rho_hat stays near zero while
-  EDGE measures sqrt(effective spread x realized spread).
+- Not for U.S. daily bars: their open and close are set in auctions. In the
+  simulator an auction prints at the efficient price itself, with no
+  bid-ask bounce; this is a modelling assumption, not a property of real
+  auction prices. It removes the terms that identify rho, so rho_hat no
+  longer measures rho. In those simulations, with an opening auction only,
+  rho_hat is near zero whatever rho is; with both an opening and a closing
+  auction, both moments lose their spread term: EDGE is near zero, and
+  rho_hat is undefined or a meaningless number (near 1), whatever rho is.
+  EDGE's squared-spread target is the mean squared spread of the open and
+  close prints, (S_o^2 + S_c^2) / 2, so EDGE estimates
+  sqrt((S_o^2 + S_c^2) / 2); with an opening auction only (S_o = 0) that
+  is about S / sqrt(2) for a continuous-trading spread S.
+- It cannot detect informed trading. In the simulator's price-impact-only
+  design (permanent impact alpha with rho = 0, no auctions, no tick grid),
+  impact shrinks both moments by the same factor (1 - alpha), so rho_hat
+  stays near zero while EDGE measures sqrt(effective spread x realized
+  spread). That is a result for this design, not for informed trading in
+  general: with order splitting and price impact together, rho_hat is
+  biased (upward in our simulations) and z rejects.
 """
 
 import warnings
@@ -338,8 +346,9 @@ def overid_z(open: _Vec, high: _Vec, low: _Vec, close: _Vec, lags: int = 1) -> f
     paper's assumptions both moments estimate S^2, so z is approximately
     standard normal. Order splitting (rho_b > 0) makes mean(x2) smaller and
     z positive, but a rejection is not evidence of order splitting in
-    particular: a tick grid can also trigger it, while price impact and an
-    opening auction leave it near zero.
+    particular: a tick grid can also trigger it. In the simulator's designs
+    with price impact alone (rho = 0) or an opening auction alone, z stays
+    near zero; with order splitting and price impact together it rejects.
 
     Parameters
     ----------
