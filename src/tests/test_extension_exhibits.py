@@ -24,8 +24,8 @@ import pandas as pd
 import pytest
 
 from extension import make_exhibits as mx
-from extension.paper_values import TABLE2_ESTIMATORS, TABLE2_PANEL_A
 from settings import config
+from simulations.paper_values import TABLE2_ESTIMATORS, TABLE2_PANEL_A
 
 ROOT = Path(__file__).resolve().parents[2]
 REPORT = ROOT / "reports" / "extension.tex"
@@ -105,7 +105,7 @@ def test_paper_design_table_sets_ours_next_to_the_paper():
     assert edge[r"$S=1\%$ paper"] == "0.90 (0.42)"  # Table 2, Panel A
     roll = table.set_index("").loc["Roll"]
     assert roll[r"$S=3\%$ paper"] == "2.95 (1.83)"
-    assert TABLE2_PANEL_A[3.0]["Roll"] == (2.95, 1.83)
+    assert TABLE2_PANEL_A[0.03]["Roll"] == (2.95, 1.83)
 
 
 def test_verdicts_table_counts_passes_and_lists_misses():

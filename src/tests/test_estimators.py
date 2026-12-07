@@ -256,22 +256,49 @@ def test_corwin_schultz_negative_alpha_kept_when_not_clipped():
     assert got_clipped == 0.0
 
 
-def test_corwin_schultz_overnight_shifts_only_second_day():
-    """Opposite-sign overnight gaps net to zero shift on each pair.
+def test_corwin_schultz_overnight_does_not_mutate_day_t():
+    """In-place overnight shift regression (PR #19 review).
 
-    Days 1 and 2: close_1 = 2 (above day-2's high 1.8) -> shift +0.2.
-    Days 2 and 3: close_2 = 1 (below day-3's low 1.2) -> shift -0.2.
-    After the two shifts the arrays are the same shape and the test just
-    checks that the overnight branch does not raise and returns a finite
-    number; the exact spread value depends on the two post-shift windows
-    whose derivation is routine but noisy.
+    Three days where only window (1, 2) has an overnight gap (close_1 is
+    above day 2's high; close_2 lies inside day 3's range). Window
+    (2, 3) must then use day 2's ORIGINAL log high/low, not whatever
+    window (1, 2) shifted them to. The earlier revision shifted
+    ``h[1:]`` and ``l[1:]`` in place, so window (2, 3)'s "day t" silently
+    picked up the shift from the previous window and collapsed the CS
+    estimate towards zero under thin trading. Jimmy's Panel B numbers on
+    PR #19 made the bug obvious; this test pins it so it stays fixed.
+
+    Expected value is computed window-by-window with the same log-space
+    convention as ``r/R/cs.R`` (shift is the max/min of ``log c_t -
+    log h_{t+1}`` / ``log c_t - log l_{t+1}``; beta uses unshifted
+    daily log ranges; gamma combines shifted day t+1 with unshifted day t).
     """
-    o = [0.0, 0.0, 0.0]
-    h = [2.0, 1.8, 2.5]
-    low = [1.0, 1.2, 1.5]
-    c = [2.0, 1.0, 2.0]
-    got = corwin_schultz(o, h, low, c, overnight_adjust=True, clip_negative=False)
-    assert np.isfinite(got)
+    h = np.array([1.1, 1.1, 1.2])
+    low = np.array([0.9, 0.9, 0.8])
+    c = np.array([2.0, 1.0, 1.0])
+
+    got = corwin_schultz([0, 0, 0], h, low, c, overnight_adjust=True, clip_negative=False)
+
+    k = 3.0 - 2.0 * np.sqrt(2.0)
+
+    def _s_t_window(h_t, l_t, h_tp1, l_tp1, c_t):
+        lh_t, ll_t = np.log(h_t), np.log(l_t)
+        lh_tp1, ll_tp1 = np.log(h_tp1), np.log(l_tp1)
+        lc_t = np.log(c_t)
+        gap = max(0.0, lc_t - lh_tp1) + min(0.0, lc_t - ll_tp1)
+        ah_tp1, al_tp1 = lh_tp1 + gap, ll_tp1 + gap
+        beta = (lh_t - ll_t) ** 2 + (lh_tp1 - ll_tp1) ** 2
+        gamma = (max(ah_tp1, lh_t) - min(al_tp1, ll_t)) ** 2
+        alpha = (np.sqrt(2.0 * beta) - np.sqrt(beta)) / k - np.sqrt(gamma / k)
+        return 2.0 * (np.exp(alpha) - 1.0) / (1.0 + np.exp(alpha))
+
+    # Window (1, 2) with gap; window (2, 3) uses day 2 unshifted and day 3
+    # without a gap (close_2 is already inside day 3's range).
+    expected = 0.5 * (
+        _s_t_window(h[0], low[0], h[1], low[1], c[0])
+        + _s_t_window(h[1], low[1], h[2], low[2], c[1])
+    )
+    assert got == pytest.approx(expected, rel=1e-12)
 
 
 def test_abdi_ranaldo_two_day_closed_form():

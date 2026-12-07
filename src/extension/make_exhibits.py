@@ -74,14 +74,15 @@ from matplotlib.patches import Rectangle
 from extension import criteria
 from extension.diagnostics import RELIABLE_MAX_RHO_SE, RELIABLE_MIN_BARS
 from extension.experiments import EXPERIMENTS, N_TRIALS, output_paths
-from extension.paper_values import (
-    TABLE2_ESTIMATORS,
-    TABLE2_N_SIMULATIONS,
-    TABLE2_PANEL_A,
-)
 from extension.predictions import boundary_rho_time
 from extension.verdicts import VERDICTS_FILE
 from settings import config
+
+# The paper's Table 2, from the replication's transcription (one copy in the
+# repository). Its keys are spreads as proportions; TRIALS_FULL is the
+# paper's number of simulated months.
+from simulations.paper_values import TABLE2_ESTIMATORS, TABLE2_PANEL_A
+from simulations.paper_values import TRIALS_FULL as TABLE2_N_SIMULATIONS
 
 # ---------------------------------------------------------------------------
 # Output names (dodo.py lists the same files as targets).
@@ -420,7 +421,7 @@ def build_macros(inputs: dict[str, pd.DataFrame]) -> dict[str, str]:
     m["ExtPaperSims"] = integer(TABLE2_N_SIMULATIONS)
     for spread, word in ((0.01, "One"), (0.03, "Three")):
         rows = select(e1p, spread=spread, trades=MAIN_TRADES, rho=0.0)
-        paper = TABLE2_PANEL_A[round(100 * spread, 6)]
+        paper = TABLE2_PANEL_A[spread]
         m[f"ExtPaperSpread{word}"] = short(100 * spread)
         for estimator, key in (("EDGE", "Edge"), ("CS", "Cs")):
             ours = one(rows, estimator=estimator)
@@ -565,7 +566,7 @@ def table_paper_design(e1p: pd.DataFrame) -> pd.DataFrame:
         row = {"": estimator}
         for spread in (0.01, 0.03):
             ours = one(e1p, spread=spread, trades=MAIN_TRADES, rho=0.0, estimator=estimator)
-            paper_mean, paper_sd = TABLE2_PANEL_A[round(100 * spread, 6)][estimator]
+            paper_mean, paper_sd = TABLE2_PANEL_A[spread][estimator]
             label = f"$S={short(100 * spread)}\\%$"
             row[f"{label} ours"] = f"{pct(ours['mean'], 2)} ({pct(ours['sd'], 2)})"
             row[f"{label} paper"] = f"{fmt(paper_mean, 2)} ({fmt(paper_sd, 2)})"
