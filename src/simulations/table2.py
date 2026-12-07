@@ -277,8 +277,13 @@ def format_latex(
     PR #19 review): zero-truncation adds upward pressure but does not
     always dominate finite-sample noise.
 
-    The "within tolerance" claim is generated from ``diffs`` at runtime
-    so a rerun with different numbers keeps the caption true.
+    Every numeric claim in the caption — the pass counts, and the
+    illustrative S=0.5% values for EDGE / Roll / CS — is formatted from
+    ``results`` at runtime so a rerun with different numbers keeps the
+    caption true (per rubric: "every statistic in the LaTeX document
+    is generated automatically by the code", and Jimmy's PR #19
+    round-3 note that the earlier hardcoded 0.44 / 1.44 were the paper's
+    numbers, not ours).
     """
     n_cells = len(diffs)
     n_mean_within = int((diffs["mean_diff_bps"].abs() <= mean_abs_tol * 1e4).sum())
@@ -294,6 +299,20 @@ def format_latex(
             f"{n_cells} sd checks within the pre-registered tolerance"
         )
     )
+
+    # Illustrative S=0.5% numbers for the caption, generated from ``results``.
+    def _mean(panel: str, spread: float, estimator: str) -> float:
+        row = results[
+            (results.panel == panel)
+            & (results.spread == spread)
+            & (results.estimator == estimator)
+        ]
+        return float(row.iloc[0]["mean"])
+
+    edge_a_half = _mean("A", 0.005, "EDGE")
+    roll_a_half = _mean("A", 0.005, "Roll")
+    cs_b_half = _mean("B", 0.005, "CS")
+
     lines = [
         r"\begin{table}",
         r"\centering",
@@ -304,11 +323,11 @@ def format_latex(
         f"Means and standard deviations in percent, across {n_trials:,} "
         r"simulated months of 21 daily bars $\times$ 390 minute slots, "
         r"daily volatility 3\%. EDGE tracks the true spread $S$ closely in "
-        r"both panels; CS is severely downward biased under infrequent "
-        r"trading (Panel B at $S=0.5\%$ reports 0.02\% against the true "
-        r"0.5\%); finite-sample bias remains at $S=0.5\%$ in both "
-        r"directions (EDGE Panel A 0.44\% below $S$; Roll 1.44\% above). "
-        f"{pass_str}.}}",
+        r"both panels. CS is severely downward biased under infrequent "
+        r"trading, and finite-sample bias remains at $S=0.5\%$ in both "
+        f"directions (at $S=0.5\\%$, EDGE averages {edge_a_half:.2f}\\% in "
+        f"Panel A and Roll {roll_a_half:.2f}\\%; CS reports "
+        f"{cs_b_half:.2f}\\% in Panel B). {pass_str}.}}",
         r"\label{tab:table2_reproduction}",
         r"\begin{tabular}{l l " + " ".join(["r"] * len(TABLE2_ESTIMATORS)) + "}",
         r"\toprule",
