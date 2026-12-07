@@ -18,7 +18,15 @@ Every exhibit is produced for three sample windows (``WINDOWS``):
   window extends past 2021.
 
 Each table carries ``window``, ``sample_start``, ``sample_end`` and
-``n_stock_months`` columns, so a stale or truncated output is visible.
+``n_stock_months`` columns, so a stale or truncated output is visible. ``N`` is
+the window's stock-months, ``n_valid`` the estimator's non-missing months
+(equal to ``N`` because the panel is the common sample, recorded so a change
+there would show) and ``n_log`` the months with a positive estimate, on which
+MAPE and RMSE are computed.
+
+``table3_diffs_<window>.csv`` sets each cell against the paper's Table 3
+(``simulations.paper_values_empirical``) with a difference and an i.i.d.
+standard error; see ``table3_diffs`` for what that SE can and cannot say.
 
 MAPE and RMSE follow the paper's description of log-spread errors (Internet
 Appendix I.4 is not in our copy): MAPE = mean |log S_hat - log S| / |log S|,
@@ -39,6 +47,11 @@ import pandas as pd  # noqa: E402
 
 from pull_crsp_daily import write_json  # noqa: E402
 from settings import PAPER_SAMPLE_END, config  # noqa: E402
+from simulations.paper_values_empirical import (  # noqa: E402
+    TABLE3 as PAPER_TABLE3,
+    TABLE3_COLUMNS as PAPER_COLUMNS,
+    TABLE3_HJ as PAPER_HJ,
+)
 
 METHODS = {"edge": "EDGE", "ar": "AR", "cs": "CS", "roll": "ROLL"}
 BENCHMARK = "hj"
@@ -59,6 +72,8 @@ TABLE3_COLUMNS = [
     "MAPE (%)",
     "RMSE",
     "FNPE (%)",
+    "n_valid",
+    "n_log",
 ]
 
 
@@ -90,6 +105,8 @@ def table3(panel, bench=BENCHMARK):
                 "MAPE (%)": mape,
                 "RMSE": rmse,
                 "FNPE (%)": 100 * (x <= 0).mean(),
+                "n_valid": int(x.notna().sum()),
+                "n_log": int(((x > 0) & (b > 0)).sum()),
             }
         )
     rows.append(
@@ -99,9 +116,105 @@ def table3(panel, bench=BENCHMARK):
             "Mean (%)": 100 * b.mean(),
             "Med (%)": 100 * b.median(),
             "Sd (%)": 100 * b.std(),
+            "n_valid": int(b.notna().sum()),
         }
     )
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows).astype({"n_valid": "Int64", "n_log": "Int64"})
+
+
+# Our Table 3 column -> the paper's name in ``paper_values_empirical``.
+DIFF_METRICS = {
+    "N": "N",
+    "Mean (%)": "Mean",
+    "Med (%)": "Med",
+    "Sd (%)": "Sd",
+    "CorP (%)": "Cor_P",
+    "CorS (%)": "Cor_S",
+    "MAPE (%)": "MAPE",
+    "RMSE": "RMSE",
+    "FNPE (%)": "FNPE",
+}
+DIFF_COLUMNS = [
+    "window",
+    "estimator",
+    "metric",
+    "ours",
+    "paper",
+    "diff",
+    "combined_se",
+    "diff_se",
+    "se_method",
+]
+
+
+def _combined_se(metric, ours, paper, sd_ours, sd_paper, n_ours, n_paper):
+    """i.i.d. standard error of (ours - paper) for one cell, and its method.
+
+    Mean: sqrt(sd_o^2/n_o + sd_p^2/n_p). Pearson/Spearman: delta-method
+    Fisher-z, se(r) = (1 - r^2)/sqrt(n - 3), applied to Spearman as an
+    approximation. FNPE: binomial. Median, Sd, MAPE, RMSE and N: none, because
+    their sampling SE needs the paper's micro data.
+    """
+    if metric == "Mean (%)":
+        return np.sqrt(sd_ours**2 / n_ours + sd_paper**2 / n_paper), "mean"
+    if metric in ("CorP (%)", "CorS (%)"):
+        ro, rp = ours / 100, paper / 100
+        se = np.sqrt((1 - ro**2) ** 2 / (n_ours - 3) + (1 - rp**2) ** 2 / (n_paper - 3))
+        return 100 * se, "fisher_z"
+    if metric == "FNPE (%)":
+        po, pp = ours / 100, paper / 100
+        return 100 * np.sqrt(po * (1 - po) / n_ours + pp * (1 - pp) / n_paper), (
+            "binomial"
+        )
+    return np.nan, "none"
+
+
+def table3_diffs(t3, window):
+    """Each Table 3 cell against the paper's full-sample (1993-2021) value.
+
+    ``diff_se`` = diff / combined_se. Read it with two caveats. The SEs
+    treat stock-months as independent, ignoring correlation within stocks
+    and months, so they are far too small. And the paper's sample starts in
+    1993, so a large ``diff_se`` mostly measures the different sample period,
+    not a replication error. Panel B of Table 4 is the like-for-like check.
+    """
+    rows = []
+    for _, r in t3.iterrows():
+        est = r["Estimator"]
+        if est == "HJ":
+            paper_row = {k: PAPER_HJ.get(k) for k in PAPER_COLUMNS}
+        elif est in PAPER_TABLE3:
+            paper_row = dict(zip(PAPER_COLUMNS, PAPER_TABLE3[est]))
+        else:
+            continue
+        for ours_col, paper_col in DIFF_METRICS.items():
+            ours, paper = r.get(ours_col), paper_row.get(paper_col)
+            if ours is None or paper is None or pd.isna(ours):
+                continue
+            se, method = _combined_se(
+                ours_col,
+                ours,
+                paper,
+                r["Sd (%)"],
+                paper_row["Sd"],
+                r["N"],
+                paper_row["N"],
+            )
+            diff = ours - paper
+            rows.append(
+                {
+                    "window": window,
+                    "estimator": est,
+                    "metric": ours_col,
+                    "ours": ours,
+                    "paper": paper,
+                    "diff": diff,
+                    "combined_se": se,
+                    "diff_se": diff / se if se and np.isfinite(se) else np.nan,
+                    "se_method": method,
+                }
+            )
+    return pd.DataFrame(rows, columns=DIFF_COLUMNS)
 
 
 def cross_sectional_corr(panel, bench=BENCHMARK, min_stocks=30):
@@ -198,6 +311,24 @@ def table3_caption(sub, t3, window):
     )
 
 
+def fig4_caption(cs, period, paper_end=PAPER_SAMPLE_END):
+    """EDGE's monthly win rate, split at ``paper_end`` when later months exist."""
+    wins = cs.idxmax(axis=1) == "EDGE"
+    in_paper = cs.index <= pd.Timestamp(paper_end)
+    caption = (
+        f"Month-by-month cross-sectional Pearson correlation between each "
+        f"estimator and HJ, {period}. EDGE has the highest correlation in "
+        f"{100 * wins[in_paper].mean():.0f}% of the {int(in_paper.sum())} months "
+        f"up to {paper_end:%B %Y}"
+    )
+    if (~in_paper).any():
+        caption += (
+            f" and in {100 * wins[~in_paper].mean():.0f}% of the "
+            f"{int((~in_paper).sum())} months after it (dashed line)"
+        )
+    return caption + "."
+
+
 def plot_lines(frame, ylabel, path, xlabel=None, vline=None, vline_label=None):
     fig, ax = plt.subplots(figsize=(8, 4))
     for col in frame:
@@ -228,6 +359,7 @@ def main():
         t3.drop(columns=["window"]).to_latex(
             out / f"table3_{window}.tex", index=False, float_format="%.2f", na_rep="--"
         )
+        table3_diffs(t3, window).to_csv(out / f"table3_diffs_{window}.csv", index=False)
         rows = t3.loc[t3.Estimator != "HJ"]
         (out / f"table3_{window}_caption.txt").write_text(
             table3_caption(sub, rows, window)
@@ -255,20 +387,7 @@ def main():
         vline=pd.Timestamp(PAPER_SAMPLE_END) if has_post else None,
         vline_label="end of paper sample" if has_post else None,
     )
-    wins = cs.idxmax(axis=1) == "EDGE"
-    in_paper = cs.index <= pd.Timestamp(PAPER_SAMPLE_END)
-    caption = (
-        f"Month-by-month cross-sectional Pearson correlation between each "
-        f"estimator and HJ, {period_text(panel)}. EDGE has the highest "
-        f"correlation in {100 * wins[in_paper].mean():.0f}% of the "
-        f"{int(in_paper.sum())} months up to {PAPER_SAMPLE_END:%B %Y}"
-    )
-    if has_post:
-        caption += (
-            f" and in {100 * wins[~in_paper].mean():.0f}% of the "
-            f"{int((~in_paper).sum())} months after it (dashed line)"
-        )
-    (out / "fig4_caption.txt").write_text(caption + ".")
+    (out / "fig4_caption.txt").write_text(fig4_caption(cs, period_text(panel)))
 
     # Figure 5: size deciles within each window, ranked by each stock's last
     # market cap inside that window. fig5.pdf is the paper window and

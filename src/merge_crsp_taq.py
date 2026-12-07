@@ -31,17 +31,15 @@ CRSP_COLUMNS = [
 HJ_COLUMNS = ["hj", "hj_dw", "hj_sw", "qs", "n_taq_days", "n_trades"]
 
 
-def load_crsp_months(
-    monthly_dir,
-    start=TAQ_BENCHMARK_START,
-    end=min(TAQ_BENCHMARK_END, CRSP_CORE_END),
-):
+def load_crsp_months(monthly_dir, start=TAQ_BENCHMARK_START, end=None):
     """Part B estimates for the benchmark window, one row per PERMNO-month.
 
-    The default end is the earlier of the TAQ and CRSP windows: TAQ can run
-    ahead of Part B's CRSP extract, and months without an estimate cannot
-    enter the comparison.
+    ``end=None`` means the earlier of the TAQ and CRSP windows, read when
+    called: TAQ can run ahead of Part B's CRSP extract, and months without an
+    estimate cannot enter the comparison.
     """
+    if end is None:
+        end = min(TAQ_BENCHMARK_END, CRSP_CORE_END)
     frames = []
     for year in range(start.year, end.year + 1):
         path = Path(monthly_dir) / f"estimates_{year}.parquet"

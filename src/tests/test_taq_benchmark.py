@@ -13,15 +13,18 @@ import pytest
 
 from analyze_crsp_taq import (
     cross_sectional_corr,
+    fig4_caption,
     last_observed_size,
     log_errors,
     size_deciles,
     split_windows,
     table3,
+    table3_diffs,
     window_table3,
 )
 from build_taq_benchmark import attach_cusip, match_crsp, monthly_hj, reconcile_link
-from merge_crsp_taq import merge_panel
+import merge_crsp_taq
+from merge_crsp_taq import load_crsp_months, merge_panel
 from pull_taq import (
     extract,
     iid_query,
@@ -236,6 +239,9 @@ def test_table3_metrics_on_known_values():
     assert t.loc["AR", "FNPE (%)"] == pytest.approx(100 / 3)
     assert t.loc["CS", "RMSE"] == pytest.approx(np.log(2))
     assert np.isnan(t.loc["HJ", "CorP (%)"])
+    # n_valid counts non-missing months; n_log the positive ones MAPE/RMSE use.
+    assert t.loc["AR", "n_valid"] == 3 and t.loc["AR", "n_log"] == 2
+    assert t.loc["EDGE", "n_log"] == 3
 
 
 def test_log_errors_ignore_zero_estimates():
@@ -553,3 +559,76 @@ def test_extract_writes_empty_link_year_but_rejects_other_empty_queries(tmp_path
     with pytest.raises(RuntimeError, match="zero rows"):
         extract(_Conn([], names), "sql", (), tmp_path / "iid_2025.parquet")
     assert not (tmp_path / "iid_2025.parquet").exists()
+
+
+def test_table3_diffs_uses_the_right_standard_error_per_metric():
+    t3 = pd.DataFrame(
+        [
+            {
+                "Estimator": "EDGE",
+                "N": 10_000,
+                "Mean (%)": 1.0,
+                "Med (%)": 0.5,
+                "Sd (%)": 2.0,
+                "CorP (%)": 60.0,
+                "CorS (%)": 50.0,
+                "MAPE (%)": 20.0,
+                "RMSE": 1.5,
+                "FNPE (%)": 30.0,
+            },
+        ]
+    )
+    d = table3_diffs(t3, "paper_window").set_index("metric")
+    # Paper's EDGE row: N 1,637,621, Mean 2.11, Sd 3.37, Cor_P 78.86, FNPE 25.63.
+    n_p = 1_637_621
+    assert d.loc["Mean (%)", "paper"] == 2.11
+    assert d.loc["Mean (%)", "combined_se"] == pytest.approx(
+        np.sqrt(2.0**2 / 10_000 + 3.37**2 / n_p)
+    )
+    se_r = 100 * np.sqrt((1 - 0.6**2) ** 2 / 9_997 + (1 - 0.7886**2) ** 2 / (n_p - 3))
+    assert d.loc["CorP (%)", "combined_se"] == pytest.approx(se_r)
+    assert d.loc["CorP (%)", "diff_se"] == pytest.approx((60.0 - 78.86) / se_r)
+    se_p = 100 * np.sqrt(0.3 * 0.7 / 10_000 + 0.2563 * 0.7437 / n_p)
+    assert d.loc["FNPE (%)", "combined_se"] == pytest.approx(se_p)
+    # No sampling SE without the paper's micro data.
+    assert d.loc["RMSE", "se_method"] == "none" and np.isnan(d.loc["RMSE", "diff_se"])
+    assert set(d.window) == {"paper_window"}
+    assert table3_diffs(t3.iloc[0:0], "post_paper").empty
+
+
+def test_fig4_caption_splits_win_rate_only_when_later_months_exist():
+    months = pd.date_range("2021-10-31", periods=4, freq="ME")
+    cs = pd.DataFrame(
+        {"EDGE": [0.9, 0.9, 0.9, 0.1], "CS": [0.1, 0.1, 0.1, 0.5]}, index=months
+    )
+    end = pd.Timestamp("2021-12-31")
+    split = fig4_caption(cs, "Oct 2021 to Jan 2022", paper_end=end)
+    assert "100% of the 3 months up to December 2021" in split
+    assert "0% of the 1 months after it" in split
+    only = fig4_caption(cs.loc[:end], "Oct to Dec 2021", paper_end=end)
+    assert "after it" not in only
+
+
+def test_load_crsp_months_stops_at_the_earlier_of_taq_and_crsp_end(
+    tmp_path, monkeypatch
+):
+    pd.DataFrame(
+        {
+            "permno": [1, 1],
+            "month": pd.to_datetime(["2021-11-30", "2021-12-31"]),
+            "edge": 0.01,
+            "ar": 0.01,
+            "cs": 0.01,
+            "roll": 0.01,
+            "common_sample": True,
+            "market_cap": 1.0,
+        }
+    ).to_parquet(tmp_path / "estimates_2021.parquet")
+    # TAQ runs to 2024 but CRSP stops in 2021: no estimates_2022+ files exist.
+    monkeypatch.setattr(
+        merge_crsp_taq, "TAQ_BENCHMARK_START", pd.Timestamp("2021-01-01")
+    )
+    monkeypatch.setattr(merge_crsp_taq, "TAQ_BENCHMARK_END", pd.Timestamp("2024-12-31"))
+    monkeypatch.setattr(merge_crsp_taq, "CRSP_CORE_END", pd.Timestamp("2021-12-31"))
+    out = load_crsp_months(tmp_path, start=pd.Timestamp("2021-01-01"))
+    assert out.month.max() == pd.Timestamp("2021-12-31") and len(out) == 2

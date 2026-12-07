@@ -74,10 +74,11 @@ Reports (`OUTPUT_DIR`):
 | `taq/link_reconciliation.csv` | Agreement of our PERMNO with WRDS's link |
 | `taq/validation_table.csv`, `coverage.pdf`, `validation.json` | Data-validation table, figure and pass/fail results |
 | `crsp_taq/sample_counts.csv` | Step-by-step sample from Part B's universe to Table 3 |
-| `crsp_taq/table3_{paper_window,extended,post_paper}.{csv,tex}` | Table 3 per window, with `sample_start`, `sample_end`, `n_stock_months` |
+| `crsp_taq/table3_{paper_window,extended,post_paper}.{csv,tex}` | Table 3 per window, with `sample_start`, `sample_end`, `n_stock_months`; per estimator, `n_valid` (non-missing months) and `n_log` (positive months, the MAPE/RMSE base) |
+| `crsp_taq/table3_diffs_{window}.csv` | Each cell vs the paper's Table 3: `ours`, `paper`, `diff`, `combined_se`, `diff_se`, `se_method`. The SEs are i.i.d. (mean: pooled; correlations: Fisher z; FNPE: binomial; none for Med, Sd, MAPE, RMSE, N), so they ignore within-stock and within-month dependence and are far too small; and the paper's values cover 1993–2021, so large `diff_se` mostly reflects the sample period. Table 4 Panel B (`simulations/paper_values_empirical.py`) is the like-for-like comparison |
 | `crsp_taq/fig4.pdf` | Monthly cross-sectional correlation over the whole span |
 | `crsp_taq/fig5.pdf`, `fig5_extended.pdf` | Size-decile correlation, paper window and extended window |
-| `crsp_taq/fig5_size_decile_corr_*.csv`, `*_caption.txt`, `summary.json` | Decile tables for all three windows; captions and per-window totals generated from the numbers |
+| `crsp_taq/fig5_size_decile_corr_*.csv`, `*_caption.txt`, `summary.json` | Decile tables for all three windows; captions and per-window totals generated from the numbers. `summary.json` is keyed by window (`{"paper_window": {...}, ...}`) |
 
 ## 6. Validation (thresholds fixed before the full data were examined)
 
