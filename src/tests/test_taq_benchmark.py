@@ -23,6 +23,7 @@ from analyze_crsp_taq import (
 from build_taq_benchmark import attach_cusip, match_crsp, monthly_hj, reconcile_link
 from merge_crsp_taq import merge_panel
 from pull_taq import (
+    extract,
     iid_query,
     is_cached,
     link_query,
@@ -500,3 +501,55 @@ def test_last_observed_size_uses_only_months_inside_the_window():
     # Stock 2 is worth 200 in Dec 2021 (paper window) but 3,200 by Feb 2022.
     assert paper.to_dict() == {1: 100.0, 2: 200.0}
     assert full.to_dict() == {1: 100.0, 2: 3200.0}
+
+
+class _Cursor:
+    """Minimal stand-in for a psycopg2 named cursor over a fixed result."""
+
+    def __init__(self, rows, names):
+        self._rows, self.description = (
+            list(rows),
+            [type("C", (), {"name": n}) for n in names],
+        )
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def execute(self, sql, params):
+        pass
+
+    def fetchmany(self, n):
+        out, self._rows = self._rows[:n], self._rows[n:]
+        return out
+
+
+class _Conn:
+    def __init__(self, rows, names):
+        self.rows, self.names = rows, names
+
+    def cursor(self, name=None):
+        return _Cursor(self.rows, self.names)
+
+
+def test_extract_writes_empty_link_year_but_rejects_other_empty_queries(tmp_path):
+    names = ["date", "sym_root", "sym_suffix", "permno", "ncusip", "match_lvl"]
+    path = tmp_path / "link_2025.parquet"
+    # WRDS's link ends in 2024: a 2025 link year is empty and must not stop the pull.
+    assert extract(_Conn([], names), "sql", (), path, allow_empty=True) == 0
+    link = pd.read_parquet(path)
+    assert link.empty and list(link.columns) == names
+    matched = pd.DataFrame(
+        {"date": [D1], "sym_root": ["AAA"], "sym_suffix": [""], "permno": [1]}
+    )
+    assert reconcile_link(matched, link) == {
+        "our_matches": 1,
+        "in_wrds_link": 0,
+        "same_permno": 0,
+    }
+    # Any other empty extract (IID, master) is still an error.
+    with pytest.raises(RuntimeError, match="zero rows"):
+        extract(_Conn([], names), "sql", (), tmp_path / "iid_2025.parquet")
+    assert not (tmp_path / "iid_2025.parquet").exists()
