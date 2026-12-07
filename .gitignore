@@ -261,6 +261,7 @@ bidask_data/
 
 # Claude Code local state (safe to ignore; skills are tracked separately)
 .claude/scheduled_tasks.lock
+.claude/settings.local.json
 
 # Scratch zip helpers from scaffolding step
 assets.zip
