@@ -33,7 +33,9 @@ from extension import (
     spread_x1,
 )
 from extension.diagnostics import (
+    RELIABLE_MAX_RHO_SE,
     RELIABLE_MIN_BARS,
+    RELIABLE_MIN_MOMENTS,
     _overid_z_from_moments,
     _rho_hat_from_moments,
     _rho_hat_se_from_moments,
@@ -190,6 +192,69 @@ def test_reliable_requires_enough_bars():
     few = df.iloc[: RELIABLE_MIN_BARS - 1]
     d = edge_diagnostics(few.Open, few.High, few.Low, few.Close)
     assert d.n_bars < RELIABLE_MIN_BARS and not d.reliable
+
+
+def _precise_bars(n: int) -> np.ndarray:
+    """Complete bars whose rho_hat SE (about 0.03 at 2,000 bars) is far below
+    RELIABLE_MAX_RHO_SE, so only the sample-size rule can make them unreliable."""
+    bars = simulate_ohlc(
+        n=n, trades=100, spread=0.02, volatility=0.01, rng=np.random.default_rng(3)
+    )
+    return bars[["Open", "High", "Low", "Close"]].to_numpy()
+
+
+def test_reliable_boundary_on_complete_data():
+    """Moment t uses bars t-1 and t, so N complete bars give N - 1 moments.
+
+    The rule for complete data is unchanged: RELIABLE_MIN_BARS bars qualify,
+    one bar fewer does not.
+    """
+    bars = _precise_bars(RELIABLE_MIN_BARS)
+    full = edge_diagnostics(*bars.T)
+    short = edge_diagnostics(*bars[:-1].T)
+    assert RELIABLE_MIN_MOMENTS == RELIABLE_MIN_BARS - 1
+    assert (full.n_bars, full.n_moments) == (RELIABLE_MIN_BARS, RELIABLE_MIN_BARS - 1)
+    assert (short.n_bars, short.n_moments) == (
+        RELIABLE_MIN_BARS - 1,
+        RELIABLE_MIN_BARS - 2,
+    )
+    assert full.rho_hat_se <= RELIABLE_MAX_RHO_SE
+    assert short.rho_hat_se <= RELIABLE_MAX_RHO_SE
+    assert full.reliable and not short.reliable
+
+
+def test_rows_of_missing_prices_do_not_count_toward_reliable():
+    """Padding a short sample with all-NaN rows adds rows but no information.
+
+    Reviewer's reproducer on #14: 1,000 bars (999 moments) padded with 1,000
+    all-NaN rows. rho_hat and its SE are unchanged, so the flag must be too.
+    """
+    bars = simulate_ohlc(
+        n=1000, trades=100, spread=0.02, volatility=0.01, rng=np.random.default_rng(0)
+    )[["Open", "High", "Low", "Close"]].to_numpy()
+    padded = np.vstack([bars, np.full((1000, 4), np.nan)])
+    d, p = edge_diagnostics(*bars.T), edge_diagnostics(*padded.T)
+    assert (d.n_bars, d.n_moments, d.reliable) == (1000, 999, False)
+    assert (p.n_bars, p.n_moments, p.reliable) == (2000, 999, False)
+    assert p.rho_hat == d.rho_hat and p.rho_hat_se == d.rho_hat_se
+
+
+def test_internal_gap_removes_the_moments_on_both_sides():
+    """A stretch of k missing bars removes k + 1 moments.
+
+    2,100 complete bars have 2,099 moments. Blanking bars 1000-1199
+    (k = 200) removes moments 1000-1200 (each needs its own bar and the one
+    before), leaving 2,099 - 201 = 1,898 < RELIABLE_MIN_MOMENTS, although
+    the input still has 2,100 >= RELIABLE_MIN_BARS rows.
+    """
+    bars = _precise_bars(2100)
+    gappy = bars.copy()
+    gappy[1000:1200] = np.nan
+    d = edge_diagnostics(*gappy.T)
+    assert (d.n_bars, d.n_moments) == (2100, 1898)
+    assert d.rho_hat_se <= RELIABLE_MAX_RHO_SE
+    assert not d.reliable
+    assert edge_diagnostics(*bars.T).reliable  # the same bars without the gap
 
 
 def test_docstring_examples_run():
