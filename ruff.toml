@@ -14,3 +14,7 @@ select = ["E4", "E7", "E9", "F"]
 # imports below it, which trip E402.
 "src/simulations/monte_carlo.py" = ["E402"]
 "src/simulations/table2.py" = ["E402"]
+# The extension's runnable scripts use the same shim, so that
+# `python src/extension/<script>.py` finds the sibling packages.
+"src/extension/experiments.py" = ["E402"]
+"src/extension/verdicts.py" = ["E402"]
