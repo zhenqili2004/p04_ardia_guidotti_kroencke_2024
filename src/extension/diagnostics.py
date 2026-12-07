@@ -60,26 +60,34 @@ The over-identification test
 ----------------------------
 z tests E[x1] = E[x2]. It is a test of rho_b = 0 only when order splitting
 is the only departure from the paper's assumptions. Other departures can
-trigger it as well (a tick grid can, even with independent signs), and some
-leave it near zero (price impact, an opening auction). A rejection says that
-the two moment conditions disagree, not which assumption failed.
+trigger it as well (a tick grid can, even with independent signs). In the
+simulator's designs with price impact alone (rho = 0) or an opening auction
+alone, z stays near zero. A rejection says that the two moment conditions
+disagree, not which assumption failed.
 
 When to use it, and when not
 ----------------------------
 - Intended for intraday bars during continuous trading, with many trades
   per bar. See the README's Extension section for the simulation evidence.
-- Not for U.S. daily bars: their open and close are set in auctions. An
-  auction print carries no bid-ask bounce, which removes the terms that
-  identify rho, so rho_hat no longer measures rho. With an opening auction
-  only, rho_hat is near zero whatever rho is. With both an opening and a
-  closing auction, both moments lose their spread term: EDGE is near zero,
-  and rho_hat is undefined or a meaningless number (near 1 in simulations),
-  whatever rho is. EDGE measures the spread of the open and close prints,
-  (S_o^2 + S_c^2) / 2; with an opening auction only, that is about
-  S / sqrt(2) for a continuous-trading spread S.
-- It cannot detect informed trading. Permanent price impact shrinks both
-  moments by the same factor (1 - alpha), so rho_hat stays near zero while
-  EDGE measures sqrt(effective spread x realized spread).
+- Not for U.S. daily bars: their open and close are set in auctions. In the
+  simulator an auction prints at the efficient price itself, with no
+  bid-ask bounce; this is a modelling assumption, not a property of real
+  auction prices. It removes the terms that identify rho, so rho_hat no
+  longer measures rho. In those simulations, with an opening auction only,
+  rho_hat is near zero whatever rho is; with both an opening and a closing
+  auction, both moments lose their spread term: EDGE is near zero, and
+  rho_hat is undefined or a meaningless number (near 1), whatever rho is.
+  EDGE's squared-spread target is the mean squared spread of the open and
+  close prints, (S_o^2 + S_c^2) / 2, so EDGE estimates
+  sqrt((S_o^2 + S_c^2) / 2); with an opening auction only (S_o = 0) that
+  is about S / sqrt(2) for a continuous-trading spread S.
+- It cannot detect informed trading. In the simulator's price-impact-only
+  design (permanent impact alpha with rho = 0, no auctions, no tick grid),
+  impact shrinks both moments by the same factor (1 - alpha), so rho_hat
+  stays near zero while EDGE measures sqrt(effective spread x realized
+  spread). That is a result for this design, not for informed trading in
+  general: with order splitting and price impact together, rho_hat is
+  biased (upward in our simulations) and z rejects.
 """
 
 import warnings
@@ -99,6 +107,11 @@ _Vec = Any
 # 0.10 keeps the 95% interval no wider than about +/- 0.2.
 RELIABLE_MIN_BARS = 2000
 RELIABLE_MAX_RHO_SE = 0.10
+# The bar count is checked on usable data: the number of paired moments
+# (x1_t, x2_t) that are defined. Moment t uses bars t-1 and t, so a complete
+# sample of RELIABLE_MIN_BARS bars has exactly RELIABLE_MIN_BARS - 1 of them,
+# and rows with missing prices add none.
+RELIABLE_MIN_MOMENTS = RELIABLE_MIN_BARS - 1
 
 
 @dataclass(frozen=True)
@@ -132,11 +145,18 @@ class EdgeDiagnostics:
         EDGE's weight on mean(x2). Under order splitting EDGE's squared
         spread is about (1 - w2 * rho_b) * S^2.
     n_bars : int
-        Number of input bars.
+        Number of input rows, including rows with missing prices.
+    n_moments : int
+        Number of usable paired moments: bars t >= 1 where both x1_t and
+        x2_t are defined. Moment t uses bars t-1 and t, so a complete sample
+        of N bars has N - 1, and a missing bar removes the moments on both
+        sides of it.
     reliable : bool
-        True if n_bars >= RELIABLE_MIN_BARS and
-        rho_hat_se <= RELIABLE_MAX_RHO_SE. This checks statistical precision
-        only; it cannot detect auctions, a tick grid, or informed trading.
+        True if n_moments >= RELIABLE_MIN_MOMENTS (that is, at least
+        RELIABLE_MIN_BARS complete bars) and rho_hat_se <= RELIABLE_MAX_RHO_SE.
+        Rows with missing prices do not count. This checks statistical
+        precision only; it cannot detect auctions, a tick grid, or informed
+        trading.
     """
 
     spread: float
@@ -148,6 +168,7 @@ class EdgeDiagnostics:
     z_overid: float
     w2: float
     n_bars: int
+    n_moments: int
     reliable: bool
 
 
@@ -325,8 +346,9 @@ def overid_z(open: _Vec, high: _Vec, low: _Vec, close: _Vec, lags: int = 1) -> f
     paper's assumptions both moments estimate S^2, so z is approximately
     standard normal. Order splitting (rho_b > 0) makes mean(x2) smaller and
     z positive, but a rejection is not evidence of order splitting in
-    particular: a tick grid can also trigger it, while price impact and an
-    opening auction leave it near zero.
+    particular: a tick grid can also trigger it. In the simulator's designs
+    with price impact alone (rho = 0) or an opening auction alone, z stays
+    near zero; with order splitting and price impact together it rejects.
 
     Parameters
     ----------
@@ -359,9 +381,11 @@ def edge_diagnostics(
     `spread_x1`, `rho_hat` with its standard error and interval, the
     over-identification z, EDGE's weight `w2`, and a `reliable` flag.
 
-    The `reliable` flag is True when there are at least RELIABLE_MIN_BARS
-    bars and SE(rho_hat) <= RELIABLE_MAX_RHO_SE. It uses observable
-    quantities only and checks statistical precision only: it cannot tell
+    The `reliable` flag is True when there are at least RELIABLE_MIN_MOMENTS
+    usable paired moments (RELIABLE_MIN_BARS complete bars; rows with
+    missing prices do not count) and SE(rho_hat) <= RELIABLE_MAX_RHO_SE. It
+    uses observable quantities only and checks statistical precision only:
+    it cannot tell
     whether the bars contain auctions, a binding tick grid, or informed
     trading, which bias the estimates (see the module docstring).
 
@@ -389,8 +413,8 @@ def edge_diagnostics(
     >>> bars = simulate_ohlc(n=5000, trades=100, spread=0.02, volatility=0.01,
     ...                      rng=np.random.default_rng(0))
     >>> d = edge_diagnostics(bars.Open, bars.High, bars.Low, bars.Close)
-    >>> d.n_bars, d.reliable
-    (5000, True)
+    >>> d.n_bars, d.n_moments, d.reliable
+    (5000, 4999, True)
     >>> bool(d.rho_hat_ci[0] < 0 < d.rho_hat_ci[1])
     True
     """
@@ -398,13 +422,16 @@ def edge_diagnostics(
         raise ValueError(f"level must be in (0, 1), got {level}")
     m = edge_moments(open, high, low, close)
     n_bars = int(np.asarray(open).shape[0])
+    n_moments = int(np.count_nonzero(np.isfinite(m.x1) & np.isfinite(m.x2)))
 
     rho = _rho_hat_from_moments(m.x1, m.x2)
     se = _rho_hat_se_from_moments(m.x1, m.x2, rho, lags=lags)
     z_crit = NormalDist().inv_cdf(0.5 + level / 2.0)
     ci = (rho - z_crit * se, rho + z_crit * se)
     reliable = bool(
-        n_bars >= RELIABLE_MIN_BARS and np.isfinite(se) and se <= RELIABLE_MAX_RHO_SE
+        n_moments >= RELIABLE_MIN_MOMENTS
+        and np.isfinite(se)
+        and se <= RELIABLE_MAX_RHO_SE
     )
     return EdgeDiagnostics(
         spread=float(np.sqrt(np.maximum(m.s2, 0.0))),  # Eq. (26); NaN stays NaN
@@ -416,5 +443,6 @@ def edge_diagnostics(
         z_overid=_overid_z_from_moments(m.x1, m.x2, lags=lags),
         w2=m.w2,
         n_bars=n_bars,
+        n_moments=n_moments,
         reliable=reliable,
     )
