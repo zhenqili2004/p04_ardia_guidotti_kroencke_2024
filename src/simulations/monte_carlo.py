@@ -6,14 +6,27 @@ simulations of a length-`n_periods` OHLC series with a known true spread,
 compute all four estimators (EDGE / Roll / Corwin-Schultz / Abdi-Ranaldo) on
 each trial, and summarise with:
 
-  - a tidy CSV of per-cell bias / RMSE / sample size
+  - a tidy CSV of per-cell bias / RMSE / mean, with ``n_trials`` and
+    ``n_valid`` (defined-estimate count) reported separately so the share
+    of NaN estimates is visible per cell and estimator
   - a two-panel PDF (bias and RMSE vs probability, log x-axis)
   - a boxplot PDF (estimate distribution at a single low-probability cell
     — the regime where EDGE is designed to dominate)
   - a LaTeX summary table at representative probabilities
 
 Run `python src/simulations/monte_carlo.py` for a CI-friendly scale
-(~1 minute); add `--full` for a slow, higher-resolution run (~10+ minutes).
+(~1 minute); add `--full` for a slow, higher-resolution run (~10+ minutes)
+whose probability grid matches the paper's Figure 2 range (1/390 to 1).
+
+Scope note (Weijie Shen's follow-up on PR #13)
+----------------------------------------------
+This driver is a finite-sample bias / RMSE experiment: each cell averages
+``n_trials`` estimates of ``n_periods``-day sub-samples. That is not
+equivalent to the paper's Figure 2, which estimates once from one
+210,000-day series (10,000 months x 21 days) at each frequency. The two
+experiments answer different questions; a faithful Figure 2 task is
+tracked as post-freeze work. The intraday-grid and ``n_valid`` fixes
+land here so this experiment's own labels and counts are correct.
 """
 
 # Shim so direct-script invocation (`python src/simulations/monte_carlo.py`)
@@ -75,7 +88,7 @@ def run_cell(n_trials: int, sim_kwargs: dict, rng: np.random.Generator) -> dict:
 
 
 def bias_rmse(estimates: np.ndarray, true_value: float) -> tuple:
-    """Bias and RMSE on all trials, including defined zeros.
+    """Bias and RMSE on all trials; report total and finite counts separately.
 
     After the A1 fix, Roll returns 0 (not NaN) when the sample covariance is
     non-negative, so those observations contribute to the mean instead of
@@ -83,11 +96,23 @@ def bias_rmse(estimates: np.ndarray, true_value: float) -> tuple:
     estimate (e.g. EDGE on a sample too small to identify po or pc); it
     propagates into bias and RMSE so the problem is visible in the output
     rather than silently dropped.
+
+    Returns
+    -------
+    (bias, rmse, n_trials, n_finite, mean) : tuple
+        ``n_trials`` is the total number of trials passed in; ``n_finite``
+        is the count of defined (non-NaN) estimates. They are reported
+        separately so the undefined share is visible in the output.
+        Before this change the third return value was ``arr.size`` and was
+        stored as ``n_valid`` in the summary CSV, which hid the undefined
+        count (Weijie Shen's follow-up on PR #13, item 3).
     """
     arr = np.asarray(estimates, dtype=float)
     bias = float(np.mean(arr) - true_value)
     rmse = float(np.sqrt(np.mean((arr - true_value) ** 2)))
-    return (bias, rmse, int(arr.size), float(np.mean(arr)))
+    n_trials = int(arr.size)
+    n_finite = int(np.isfinite(arr).sum())
+    return (bias, rmse, n_trials, n_finite, float(np.mean(arr)))
 
 
 def sweep_probability(
@@ -111,10 +136,10 @@ def sweep_probability(
         cell = run_cell(n_trials, sim_kwargs, rng)
         all_cells[prob] = cell
         for name, ests in cell.items():
-            b, r, nv, mn = bias_rmse(ests, true_spread)
+            b, r, nt, nf, mn = bias_rmse(ests, true_spread)
             rows.append(dict(
                 prob=prob, estimator=name,
-                bias=b, rmse=r, mean=mn, n_valid=nv,
+                bias=b, rmse=r, mean=mn, n_trials=nt, n_valid=nf,
             ))
     return pd.DataFrame(rows), all_cells
 
@@ -196,20 +221,35 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--full", action="store_true",
-        help="Full-scale run (1000 trials x 1000 periods x 390 ticks).",
+        help=(
+            "Full-scale run (1000 trials x 1000 periods x 390 ticks); "
+            "probability grid spans 1/390 to 1 so expected trades/day covers "
+            "the paper's full 1-390 range (Figure 2)."
+        ),
     )
     args = parser.parse_args()
 
     if args.full:
         n_trials, n_periods, trades = 1000, 1000, 390
+        # Paper's Figure 2 fixes 390 minute slots/day and varies probability
+        # from 1/390 to 1 (i.e. 1 to 390 expected trades/day). Previously the
+        # --full grid retained prob >= 0.01 and so missed the 1-3 trades/day
+        # end (Weijie Shen's follow-up on PR #13, item 2). This remains a
+        # finite-sample bias / RMSE experiment, not the paper's whole-series
+        # estimate — see README on the course-requirement framing.
+        prob_grid = [k / 390 for k in (1, 5, 10, 20, 50, 100, 200, 390)]
+        highlight_probs = [1 / 390, 10 / 390, 1.0]
+        dist_prob = 5 / 390  # thin-trading regime, where the paper focuses
     else:
         n_trials, n_periods, trades = 200, 250, 100
+        # CI-friendly: 100 slots per bar, probabilities 0.01-1 cover 1-100
+        # expected trades/day. Not a paper-matching design.
+        prob_grid = [0.01, 0.05, 0.10, 0.25, 0.50, 0.75, 1.0]
+        highlight_probs = [0.01, 0.10, 1.0]
+        dist_prob = 0.05  # the paper's main-finding regime
 
     true_spread = 0.01
     volatility = 0.03
-    prob_grid = [0.01, 0.05, 0.10, 0.25, 0.50, 0.75, 1.0]
-    highlight_probs = [0.01, 0.10, 1.0]
-    dist_prob = 0.05  # the paper's main-finding regime
 
     output_dir = Path(str(config("OUTPUT_DIR"))) / "simulations"
     output_dir.mkdir(parents=True, exist_ok=True)
