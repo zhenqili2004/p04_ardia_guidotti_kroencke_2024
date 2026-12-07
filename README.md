@@ -146,8 +146,9 @@ conclusions do not change.
 *Design note.* The replication's Monte Carlo (Task A2) uses spread 1% and a per-bar volatility of 3%
 (spread/volatility 0.33). `e1` keeps the spread at 1% and lowers the per-bar volatility to 1%/0.67 = 1.49%,
 so spread/volatility = 0.67, because at 0.33 `rho_hat` is too noisy with 2,000 bars (sd about 0.27) and the
-pre-registered applicable region requires spread/volatility >= 0.67. This was decided before the first run.
-`e6` and `e1p` cover spread/volatility 0.33.
+pre-registered applicable region requires spread/volatility >= 0.67. That bound was committed in `1415da9` (PR #1),
+before the experiment code existed, and `e1`'s ratio is in the first commit of `experiments.py`, `e5e3b1f`, unchanged
+since. `e6` and `e1p` cover spread/volatility 0.33.
 
 **Outputs.** In `_output/extension/`:
 - `e1_order_splitting.parquet`: order splitting, `rho` x trades per bar (every minute trades);
@@ -160,6 +161,7 @@ pre-registered applicable region requires spread/volatility >= 0.67. This was de
 - each with a `*_trials.parquet` holding every trial;
 - `criteria_verdicts.parquet`: one row per pre-registered criterion and cell it applies to (in `e1`, `e1b`
   and `e6`; `e1p` gets none), with the statistic, its bounds and whether it passed. A criterion that is not met is reported, not hidden.
+  The price-impact and opening-auction predictions (Priority 2) apply to no cell of these experiments, so they have no rows yet.
 
 ---
 

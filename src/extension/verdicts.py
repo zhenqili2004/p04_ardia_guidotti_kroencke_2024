@@ -22,7 +22,9 @@ prediction_<key> (P1 for order splitting, P2 otherwise)
     In every cell where a prediction applies (see
     `extension.predictions.applicable_prediction`) and that meets
     `PREDICTION_CHECK_REGION`: |mean S_hat^2 / mean predicted S^2 - 1|, at
-    most `PREDICTION_MAX_REL_ERROR_S2`.
+    most `PREDICTION_MAX_REL_ERROR_S2`. The price-impact and opening-auction
+    predictions apply to no cell of e1, e1b or e6 (alpha = 0, no auctions),
+    so they get rows only once the Priority 2 experiments are run.
 rho_hat_median_bias, rho_hat_coverage (P1)
     In every cell of `APPLICABLE_REGION`: |median(rho_hat - truth)| at most
     `RHO_HAT_MAX_ABS_MEDIAN_BIAS`, and interval coverage inside
