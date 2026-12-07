@@ -39,17 +39,6 @@ def task_config():
 
 def task_pull():
     """Pull data from external sources."""
-    yield {
-        "name": "crsp_stock",
-        "doc": "Pull legacy project monthly CRSP stock inputs from WRDS",
-        "actions": [
-            "python ./src/settings.py",
-            "python ./src/pull_CRSP_stock.py",
-        ],
-        "targets": [DATA_DIR / "CRSP_monthly_stock.parquet"],
-        "file_dep": ["./src/settings.py", "./src/pull_CRSP_stock.py"],
-        "clean": [],
-    }
     raw = DATA_DIR / "crsp_daily" / "raw"
     yield {
         "name": "crsp_daily",
