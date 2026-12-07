@@ -10,7 +10,9 @@ the author's `bidask` package on the author's reference data. Built by
 `doit extension_verdicts`.
 
 **Grain.** One row per criterion x scored cell (one row for the `bidask`
-comparison).
+comparison). The price-impact and opening-auction predictions in `criteria.py`
+belong to Priority 2: no Priority 1 cell has price impact or an auction, so
+they have no rows until those experiments are run.
 
 **Columns.**
 
