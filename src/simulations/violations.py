@@ -18,9 +18,6 @@ With every switch off it returns exactly what `simulate_ohlc` returns for
 the same generator state (same draws, same order), so it nests the
 replication's Monte Carlo. Bars are built by the same `extract_ohlc`.
 
-Adapted from bidask (https://github.com/eguidotti/bidask), (c) 2024
-Emanuele Guidotti, MIT License; see estimators/LICENSE-bidask.txt. The
-draws extend those of `simulate_ohlc`, a port of r/R/sim.R.
 
 Time slots and trades
 ---------------------
@@ -388,7 +385,7 @@ def simulate_ohlc_violations(
     trade_idx = np.flatnonzero(keep)
 
     if chain is None:
-        sign = 2 * side - 1
+        sign = np.asarray(2 * side - 1)
     else:
         sign = _slot_signs(chain, trade_idx, persistence)
         side = (sign + 1) // 2

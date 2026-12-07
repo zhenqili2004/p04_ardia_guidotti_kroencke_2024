@@ -42,7 +42,7 @@ from simulations.simulator import simulate_ohlc
 def _edge(df) -> float:
     """EDGE with the paper's convention (Eq. 26) applied to the final estimate.
 
-    ``edge(sign=False)`` returns ``sqrt(|s2|)`` (upstream bidask default);
+    ``edge(sign=False)`` returns ``sqrt(|s2|)``;
     ``paper_spread`` floors the signed root at zero to match the paper's
     reported spread.
     """
@@ -105,17 +105,26 @@ def sweep_probability(
     all_cells = {}
     for prob in prob_grid:
         sim_kwargs = dict(
-            n=n_periods, trades=trades, prob=prob,
-            spread=true_spread, volatility=volatility,
+            n=n_periods,
+            trades=trades,
+            prob=prob,
+            spread=true_spread,
+            volatility=volatility,
         )
         cell = run_cell(n_trials, sim_kwargs, rng)
         all_cells[prob] = cell
         for name, ests in cell.items():
             b, r, nv, mn = bias_rmse(ests, true_spread)
-            rows.append(dict(
-                prob=prob, estimator=name,
-                bias=b, rmse=r, mean=mn, n_valid=nv,
-            ))
+            rows.append(
+                dict(
+                    prob=prob,
+                    estimator=name,
+                    bias=b,
+                    rmse=r,
+                    mean=mn,
+                    n_valid=nv,
+                )
+            )
     return pd.DataFrame(rows), all_cells
 
 
@@ -153,7 +162,9 @@ def make_distribution_figure(
     ax.boxplot(data, showfliers=False)
     ax.set_xticklabels(list(ESTIMATORS.keys()))
     ax.axhline(
-        true_spread * 1e4, color="red", linestyle="--",
+        true_spread * 1e4,
+        color="red",
+        linestyle="--",
         label=f"True = {true_spread*1e4:.0f} bps",
     )
     ax.set_ylabel("Spread estimate (bps)")
@@ -195,7 +206,8 @@ def make_summary_table(
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--full", action="store_true",
+        "--full",
+        action="store_true",
         help="Full-scale run (1000 trials x 1000 periods x 390 ticks).",
     )
     args = parser.parse_args()
@@ -225,7 +237,9 @@ def main():
     results_df.to_csv(output_dir / "mc_bias_rmse.csv", index=False)
     make_bias_rmse_figure(results_df, true_spread, output_dir / "mc_bias_rmse.pdf")
     make_distribution_figure(
-        all_cells[dist_prob], true_spread, dist_prob,
+        all_cells[dist_prob],
+        true_spread,
+        dist_prob,
         output_dir / "mc_distribution.pdf",
     )
     make_summary_table(

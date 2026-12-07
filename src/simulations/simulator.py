@@ -6,10 +6,6 @@ bit-identical output for a given seed because R and NumPy use different RNG
 algorithms (R: Mersenne-Twister with its own seeding; NumPy: PCG64 via
 `default_rng`). The statistical properties are the same.
 
-Adapted from bidask (https://github.com/eguidotti/bidask), (c) 2024
-Emanuele Guidotti, MIT License; see estimators/LICENSE-bidask.txt. Port of
-r/R/sim.R.
-
 Model
 -----
 For each of `n` periods, simulate `trades` tick-level transactions. For each
