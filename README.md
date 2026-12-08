@@ -129,9 +129,39 @@ exploration and before the final runs, which use new code and new seeds.
 - Analytical results for order splitting and price impact together (MRR-type model).
 - A finite-trades correction for `rho_hat`.
 
-**How to run.** (to be filled in when the pipeline tasks land)
+**How to run.** The extension uses simulated prices only, so it needs no WRDS account and no `.env`:
 
-**Outputs.** (to be filled in when the pipeline tasks land)
+```bash
+doit extension_experiments extension_verdicts
+```
+
+This runs the Priority 1 experiments at the default scale (400 trials per cell; about 6 minutes on
+8 cores, roughly twice that on 4; it uses up to 8 worker processes) and scores them against
+`src/extension/criteria.py`.
+Seeds are committed constants, so every run of the same commit gives the same numbers, whatever
+the number of processes. The numbers in the report come from this default run.
+`python src/extension/experiments.py e1 --full` (1,000 trials per cell) is only a check that the
+conclusions do not change.
+
+*Design note.* The replication's Monte Carlo (Task A2) uses spread 1% and a per-bar volatility of 3%
+(spread/volatility 0.33). `e1` keeps the spread at 1% and lowers the per-bar volatility to 1%/0.67 = 1.49%,
+so spread/volatility = 0.67, because at 0.33 `rho_hat` is too noisy with 2,000 bars (sd about 0.27) and the
+pre-registered applicable region requires spread/volatility >= 0.67. That bound was committed in `1415da9` (PR #1),
+before the experiment code existed, and `e1`'s ratio is in the first commit of `experiments.py`, `e5e3b1f`, unchanged
+since. `e6` and `e1p` cover spread/volatility 0.33.
+
+**Outputs.** In `_output/extension/`:
+- `e1_order_splitting.parquet`: order splitting, `rho` x trades per bar (every minute trades);
+- `e1b_prob_thinning.parquet`: thinning by minutes without trades, under both sign-persistence models;
+- `e6_precision.parquet`: precision of `rho_hat` by sample size and spread/volatility;
+- `e1p_paper_design.parquet`: the paper's simulation design (one month of 21 daily bars, daily volatility 3%,
+  spread 1% and 3%) with the same `rho` x trades grid, descriptive only. With `rho = 0` and 390 trades a day it is
+  a consistency check with the paper's Table 2, Panel A (S = 1%: EDGE 0.90%, CS 1.03%), not a replication of it,
+  which is the replication task's. It also shows that one month of daily bars cannot estimate `rho`;
+- each with a `*_trials.parquet` holding every trial;
+- `criteria_verdicts.parquet`: one row per pre-registered criterion and cell it applies to (in `e1`, `e1b`
+  and `e6`; `e1p` gets none), with the statistic, its bounds and whether it passed. A criterion that is not met is reported, not hidden.
+  The price-impact and opening-auction predictions (Priority 2) apply to no cell of these experiments, so they have no rows yet.
 
 ---
 
