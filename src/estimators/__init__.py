@@ -19,6 +19,7 @@ from .edge import edge, paper_spread
 from .edge_expanding import edge_expanding
 from .edge_moments import EdgeMoments, edge_moments
 from .edge_rolling import edge_rolling
+from .gmm_identity import gmm_identity
 from .roll import roll
 
 __all__ = [
@@ -31,4 +32,5 @@ __all__ = [
     "roll",
     "corwin_schultz",
     "abdi_ranaldo",
+    "gmm_identity",
 ]
