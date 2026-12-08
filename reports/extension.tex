@@ -296,8 +296,9 @@ truth was not changed.
   \caption{\textbf{$\hat\rho$ with dense trading.} \ExtTradesMain{} trades per
   bar, \ExtNBars{} bars, \ExtNTrials{} samples per row. The median is on
   $\rho_b$, the mean standard error matches the standard deviation, and the
-  $z$-test rejects at about its size without order splitting; its rejection
-  rate rises with $\rho$, to \ExtRejectSmallRho\% at $\rho=\ExtSmallRho$.}
+  $z$-test rejects at about its size without order splitting. Its rejection
+  rate rises with $\rho$, from \ExtRejectTabRhoLow\% at $\rho=\ExtTabRhoLow$
+  to at least \ExtRejectTabRhoHighMin\% from $\rho=\ExtTabRhoHigh$ on.}
   \label{tab:ext-rho}
   \input{../_output/extension/tab_rho_hat.tex}
 \end{table}
