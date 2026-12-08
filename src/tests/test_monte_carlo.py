@@ -9,6 +9,8 @@ Pinned by Weijie Shen's follow-up review on PR #13:
   (expected trades/day in [1, 390] on a 390-slot bar; item 2).
 """
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -70,14 +72,34 @@ def test_full_probability_grid_spans_1_to_390_trades_per_day():
         assert t == pytest.approx(round(t))
 
 
-def test_full_main_actually_uses_the_pinned_grid():
+def test_full_main_actually_uses_the_pinned_grid(tmp_path):
     """The module-level ``main()`` must wire the pinned grid into ``--full``.
 
-    Separate from the free-standing grid test above: catches a refactor
-    that diverges the grid literal from the pinned shape.
+    Routes every file output into ``tmp_path`` via the module-level ``config``
+    lookup so pre-existing ``_output/simulations/`` artifacts stay untouched.
+    Weijie's PR #24 review caught that the previous version mocked
+    ``matplotlib.pyplot.savefig``, but production code calls ``fig.savefig(...)``
+    (a bound method on ``matplotlib.figure.Figure``), which the pyplot patch
+    does not intercept; the dummy sweep therefore wrote real PDFs into the
+    configured output directory and could overwrite report artifacts.
+
+    After the fix: no mocks on figure or file writers; every real output
+    lands in ``tmp_path`` and the test asserts the real ``OUTPUT_DIR`` is
+    unchanged.
     """
     import argparse
     import unittest.mock as mock
+
+    from settings import config
+
+    # Snapshot pre-existing files in the real OUTPUT_DIR; after the test
+    # runs they must still be present with the same mtime.
+    real_sim_dir = Path(str(config("OUTPUT_DIR"))) / "simulations"
+    pre_existing = (
+        {p.name: p.stat().st_mtime_ns for p in real_sim_dir.glob("*") if p.is_file()}
+        if real_sim_dir.exists()
+        else {}
+    )
 
     captured = {}
 
@@ -96,16 +118,33 @@ def test_full_main_actually_uses_the_pinned_grid():
                                  mean=0.01, n_trials=1, n_valid=1))
         return pd.DataFrame(rows), cells
 
+    # ``main()`` calls ``config("OUTPUT_DIR")`` once; patching it there
+    # redirects every downstream write (CSV, two PDFs, LaTeX) into tmp_path.
     with mock.patch("simulations.monte_carlo.sweep_probability", _capture_sweep), \
          mock.patch("argparse.ArgumentParser.parse_args",
                     return_value=argparse.Namespace(full=True)), \
-         mock.patch("matplotlib.pyplot.savefig"), \
-         mock.patch("matplotlib.pyplot.close"), \
-         mock.patch("pandas.DataFrame.to_csv"), \
-         mock.patch("pathlib.Path.write_text"):
+         mock.patch("simulations.monte_carlo.config", return_value=str(tmp_path)):
         from simulations.monte_carlo import main
         main()
 
     assert captured["trades"] == 390
     assert min(captured["prob_grid"]) * 390 == pytest.approx(1.0)
     assert max(captured["prob_grid"]) * 390 == pytest.approx(390.0)
+
+    # Outputs landed in tmp_path.
+    assert (tmp_path / "simulations" / "mc_bias_rmse.csv").exists()
+    assert (tmp_path / "simulations" / "mc_bias_rmse.pdf").exists()
+    assert (tmp_path / "simulations" / "mc_distribution.pdf").exists()
+    assert (tmp_path / "simulations" / "mc_summary_table.tex").exists()
+
+    # Regression: the real OUTPUT_DIR / simulations is untouched.
+    if real_sim_dir.exists():
+        current = {
+            p.name: p.stat().st_mtime_ns
+            for p in real_sim_dir.glob("*")
+            if p.is_file()
+        }
+        assert current == pre_existing, (
+            f"test modified files in {real_sim_dir}: "
+            f"before={pre_existing}, after={current}"
+        )
