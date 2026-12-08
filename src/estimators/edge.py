@@ -1,10 +1,11 @@
 """
 EDGE: Efficient Discrete Generalized Estimator of bid-ask spreads.
 
-``edge()`` is a thin wrapper around ``edge_moments()`` that returns
+``edge()`` is a thin wrapper around ``edge_moments()``, which computes EDGE
+from the equations of Ardia, Guidotti & Kroencke (2024); it returns
 ``sqrt(|s2|)`` (``sign=False``) or ``sign(s2) * sqrt(|s2|)`` (``sign=True``),
-bit-identical to the upstream bidask package. This matches ``edge_rolling``
-and ``edge_expanding`` so the three functions behave consistently.
+the same two conventions as the bidask package and as ``edge_rolling`` and
+``edge_expanding``.
 
 For the Ardia-Guidotti-Kroencke (2024) paper's final-estimate convention
 (Eq. 26, "the square root of the final estimate, with negative estimates
@@ -14,8 +15,11 @@ bidask default) is a consistent alternative and is chosen for the paper
 "only for comparability with prior studies"; this module exposes both
 conventions and lets each caller decide.
 
-Adapted from bidask (https://github.com/eguidotti/bidask), (c) 2024
-Emanuele Guidotti, MIT License; see LICENSE-bidask.txt in this folder.
+Provenance: first ported from bidask (https://github.com/eguidotti/bidask;
+7817065, credited in 8fbdb9b). EDGE is now computed from the paper's
+equations in edge_moments.py, and the installed bidask package is the test
+oracle (agreement within 1e-10). bidask is (c) 2024 Emanuele Guidotti, MIT
+License; see LICENSE-bidask.txt in this folder.
 """
 
 from typing import Any
@@ -59,9 +63,8 @@ def edge(
         Vector of close prices sorted in ascending order of the timestamp.
     - `sign`:
         If True, return ``sign(s2) * sqrt(|s2|)``. If False (default), return
-        ``sqrt(|s2|)``. Both branches are bit-identical to the upstream
-        bidask package so ``edge_rolling`` / ``edge_expanding`` and the
-        bidask oracle tests stay simple.
+        ``sqrt(|s2|)``, the bidask package's default. ``edge_rolling`` and
+        ``edge_expanding`` use the same two conventions.
 
     Returns
     -------
@@ -78,7 +81,7 @@ def edge(
     """
     s2 = edge_moments(open, high, low, close).s2
 
-    # Bit-identical to upstream bidask: sqrt(|s2|), optionally signed.
+    # sqrt(|s2|), optionally signed (the bidask package's conventions).
     s = np.sqrt(np.abs(s2))
     if sign:
         s *= np.sign(s2)

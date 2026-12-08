@@ -1,16 +1,35 @@
 """
-EDGE's moment conditions: the one place in this repository where they are
-computed.
+EDGE's moment conditions, computed from the equations of Ardia, Guidotti &
+Kroencke (2024): the one place in this repository where EDGE is computed.
 
-`edge()` (in edge.py) is a thin wrapper around `edge_moments()`, and the
-extension's diagnostics (src/extension/) read the per-bar moment series from
-here, so EDGE is computed in exactly one place (no duplicated arithmetic).
+`edge()` (in edge.py) is a thin wrapper around `edge_moments()`.
+`edge_rolling()` and `edge_expanding()` take their per-period building blocks
+from `_period_terms()` below and apply the same equations window by window.
+The extension's diagnostics (src/extension/) and the Table 2 reproduction
+read the per-bar moment series from here.
+
+Reference
+---------
+Ardia, D., Guidotti, E., Kroencke, T.A. (2024). "Efficient estimation of
+bid-ask spreads from open, high, low, and close prices." *Journal of
+Financial Economics*, 161, 103916.
+https://doi.org/10.1016/j.jfineco.2024.103916
+
+Provenance
+----------
+The first version of this module was the upstream bidask code, ported in
+7817065 and credited in 8fbdb9b. It has been replaced by the implementation
+below, written from Section 3, Table 1 and Appendix A of the paper without
+reference to the bidask source. bidask (https://github.com/eguidotti/bidask,
+(c) 2024 Emanuele Guidotti, MIT License; see LICENSE-bidask.txt) is kept as
+the test oracle: the tests compare against the installed package within
+1e-10 (`extension.criteria.EDGE_VS_BIDASK_ABS_TOL`), and against the
+intermediate values the author publishes for the reference data.
 
 What it returns
 ---------------
-EDGE (Ardia, Guidotti & Kroencke 2024, eqs. 19-25) averages two moment
-conditions, each the mean of two "discrete generalized estimators" (DGEs,
-the paper's Table 1):
+EDGE (eqs. 19-25) averages two moment conditions, each the mean of two
+"discrete generalized estimators" (DGEs, the paper's Table 1):
 
     x1_t = (OHL_t  + CHL_t ) / 2
     x2_t = (OHLC_t + CHLO_t) / 2
@@ -21,29 +40,90 @@ uncorrelated with mean zero), x1 and x2 each have expectation
 S^2 = (S_o^2 + S_c^2) / 2, the mean squared effective spread of the open and
 close trades (eqs. 19-20). Of the four DGEs, OHL and OHLC estimate the open
 spread S_o^2, and CHL and CHLO the close spread S_c^2 (Table 1); the two
-coincide when the open and close trades pay the same spread. The coefficients pi_o = -8 / po and
-pi_c = -8 / pc account for discretely observed prices: they correct for the
-open (previous close) trade being itself the high or low trade of its bar
-(Appendix A.2). Returns are de-meaned with the indicator tau_t (eqs. 7, 9),
-which is 0 when h_t = l_t = c_{t-1}: bar t had no trade, or every trade was
-at the previous close. EDGE weights the two means to minimise variance:
+coincide when the open and close trades pay the same spread. The
+coefficients pi_o = -8 / po and pi_c = -8 / pc account for discretely
+observed prices: they correct for the open (previous close) trade being
+itself the high or low trade of its bar (Appendix A.2). Returns are
+de-meaned with the indicator tau_t (eqs. 7, 9), which is 0 when
+h_t = l_t = c_{t-1}: bar t had no trade, or every trade was at the previous
+close. EDGE weights the two means to minimise variance:
 
-    w1 = Var[x2] / (Var[x1] + Var[x2]),   w2 = 1 - w1
+    w1 = Var[x2] / (Var[x1] + Var[x2]),   w2 = Var[x1] / (Var[x1] + Var[x2])
     S_hat^2 = w1 * mean(x1) + w2 * mean(x2)
 
-The arithmetic is the upstream `bidask` code moved here unchanged (same
-operations in the same order), so `edge()` stays bit-identical to `bidask`.
-bidask (https://github.com/eguidotti/bidask) is (c) 2024 Emanuele Guidotti
-under the MIT License; see LICENSE-bidask.txt in this folder.
+Equation map
+------------
+Entry t of every series uses bars t-1 and t (the paper's period t).
+
+Block 1, log prices (Eq. 4, p = log P): o, h, l, c.
+
+Block 2, mid-range (defined with Eqs. 6 and 8; Table 1, "Prices"):
+    eta_t = (h_t + l_t) / 2.
+
+Block 3, no-trade indicator (Eq. 7):
+    tau_t = 0 if h_t = l_t = c_{t-1}, and 1 otherwise.
+
+Block 4, probabilities and coefficients (Eq. 15, Appendix A.3, Table 1):
+    po = P[o_t != h_t, tau_t = 1] + P[o_t != l_t, tau_t = 1]
+    pc = P[c_{t-1} != h_{t-1}, tau_t = 1] + P[c_{t-1} != l_{t-1}, tau_t = 1]
+    pt = P[tau_t = 1],   pi_o = -8 / po,   pi_c = -8 / pc.
+
+Block 5, de-meaned returns (Eq. 9): rbar_t = r_t - tau_t * E[r_t] / E[tau_t].
+    In Table 1 and Eqs. (19)-(24) only the first factor of each product
+    carries the bar: the return between the end of period t-1 and the end
+    of period t, which is zero whenever tau_t = 0 (Appendix A.1). The
+    second factor is the raw return. With
+
+        r1 = eta_t - o_t,        r2 = o_t - eta_{t-1},
+        r3 = eta_t - c_{t-1},    r4 = c_{t-1} - eta_{t-1},
+        r5 = o_t - c_{t-1},
+
+    the first factors are r1 (OHL, OHLC), r3 (CHL) and r5 (CHLO).
+
+Block 6, the four DGEs per period (Table 1):
+    OHL_t  = pi_o rbar1_t r2_t      OHLC_t = pi_o rbar1_t r5_t
+    CHL_t  = pi_c rbar3_t r4_t      CHLO_t = pi_c rbar5_t r4_t
+
+Block 7, moment conditions (Eqs. 19-20, written out in Eq. 24): x1, x2 above.
+
+Block 8, GMM with a diagonal Omega (Eqs. 21-23, 25): w1, w2, S_hat^2 above.
+
+Sample counterparts, missing values, undefined cases
+----------------------------------------------------
+"For estimation, the usual sample counterparts replace the expectations and
+variances" (Section 3.1). Every E[.] and P[.] is a sample mean over the
+periods at which that quantity is defined, and Var[.] is the sample
+variance (divisor n; Eq. 25 uses only the ratio of the two, and x1 and x2
+are defined on the same periods, so the divisor cancels). A missing price
+makes every per-period quantity that uses it NaN.
+
+EDGE is undefined, and every series and `s2`, `w1`, `w2` are NaN, when:
+
+* there are fewer than 3 bars;
+* fewer than two periods have tau_t = 1. Eq. (10) identifies the spread from
+  a covariance conditional on tau_t = 1, and a sample covariance needs two
+  observations; with one, every de-meaned return in Eq. (9) is zero;
+* po or pc is zero, so pi_o or pi_c (Table 1) is undefined.
+
+When the variances of x1 and x2 do not add up to a positive number, Eq. (25)
+is 0/0 and EDGE uses the identity weighting matrix of Eq. (22):
+w1 = w2 = 0.5. This also covers variances that are NaN (for example when
+every open is missing, so po and x1, x2 are NaN), where `s2` is NaN.
+
+These rules were set by calling the bidask package on purpose-built inputs
+and reading its output, not its code. One case differs: when missing prices
+leave exactly one period with moments, both variances are zero in exact
+arithmetic; this module then gives equal weights, while bidask's output
+moves with floating-point round-off (a one-ulp change in a price brings it
+to the equal-weight value). See src/tests/test_edge_vs_bidask.py, section 3.
 """
 
-import warnings
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 
-# See edge.py for why `_Vec` is Any rather than a precise union.
+# See src/estimators/edge.py for why `_Vec` is Any rather than a precise union.
 _Vec = Any
 
 
@@ -58,15 +138,15 @@ class EdgeMoments:
     tau_t = 1, or `po` or `pc` equal to zero), every array is all-NaN and
     `s2`, `w1`, `w2` are NaN. When the variances of x1 and x2 do not add up
     to a positive number, including when they are NaN (for example when
-    every open is missing), EDGE uses equal weights, as upstream does:
-    `w1 = w2 = 0.5` and `s2 = (mean(x1) + mean(x2)) / 2`, which is NaN if
-    either mean is.
+    every open is missing), EDGE uses equal weights (Eq. 22 with the
+    identity matrix): `w1 = w2 = 0.5` and `s2 = (mean(x1) + mean(x2)) / 2`,
+    which is NaN if either mean is.
 
     Attributes
     ----------
     x1, x2 : np.ndarray
         The two moment conditions, x1 = (OHL + CHL) / 2 and
-        x2 = (OHLC + CHLO) / 2, in squared log-spread units.
+        x2 = (OHLC + CHLO) / 2, in squared log-spread units (Eq. 24).
     ohl, chl, ohlc, chlo : np.ndarray
         The four DGE building blocks (paper's Table 1). OHL and OHLC
         estimate the open spread S_o^2, CHL and CHLO the close spread S_c^2.
@@ -77,10 +157,10 @@ class EdgeMoments:
         pt = P[tau_t = 1]. The DGEs are scaled by pi_o = -8 / po and
         pi_c = -8 / pc (paper's Table 1).
     w1, w2 : float
-        EDGE's weights on mean(x1) and mean(x2); w1 + w2 = 1.
+        EDGE's weights on mean(x1) and mean(x2) (Eq. 25); w1 + w2 = 1.
     s2 : float
-        Signed squared spread, w1 * mean(x1) + w2 * mean(x2). `edge()` returns
-        sqrt(|s2|), with the sign of s2 when `sign=True`.
+        Signed squared spread, w1 * mean(x1) + w2 * mean(x2) (Eq. 23).
+        `edge()` returns sqrt(|s2|), with the sign of s2 when `sign=True`.
     """
 
     x1: np.ndarray
@@ -97,6 +177,113 @@ class EdgeMoments:
     s2: float
 
 
+class _PeriodTerms(NamedTuple):
+    """Per-period building blocks (Blocks 1-5), one entry per bar, entry 0 NaN.
+
+    The indicators are NaN where a price they compare is missing. ``complete``
+    marks the periods where all six prices that x1 and x2 use are present
+    (o_t, h_t, l_t, h_{t-1}, l_{t-1}, c_{t-1}).
+    """
+
+    tau: np.ndarray
+    open_high: np.ndarray  # 1{o_t != h_t} tau_t
+    open_low: np.ndarray  # 1{o_t != l_t} tau_t
+    close_high: np.ndarray  # 1{c_{t-1} != h_{t-1}} tau_t
+    close_low: np.ndarray  # 1{c_{t-1} != l_{t-1}} tau_t
+    r1: np.ndarray  # eta_t - o_t
+    r2: np.ndarray  # o_t - eta_{t-1}
+    r3: np.ndarray  # eta_t - c_{t-1}
+    r4: np.ndarray  # c_{t-1} - eta_{t-1}
+    r5: np.ndarray  # o_t - c_{t-1}
+    complete: np.ndarray
+
+
+def _differs(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Indicator 1{a != b} as floats; NaN where either side is missing."""
+    out = (a != b).astype(float)
+    out[np.isnan(a) | np.isnan(b)] = np.nan
+    return out
+
+
+def _period_terms(open: _Vec, high: _Vec, low: _Vec, close: _Vec) -> _PeriodTerms:
+    """Blocks 1-5: log prices, mid-ranges, tau, indicators and returns."""
+    prices = [np.asarray(x, dtype=float).ravel() for x in (open, high, low, close)]
+    if len({p.size for p in prices}) != 1:
+        raise ValueError("Open, high, low, and close prices must have the same length")
+
+    # Block 1 (Eq. 4): log prices.
+    with np.errstate(divide="ignore", invalid="ignore"):
+        o, h, l, c = (np.log(p) for p in prices)  # noqa: E741
+
+    # Period t pairs bar t with bar t-1; entry 0 has no previous bar.
+    def lag(x: np.ndarray) -> np.ndarray:
+        return np.concatenate(([np.nan], x[:-1]))
+
+    h_prev, l_prev, c_prev = lag(h), lag(l), lag(c)
+
+    # Block 2: mid-range of the high and low log prices.
+    eta = (h + l) / 2
+    eta_prev = (h_prev + l_prev) / 2
+
+    # Block 3 (Eq. 7): tau_t = 0 iff h_t = l_t = c_{t-1}.
+    tau = 1 - (1 - _differs(h, l)) * (1 - _differs(l, c_prev))
+
+    terms = _PeriodTerms(
+        tau=tau,
+        # Block 4 (Table 1): joint events {price differs, tau_t = 1}.
+        open_high=_differs(o, h) * tau,
+        open_low=_differs(o, l) * tau,
+        close_high=_differs(c_prev, h_prev) * tau,
+        close_low=_differs(c_prev, l_prev) * tau,
+        # Block 5: the returns entering Table 1 (de-meaned where they are used).
+        r1=eta - o,
+        r2=o - eta_prev,
+        r3=eta - c_prev,
+        r4=c_prev - eta_prev,
+        r5=o - c_prev,
+        complete=~np.isnan(o + h + l + h_prev + l_prev + c_prev),
+    )
+    # Entry 0 is not a period, even where a term (eta_0 - o_0) is computable.
+    for x in terms[:-1]:
+        x[:1] = np.nan
+    return terms
+
+
+def _mean(x: np.ndarray) -> float:
+    """Sample mean over the defined (non-NaN) observations; NaN if none."""
+    x = x[~np.isnan(x)]
+    return float(x.mean()) if x.size else np.nan
+
+
+def _var(x: np.ndarray) -> float:
+    """Sample variance (divisor n) over the defined observations; NaN if none."""
+    x = x[~np.isnan(x)]
+    return float(((x - x.mean()) ** 2).mean()) if x.size else np.nan
+
+
+def _is_defined(n_tau: Any, po: Any, pc: Any) -> Any:
+    """Whether EDGE is defined: two periods with tau_t = 1, and po, pc != 0.
+
+    Works element-wise on arrays (one entry per window). A NaN po or pc
+    (nothing to measure it on) is not "zero": the estimate goes on and comes
+    out NaN, with equal weights.
+    """
+    return (np.asarray(n_tau) >= 2) & (np.asarray(po) != 0) & (np.asarray(pc) != 0)
+
+
+def _weights(var_x1: Any, var_x2: Any) -> tuple[Any, Any]:
+    """Eq. (25), or Eq. (22) with the identity matrix when Eq. (25) is 0/0.
+
+    Works element-wise on arrays (one entry per window).
+    """
+    total = np.asarray(var_x1 + var_x2, dtype=float)
+    positive = total > 0  # False for NaN too
+    safe = np.where(positive, total, 1.0)
+    w1 = np.where(positive, var_x2 / safe, 0.5)
+    w2 = np.where(positive, var_x1 / safe, 0.5)
+    return w1, w2
+
+
 def _undefined_moments(
     nobs: int, po: float = np.nan, pc: float = np.nan, pt: float = np.nan
 ) -> EdgeMoments:
@@ -109,18 +296,13 @@ def _undefined_moments(
         chl=nan.copy(),
         ohlc=nan.copy(),
         chlo=nan.copy(),
-        po=float(po),
-        pc=float(pc),
-        pt=float(pt),
+        po=po,
+        pc=pc,
+        pt=pt,
         w1=np.nan,
         w2=np.nan,
         s2=np.nan,
     )
-
-
-def _align(values: np.ndarray) -> np.ndarray:
-    """Prepend NaN so that entry t of a moment series lines up with bar t."""
-    return np.concatenate([[np.nan], values])
 
 
 def edge_moments(open: _Vec, high: _Vec, low: _Vec, close: _Vec) -> EdgeMoments:
@@ -162,101 +344,50 @@ def edge_moments(open: _Vec, high: _Vec, low: _Vec, close: _Vec) -> EdgeMoments:
     >>> round(m.w1, 6) == round(7 / 74, 6)
     True
     """
-    # compute log-prices (cast to ndarray so .shape[0] / nanmean work)
-    o = np.log(np.asarray(open))
-    h = np.log(np.asarray(high))
-    l = np.log(np.asarray(low))  # noqa: E741  (matches the paper's `l`)
-    c = np.log(np.asarray(close))
-
-    # check that the open, high, low, and close prices have the same length
-    nobs = o.shape[0]
-    if h.shape[0] != nobs or l.shape[0] != nobs or c.shape[0] != nobs:
-        raise ValueError("Open, high, low, and close prices must have the same length")
-
-    # undefined if there are less than 3 observations
+    p = _period_terms(open, high, low, close)
+    nobs = p.tau.size
     if nobs < 3:
         return _undefined_moments(nobs)
 
-    m = (h + l) / 2.0
+    # Block 4: probabilities, each a mean over the periods where it is defined.
+    pt = _mean(p.tau)
+    po = _mean(p.open_high) + _mean(p.open_low)
+    pc = _mean(p.close_high) + _mean(p.close_low)
+    if not _is_defined(np.count_nonzero(p.tau == 1), po, pc):
+        return _undefined_moments(nobs, po, pc, pt)
+    pi_o = -8 / po
+    pi_c = -8 / pc
 
-    # shift log-prices by one period
-    h1, l1, c1, m1 = h[:-1], l[:-1], c[:-1], m[:-1]
-    o, h, l, c, m = o[1:], h[1:], l[1:], c[1:], m[1:]  # noqa: E741
+    # Block 5 (Eq. 9): de-mean the first factor of each product.
+    def demeaned(r: np.ndarray) -> np.ndarray:
+        return r - p.tau * _mean(r) / pt
 
-    # compute log-returns
-    r1 = m - o
-    r2 = o - m1
-    r3 = m - c1
-    r4 = c1 - m1
-    r5 = o - c1
+    rbar1, rbar3, rbar5 = demeaned(p.r1), demeaned(p.r3), demeaned(p.r5)
 
-    # compute indicator variables
-    tau = np.where(
-        np.isnan(h) | np.isnan(l) | np.isnan(c1), np.nan, (h != l) | (l != c1)
-    )
-    po1 = tau * np.where(np.isnan(o) | np.isnan(h), np.nan, o != h)
-    po2 = tau * np.where(np.isnan(o) | np.isnan(l), np.nan, o != l)
-    pc1 = tau * np.where(np.isnan(c1) | np.isnan(h1), np.nan, c1 != h1)
-    pc2 = tau * np.where(np.isnan(c1) | np.isnan(l1), np.nan, c1 != l1)
+    # Block 6 (Table 1): the four DGEs, period by period.
+    ohl = pi_o * rbar1 * p.r2
+    ohlc = pi_o * rbar1 * p.r5
+    chl = pi_c * rbar3 * p.r4
+    chlo = pi_c * rbar5 * p.r4
 
-    # ignore warnings raised by nanmean for all-NaN slices
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)
+    # Block 7 (Eqs. 19-20, 24): the two moment conditions.
+    x1 = (ohl + chl) / 2
+    x2 = (ohlc + chlo) / 2
 
-        # compute probabilities
-        pt = np.nanmean(tau)
-        po = np.nanmean(po1) + np.nanmean(po2)
-        pc = np.nanmean(pc1) + np.nanmean(pc2)
-
-        # undefined if there are less than two periods with tau=1
-        # or po or pc is zero
-        if np.nansum(tau) < 2 or po == 0 or pc == 0:
-            return _undefined_moments(nobs, po=po, pc=pc, pt=pt)
-
-        # compute de-meaned log-returns
-        d1 = r1 - np.nanmean(r1) / pt * tau
-        d3 = r3 - np.nanmean(r3) / pt * tau
-        d5 = r5 - np.nanmean(r5) / pt * tau
-
-        # half of each DGE; x1 and x2 are sums of two halves, computed with
-        # the same operations in the same order as upstream bidask
-        half_ohl = -4.0 / po * d1 * r2
-        half_chl = -4.0 / pc * d3 * r4
-        half_ohlc = -4.0 / po * d1 * r5
-        half_chlo = -4.0 / pc * d5 * r4
-
-        # compute input vectors
-        x1 = half_ohl + half_chl
-        x2 = half_ohlc + half_chlo
-
-        # compute expectations
-        e1 = np.nanmean(x1)
-        e2 = np.nanmean(x2)
-
-        # compute variances
-        v1 = np.nanmean(x1**2) - e1**2
-        v2 = np.nanmean(x2**2) - e2**2
-
-    # compute square spread by using a (equally) weighted
-    # average if the total variance is (not) positive
-    vt = v1 + v2
-    if vt > 0:
-        s2 = (v2 * e1 + v1 * e2) / vt
-        w1, w2 = v2 / vt, v1 / vt
-    else:
-        s2 = (e1 + e2) / 2.0
-        w1, w2 = 0.5, 0.5
+    # Block 8 (Eqs. 21-23, 25): weights and the squared spread.
+    w1, w2 = _weights(_var(x1), _var(x2))
+    s2 = w1 * _mean(x1) + w2 * _mean(x2)
 
     return EdgeMoments(
-        x1=_align(x1),
-        x2=_align(x2),
-        ohl=_align(2.0 * half_ohl),
-        chl=_align(2.0 * half_chl),
-        ohlc=_align(2.0 * half_ohlc),
-        chlo=_align(2.0 * half_chlo),
-        po=float(po),
-        pc=float(pc),
-        pt=float(pt),
+        x1=x1,
+        x2=x2,
+        ohl=ohl,
+        chl=chl,
+        ohlc=ohlc,
+        chlo=chlo,
+        po=po,
+        pc=pc,
+        pt=pt,
         w1=float(w1),
         w2=float(w2),
         s2=float(s2),

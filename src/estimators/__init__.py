@@ -1,10 +1,12 @@
 """
 Bid-ask spread estimators from OHLC prices.
 
-The upstream functions are reproduced here (see individual module headers for
-the exact upstream commit) so that our own tests can treat the installed
-`bidask` package as an independent oracle: this package contains our own
-implementation; `bidask` is what we test against.
+EDGE (`edge`, `edge_moments`, `edge_rolling`, `edge_expanding`) is computed
+from the equations of Ardia, Guidotti & Kroencke (2024). Its first version
+was ported from the bidask package (7817065, credited in 8fbdb9b); it has
+since been rewritten from the paper, and the installed `bidask` package is
+the independent oracle our tests compare against: this package contains our
+own implementation; `bidask` is what we test against.
 
 Competitor estimators (Roll 1984; Corwin & Schultz 2012; Abdi & Ranaldo 2017)
 are not in the bidask package and are to be added as sibling modules.
