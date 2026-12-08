@@ -12,7 +12,8 @@ import subprocess
 import numpy as np
 import pandas as pd
 
-from estimate_crsp_monthly import METHODS, VARIANTS
+from estimate_crsp_monthly import ALL_METHODS, METHODS, VARIANTS
+from estimators.monthly_batch import COMPONENT_METHODS
 from pull_crsp_daily import write_json
 from settings import config
 
@@ -57,10 +58,13 @@ def main():
         months.update(d.month)
         for prefix in VARIANTS:
             common = np.ones(len(d), bool)
-            for method in METHODS:
+            common8 = np.ones(len(d), bool)
+            for method in ALL_METHODS:
                 estimate = d[prefix + method].to_numpy()
                 finite = np.isfinite(estimate)
-                common &= finite
+                common8 &= finite
+                if method in METHODS:
+                    common &= finite
                 require(not np.isinf(estimate).any(), "no infinite " + prefix + method)
                 require((estimate[finite] >= 0).all(), "nonnegative " + prefix + method)
                 require(
@@ -83,9 +87,28 @@ def main():
                     ),
                     "final transformation " + prefix + method,
                 )
+                if method in COMPONENT_METHODS:
+                    require(
+                        np.allclose(
+                            d[prefix + method + "_signed"],
+                            np.sign(signed) * np.sqrt(abs(signed)),
+                            rtol=0,
+                            atol=0,
+                            equal_nan=True,
+                        ),
+                        "signed root " + prefix + method,
+                    )
+                    pairs = d[prefix + method + "_pairs"].to_numpy()
+                    require(
+                        (pairs[finite] >= 1).all(), "usable pairs " + prefix + method
+                    )
             require(
                 np.array_equal(common, d[prefix + "common_sample"].to_numpy()),
                 "common sample " + prefix,
+            )
+            require(
+                np.array_equal(common8, d[prefix + "common_sample_8"].to_numpy()),
+                "eight-method common sample " + prefix,
             )
             require(
                 np.allclose(
@@ -98,7 +121,7 @@ def main():
                 "EDGE modulus " + prefix,
             )
         require(
-            d.loc[d.n_invalid_factors.gt(0), METHODS].isna().all().all(),
+            d.loc[d.n_invalid_factors.gt(0), ALL_METHODS].isna().all().all(),
             "invalid factors stay unavailable",
         )
         if args.r_reference:
@@ -132,6 +155,10 @@ def main():
                         roll_signed=np.sign(row.roll_s2) * np.sqrt(abs(row.roll_s2)),
                         ar_signed=np.sign(row.ar_s2) * np.sqrt(abs(row.ar_s2)),
                         cs_signed=row.cs_signed,
+                        **{
+                            m + "_signed": getattr(row, m + "_signed")
+                            for m in COMPONENT_METHODS
+                        },
                     )
                 )
             zero_factor.append(clean.loc[clean.price_factor.eq(0), ["permno", "date"]])
@@ -168,6 +195,20 @@ def main():
         )
         reference = (
             pd.read_csv(out / "r_reference_outputs.csv").set_index("case").sort_index()
+        )
+        subprocess.run(
+            [
+                rscript,
+                str(generator.with_name("generate_component_fixture.R")),
+                str(out / "r_reference_inputs.csv"),
+                str(out / "r_component_outputs.csv"),
+            ],
+            check=True,
+            cwd=Path(__file__).resolve().parents[1],
+        )
+        reference = reference.join(
+            pd.read_csv(out / "r_component_outputs.csv").set_index("case"),
+            validate="one_to_one",
         )
         actual = pd.DataFrame(expected).set_index("case").sort_index()
         errors = {}
