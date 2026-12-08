@@ -14,7 +14,7 @@ used in Part B, see [ESTIMATOR_DECISIONS.md](ESTIMATOR_DECISIONS.md).
 | `src/pull_crsp_daily.py`, `src/crsp_schema.py` | Schema checks, extraction and source mapping |
 | `src/clean_crsp_daily.py` | Historical join, cleaning, audits and size snapshots |
 | `src/estimate_crsp_monthly.py` | Pack stock-months, build four variants and retain the full eligible universe |
-| `src/estimators/monthly_batch.py` | Batched EDGE, AR, CS and Roll calculations |
+| `src/estimators/monthly_batch.py` | Batched EDGE, AR, CS, Roll and OHL/CHL/OHLC/CHLO calculations |
 | `src/validate_crsp_monthly.py` | Full-panel invariants and optional author-R comparison |
 | `src/report_crsp_coverage.py`, `src/report_crsp_monthly.py` | Coverage and sensitivity reports |
 | `dodo.py` | Dependencies and reproducible task entry points |
@@ -32,10 +32,12 @@ replication remain separate deliverables.
 Unmodified author R functions and MIT license are stored in
 `src/tests/reference_bidask/`, pinned to commit
 [`1caba55d63ebab6c855536be51c43bdfc48d2dec`](https://github.com/eguidotti/bidask/tree/1caba55d63ebab6c855536be51c43bdfc48d2dec/r/R).
-`PROVENANCE.md` and `generate_monthly_fixture.R` document the synthetic fixtures.
+`PROVENANCE.md`, `generate_monthly_fixture.R` and `generate_component_fixture.R`
+document the synthetic fixtures.
 R is a test oracle, not a production dependency.
 
-The completed checks comprise:
+The original four-method checks comprised (the component verification is
+recorded separately below):
 
 - **24 focused tests:** 12 daily-data tests, seven estimator tests and five
   monthly-pipeline tests. Cases cover history, invalid prices, missing opens,
@@ -60,7 +62,7 @@ Part A package tests were not counted as passed.
 
 ```bash
 # Offline focused tests; no WRDS access or price-panel download.
-python -m pytest src/tests/test_crsp_daily.py src/tests/test_monthly_estimators.py src/tests/test_crsp_monthly.py -q
+python -m pytest src/tests/test_crsp_daily.py src/tests/test_monthly_estimators.py src/tests/test_crsp_monthly.py src/tests/test_monthly_components.py -q
 
 # Full-panel checks plus live author-R comparison on saved local inputs.
 # This optional command requires Rscript and data.table.
@@ -113,3 +115,65 @@ so the Python package comparisons ran this time. This supersedes the earlier
 local missing-package limitation; it does not imply a new empirical or R run.
 See the review record for commands, environment details and the single existing
 TAQ timedelta deprecation warning.
+
+## Component outputs: schema version 3
+
+Part B now supplies OHL, CHL, OHLC and CHLO for the existing baseline, raw,
+boundary and gap variants. These are Python implementations of Table 1's
+moment conditions. The pinned author `ohlc.R` is used only as a test oracle.
+The implementation preserves each component's own computability, including
+CHL when all opens are missing, and the author's separate available-case
+expectations when some opens are missing. Final negative squared estimates
+become zero; signed squared values and signed roots remain in the output.
+
+`common_sample` still means EDGE/AR/CS/Roll. `common_sample_8` adds the four
+components. Coverage/failure reports include all eight methods; the existing
+four-method sensitivity comparisons and coverage curves keep their original
+sample definitions. Table 3 rendering and TAQ matching are downstream work;
+Table 2, simulations and the extension are unchanged.
+
+December 6, 2026 local rebuild used the previously saved daily inputs, with
+separate monthly outputs in an isolated worktree. No WRDS query or fresh price
+download was needed. All **122 original columns match exactly** across
+**1,711,915 rows**, including intermediate values, statuses, all four variants
+and metadata. This is a backward-compatibility check, not a claim that the
+original panel exactly reproduces the paper's matched sample.
+
+| Baseline component | Available stock-months |
+|---|---:|
+| OHL | 1,694,253 |
+| CHL | 1,692,856 |
+| OHLC | 1,694,253 |
+| CHLO | 1,691,266 |
+
+Requiring all eight does not reduce the four-method sample in this saved run:
+baseline **1,688,307**, raw **1,689,311**, boundary **1,693,080**, gap **1,657,059**.
+Availability above is method-specific; it is not the common Table 3 sample.
+
+The 24 new component tests cover hand-derived moments, 12 synthetic author-R
+cases, missing opens, component-specific zero denominators, complete-data
+agreement with Part A's moment series, gaps, boundary ownership, padding,
+split adjustment, invalid factors, unavailable months and Parquet persistence.
+Squared-moment comparisons use `atol=1e-14, rtol=1e-10`; signed-root comparisons
+use `atol=1e-12, rtol=1e-10` away from numerical zero. A separate hand-derived
+CHLO test checks the missing-open correction that a simple average of
+demeaned per-period terms would lose.
+
+Verification on the component branch:
+
+- `pytest -m 'not wrds' -q`: **219 passed, one WRDS test deselected**. The
+  existing TAQ timedelta deprecation warning remains. Ruff and diff checks pass.
+- Full-panel validation: **1,711,915 rows, 344 months, no failures**, including
+  all eight methods under all four variants.
+- Live author-R comparison: **232 stock-months**, eight per year, before final
+  zero truncation. Maximum absolute signed-root errors for OHL/CHL/OHLC/CHLO
+  were respectively **5.22e-16 / 1.22e-15 / 5.00e-16 / 4.72e-16**. All eight
+  methods passed `atol=1e-12, rtol=1e-10`. This fixed sample selects months
+  available under the original four-method baseline; synthetic fixtures test
+  additional failure/availability cases. It is not a full-panel R comparison.
+
+Local execution used the existing `finm` Python 3.12.15, NumPy 2.5.3,
+pandas 2.2.3 and pytest 9.1.1; `bidask` 2.1.0 and Ruff 0.15.2 came from the
+existing temporary validation directory. This is not a reproduction of the
+pinned project environment (NumPy 1.26.4 / pytest 8.3.3); dependency files were
+not changed. Empirical Parquet/CSV/PDF outputs remain ignored and local.
