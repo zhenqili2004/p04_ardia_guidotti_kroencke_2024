@@ -2,7 +2,9 @@
 like a Makefile, but is Python-based.
 """
 
+import shutil
 import sys
+from os import environ
 from pathlib import Path
 
 sys.path.insert(1, "./src/")
@@ -222,23 +224,274 @@ def task_monte_carlo():
     }
 
 
+def task_table2():
+    """Reproduce Ardia-Guidotti-Kroencke (2024) Table 2 with eight estimators.
+
+    Default scale is TRIALS_DEFAULT = 2,000 trials per cell (~40 s on the
+    finm env). The resulting ``table2.csv`` is consumed by
+    ``test_table2.py`` via ``task_run_pytest``'s ``file_dep``, so the
+    numbers published in the report are exactly the numbers the tests
+    check. To run the paper's full 10,000 trials, invoke the script
+    directly with ``python src/simulations/table2.py --full``.
+    """
+    return {
+        "actions": ["python ./src/simulations/table2.py"],
+        "targets": [
+            OUTPUT_DIR / "simulations" / "table2.csv",
+            OUTPUT_DIR / "simulations" / "table2.tex",
+            OUTPUT_DIR / "simulations" / "table2_diffs.csv",
+        ],
+        "file_dep": [
+            "./src/simulations/__init__.py",
+            "./src/simulations/table2.py",
+            "./src/simulations/paper_values.py",
+            "./src/simulations/simulator.py",
+            "./src/settings.py",
+            "./src/estimators/__init__.py",
+            "./src/estimators/edge.py",
+            "./src/estimators/edge_moments.py",
+            "./src/estimators/roll.py",
+            "./src/estimators/corwin_schultz.py",
+            "./src/estimators/abdi_ranaldo.py",
+        ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
+# Extension (README "Extension"): one subtask per experiment, each with its
+# own outputs. Keys and file stems match `EXPERIMENTS` in
+# src/extension/experiments.py.
+EXTENSION_DIR = OUTPUT_DIR / "extension"
+EXTENSION_EXPERIMENTS = {
+    "e1": "e1_order_splitting",
+    "e1b": "e1b_prob_thinning",
+    "e6": "e6_precision",
+    "e1p": "e1p_paper_design",
+}
+# Scored against criteria.py; e1p (the paper's design) is descriptive only.
+EXTENSION_SCORED = ["e1", "e1b", "e6"]
+EXTENSION_VERDICTS = EXTENSION_DIR / "criteria_verdicts.parquet"
+
+
+def task_extension_experiments():
+    """Run the extension's Monte Carlo experiments (simulated data only)."""
+    file_dep = [
+        "./src/settings.py",
+        "./src/extension/__init__.py",
+        "./src/extension/criteria.py",
+        "./src/extension/diagnostics.py",
+        "./src/extension/experiments.py",
+        "./src/extension/predictions.py",
+        "./src/simulations/__init__.py",
+        "./src/simulations/simulator.py",
+        "./src/simulations/violations.py",
+        "./src/estimators/__init__.py",
+        "./src/estimators/edge.py",
+        "./src/estimators/edge_moments.py",
+        "./src/estimators/roll.py",
+        "./src/estimators/corwin_schultz.py",
+        "./src/estimators/abdi_ranaldo.py",
+    ]
+    for name, stem in EXTENSION_EXPERIMENTS.items():
+        yield {
+            "name": name,
+            "actions": [f"python ./src/extension/experiments.py {name}"],
+            "targets": [
+                EXTENSION_DIR / f"{stem}.parquet",
+                EXTENSION_DIR / f"{stem}_trials.parquet",
+            ],
+            "file_dep": file_dep,
+            "clean": True,
+            "verbosity": 2,
+        }
+
+
+def task_extension_verdicts():
+    """Score the extension's results against src/extension/criteria.py."""
+    return {
+        "actions": ["python ./src/extension/verdicts.py"],
+        "targets": [EXTENSION_VERDICTS],
+        "file_dep": [
+            *(
+                EXTENSION_DIR / f"{EXTENSION_EXPERIMENTS[name]}.parquet"
+                for name in EXTENSION_SCORED
+            ),
+            "./src/extension/verdicts.py",
+            "./src/extension/criteria.py",
+            "./src/extension/experiments.py",
+            "./src/estimators/edge.py",
+            "./src/estimators/edge_moments.py",
+            "./src/estimators/_fixtures/ohlc.csv",
+            "./src/estimators/_fixtures/ohlc-miss.csv",
+        ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
+# Figures, tables and number macros for reports/extension.tex and the
+# ChartBook site. Names match FIGURES / TABLES in src/extension/make_exhibits.py
+# (src/tests/test_extension_exhibits.py checks that they agree).
+EXTENSION_FIGURES = [
+    "splitting_bias",
+    "rho_hat_vs_truth",
+    "reliability_trades",
+    "reliability_precision",
+    "prob_thinning",
+]
+EXTENSION_TABLES = ["splitting", "rho_hat", "verdicts", "paper_design"]
+EXTENSION_EXHIBITS = (
+    [
+        EXTENSION_DIR / f"fig_{name}.{ext}"
+        for name in EXTENSION_FIGURES
+        for ext in ("pdf", "html")
+    ]
+    + [EXTENSION_DIR / f"tab_{name}.tex" for name in EXTENSION_TABLES]
+    + [EXTENSION_DIR / "extension_macros.tex"]
+)
+EXTENSION_SUMMARIES = [
+    EXTENSION_DIR / f"{stem}.parquet" for stem in EXTENSION_EXPERIMENTS.values()
+]
+
+
+def task_extension_exhibits():
+    """Draw the extension's figures, tables and report macros from its results."""
+    return {
+        "actions": ["python ./src/extension/make_exhibits.py"],
+        "targets": EXTENSION_EXHIBITS,
+        "file_dep": [
+            *EXTENSION_SUMMARIES,
+            EXTENSION_DIR / "e1_order_splitting_trials.parquet",
+            EXTENSION_VERDICTS,
+            "./src/settings.py",
+            "./src/extension/__init__.py",
+            "./src/extension/make_exhibits.py",
+            "./src/simulations/__init__.py",
+            "./src/simulations/paper_values.py",
+            "./src/extension/criteria.py",
+            "./src/extension/predictions.py",
+            "./src/extension/diagnostics.py",
+            "./src/extension/experiments.py",
+            "./src/extension/verdicts.py",
+        ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
+##################################
+## Notebooks (jupytext percent format, executed and exported to OUTPUT_DIR)
+##################################
+environ["PYDEVD_DISABLE_FILE_VALIDATION"] = "1"
+
+
+def jupyter_execute_notebook(notebook_path):
+    return (
+        "jupyter nbconvert --execute --to notebook "
+        f"--ClearMetadataPreprocessor.enabled=True --inplace {notebook_path}"
+    )
+
+
+def jupyter_to_html(notebook_path, output_dir=OUTPUT_DIR):
+    return f"jupyter nbconvert --to html --output-dir={output_dir} {notebook_path}"
+
+
+def move_file(from_path, to_dir):
+    """A Python action that moves a file into a folder (no shell `mv`/`move`)."""
+
+    def _move():
+        source = Path(from_path)
+        target_dir = Path(to_dir)
+        target_dir.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(source), str(target_dir / source.name))
+
+    return _move
+
+
+# One entry per notebook: its jupytext source, what it reads (it reruns when
+# these change) and any extra files it writes. Add yours here.
+notebook_tasks = {
+    "05_extension_tour.ipynb.py": {
+        "path": "./src/05_extension_tour.ipynb.py",
+        "file_dep": [
+            *EXTENSION_SUMMARIES,
+            EXTENSION_DIR / "e1_order_splitting_trials.parquet",
+            EXTENSION_VERDICTS,
+            "./src/settings.py",
+            "./src/extension/__init__.py",
+            "./src/extension/criteria.py",
+            "./src/extension/diagnostics.py",
+            "./src/extension/experiments.py",
+            "./src/extension/make_exhibits.py",
+            "./src/simulations/__init__.py",
+            "./src/simulations/paper_values.py",
+            "./src/estimators/_fixtures/ohlc.csv",
+        ],
+        "targets": [],
+    },
+}
+
+
+def task_run_notebooks():
+    """Convert, execute and export each notebook in `notebook_tasks`."""
+    for notebook, spec in notebook_tasks.items():
+        pyfile_path = Path(spec["path"])
+        notebook_path = pyfile_path.with_suffix("")  # strips .py, leaves .ipynb
+        notebook_name = notebook_path.stem
+        yield {
+            "name": notebook,
+            "actions": [
+                f"jupytext --to notebook --output {notebook_path} {pyfile_path}",
+                jupyter_execute_notebook(notebook_path),
+                jupyter_to_html(notebook_path),
+                move_file(notebook_path, OUTPUT_DIR),
+            ],
+            "file_dep": [pyfile_path, *spec["file_dep"]],
+            "targets": [
+                OUTPUT_DIR / f"{notebook_name}.html",
+                OUTPUT_DIR / f"{notebook_name}.ipynb",
+                *spec["targets"],
+            ],
+            "clean": True,
+        }
+
+
 def task_build_chartbook_site():
     """Build the ChartBook site (published to GitHub Pages)."""
+    # Everything chartbook.toml registers, so the site is built after it exists.
+    notebook_outputs = [
+        OUTPUT_DIR / f"{Path(spec['path']).with_suffix('').stem}.ipynb"
+        for spec in notebook_tasks.values()
+    ]
     return {
         "actions": ["chartbook docs build -f"],
         "targets": ["./docs/index.html"],
         "file_dep": [
             "./README.md",
             "./chartbook.toml",
+            *notebook_outputs,
+            *EXTENSION_SUMMARIES,
+            EXTENSION_VERDICTS,
+            *(EXTENSION_DIR / f"fig_{name}.html" for name in EXTENSION_FIGURES),
+            *sorted(Path("./docs_src").rglob("*.md")),
         ],
         "clean": True,
     }
 
 
 def task_run_pytest():
-    """Run pytest and save a JUnit XML report to OUTPUT_DIR."""
+    """Run pytest and save a JUnit XML report to OUTPUT_DIR.
+
+    ``table2.csv`` is listed as a ``file_dep`` so ``test_table2.py``'s
+    fixture always sees an up-to-date CSV when invoked via ``doit``
+    (published numbers = tested numbers). CI replicates this by running
+    ``python src/simulations/table2.py`` before ``pytest`` in
+    ``.github/workflows/tests.yml``.
+    """
     src_py_files = list(Path("./src").rglob("*.py"))
     test_output = OUTPUT_DIR / "pytest_results.xml"
+    table2_csv = OUTPUT_DIR / "simulations" / "table2.csv"
 
     def run_pytest():
         import subprocess
@@ -251,7 +504,12 @@ def task_run_pytest():
     return {
         "actions": [run_pytest],
         "targets": [test_output],
-        "file_dep": src_py_files,
+        # table2.csv pins the Table 2 reproduction (test_table2.py); the
+        # verdict file and the exhibits pin the extension
+        # (test_extension_verdicts.py, test_extension_exhibits.py). All are
+        # listed so the tests see up-to-date inputs under `doit run_pytest`
+        # and rerun when any of them changes.
+        "file_dep": src_py_files + [table2_csv, EXTENSION_VERDICTS, *EXTENSION_EXHIBITS],
         "clean": True,
         "verbosity": 2,
     }
@@ -363,21 +621,32 @@ def task_crsp_taq_report():
             "src/analyze_crsp_taq.py",
             "src/pull_crsp_daily.py",
             "src/settings.py",
+            "src/simulations/paper_values_empirical.py",
             DATA_DIR / "crsp_taq" / "panel.parquet",
-            DATA_DIR / "crsp_daily" / "clean" / "last_observed_size.parquet",
         ],
         "targets": [
             OUTPUT_DIR / "crsp_taq" / name
             for name in [
-                "table3.csv",
-                "table3.tex",
-                "table3_caption.txt",
+                *(
+                    f"table3_{window}{suffix}"
+                    for window in ["paper_window", "extended", "post_paper"]
+                    for suffix in [".csv", ".tex", "_caption.txt"]
+                ),
+                *(
+                    f"table3_diffs_{window}.csv"
+                    for window in ["paper_window", "extended", "post_paper"]
+                ),
+                *(
+                    f"fig5_size_decile_corr_{window}.csv"
+                    for window in ["paper_window", "extended", "post_paper"]
+                ),
                 "fig4.pdf",
                 "fig4_cross_sectional_corr.csv",
                 "fig4_caption.txt",
                 "fig5.pdf",
-                "fig5_size_decile_corr.csv",
                 "fig5_caption.txt",
+                "fig5_extended.pdf",
+                "fig5_extended_caption.txt",
                 "summary.json",
             ]
         ],

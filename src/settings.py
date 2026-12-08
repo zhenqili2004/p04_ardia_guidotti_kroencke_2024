@@ -181,8 +181,12 @@ CRSP_EXTRACT_START = datetime(1993, 4, 1)
 # from 2004; only Daily TAQ (taqmsec, from 2003-09-10) is available to our WRDS
 # subscription. Start at the first full Daily TAQ month and report the lost
 # 1993-2003 coverage instead of substituting another benchmark.
+# The end is the latest month that both CRSP's legacy daily file (crsp.dsf,
+# which Part B reads) and WRDS's CRSP-TAQ link cover: December 2024 as of the
+# December 2026 WRDS release. The analysis keeps only months that also have a
+# Part B estimate, so the effective end is min(TAQ_BENCHMARK_END, CRSP_CORE_END).
 TAQ_BENCHMARK_START = datetime(2003, 10, 1)
-TAQ_BENCHMARK_END = CRSP_CORE_END
+TAQ_BENCHMARK_END = datetime(2024, 12, 31)
 
 # Paper replication window end (Ardia, Guidotti, Kroencke 2024 JFE, sample
 # ends 2021-12-31). Separate from CRSP_CORE_END / TAQ_BENCHMARK_END so those

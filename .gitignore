@@ -168,6 +168,9 @@ target/
 ####################################
 .ipynb_checkpoints
 .ipynb_checkpoints/
+# Notebooks are committed as jupytext .ipynb.py only; the build writes the
+# .ipynb next to its source and moves it to _output/.
+/src/*.ipynb
 
 ####################################
 # Vagrant
