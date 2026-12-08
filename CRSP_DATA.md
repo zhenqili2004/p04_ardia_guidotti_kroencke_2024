@@ -13,6 +13,10 @@ Extraction, cleaning, estimation and coverage reporting have completed locally.
 - Baseline estimates: `edge`, `ar`, `cs`, `roll`; use `common_sample` for the
   **1,688,307 months** with all four available. Zero is a valid estimate;
   missing is an estimation failure. Do not replace missing values with zero.
+- Schema version 3 also supplies `ohl`, `chl`, `ohlc`, `chlo` and
+  `common_sample_8` for all eight methods. The existing `common_sample` keeps
+  its four-method meaning. Part C must explicitly select the eight-method
+  sample when adding these rows to Table 3; this change supplies inputs only.
 - Spreads are **proportions**: `0.01 = 1% = 100 bp`. Multiply by 100 for percent
   or 10,000 for basis points. Market capitalization is in **USD**.
 - Daily matching inputs: `clean/daily_YYYY.parquet` and
@@ -130,6 +134,20 @@ available when otherwise computable. Zero-factor causes remain unverified.
   original one-day ranges in beta; average signed two-day spreads and truncate
   the final average at zero. Use `2*tanh(alpha/2)` for the spread transformation.
   This is CS, not the CS2 variant that clips each daily contribution. No opens required.
+- **OHL, CHL, OHLC, CHLO:** implement the four Table 1 component moment
+  conditions, with separate available-case expectations as in the authors'
+  pinned `r/R/ohlc.R`. Each checks its own open/close probability and requires
+  at least two informative periods (`tau=1`). CHL needs no open and can remain
+  available when EDGE fails. Do not impose EDGE's availability on components.
+  With partially missing opens, averaging Part A's per-period demeaned
+  component series need not equal the author's separate-expectation formula;
+  these outputs follow the latter. The existing EDGE calculation is unchanged.
+
+For each component `m`, save `m` (final zero-truncated spread), `m_s2`
+(signed squared estimate), `m_signed` (signed square root), `m_pairs`
+(finite product terms), `m_status` and `m_negative`. Pair counts describe
+the product expectation; other expectations can use different available rows.
+All fields exist under baseline, `raw_`, `boundary_` and `gap_` prefixes.
 
 Final zero truncation follows the paper (JFE §3.2, Eq. (26)). Negative intermediates are saved,
 not discarded. Squared fields have **proportion-squared** units; `cs_signed`
@@ -146,7 +164,8 @@ Each method has a `*_status` and `*_negative` flag. Status is `ok` or one of
 `no_clean_rows`, `invalid_price_factor`, `insufficient_pairs`,
 `insufficient_informative_periods`, `missing_open`, `degenerate_prices`,
 `nonfinite_moments`. Negative flags alone do not imply computability: check status.
-Each variant's `common_sample` requires all four finite estimates. Sensitivity
+Each variant's `common_sample` requires the original four finite estimates;
+`common_sample_8` additionally requires all four components. Sensitivity
 reports use the intersection of both variants' four-method common samples;
 EDGE modulus versus zero uses the baseline common sample. Differences are
 alternative minus baseline in bp; the fixed change threshold is 1e-8 in
@@ -196,14 +215,16 @@ Under `OUTPUT_DIR/`:
 | Directory / files | Purpose |
 |---|---|
 | `crsp_daily/filter_counts.csv`, `monthly_coverage.csv`, `coverage.pdf`, `coverage_caption.txt` | Sequential daily filtering and CRSP input coverage |
-| `crsp_monthly/estimator_coverage.csv`, `failure_reasons.csv` | Method availability, zeros, negative intermediates and failures |
-| `crsp_monthly/monthly_coverage.csv`, `estimator_coverage.pdf`, `caption.txt` | Four-estimator coverage through time |
+| `crsp_monthly/estimator_coverage.csv`, `failure_reasons.csv` | All eight methods: availability, zeros, negative intermediates and failures |
+| `crsp_monthly/monthly_coverage.csv` | Four/eight-method counts (`common`, `common_8`) and `lost_to_components`, by month and variant |
+| `crsp_monthly/estimator_coverage.pdf`, `caption.txt` | Existing four-method coverage curves; caption also reports eight-method coverage |
 | `crsp_monthly/sensitivity_comparison.csv`, `summary.json` | Convention comparisons and run totals |
 | `crsp_monthly/validation.json`, optional `r_validation.json` | Full-panel invariants and sampled R comparison |
 
 `crsp_daily/data_review.json` records the earlier local audit; the ordinary
 coverage task does not regenerate it. The optional R check also writes
-`r_reference_inputs.csv`, `r_reference_outputs.csv` and `zero_factor_securities.csv`.
+`r_reference_inputs.csv`, `r_reference_outputs.csv`, `r_component_outputs.csv`
+and `zero_factor_securities.csv`.
 All figures here are CRSP-only; none measures CRSP–TAQ matched coverage.
 
 ## 7. Completed run and limits
@@ -239,8 +260,8 @@ CUSIP/ticker. Full monthly invariants passed. **24 focused tests passed**; a
 below 1.24e-15. See [CRSP_MONTHLY.md](CRSP_MONTHLY.md) for validation details.
 These checks do not establish TAQ identifier matches or independent vendor agreement.
 
-Paper Table 3 has **1,637,621 matched stock-months** and additional component
-estimators; our four-method CRSP common sample is different. The original
+Paper Table 3 has **1,637,621 matched stock-months**; our CRSP-only common sample
+is different. The component outputs do not themselves reproduce Table 3. The original
 empirical window/adjustment conventions, exact size-date equivalence and
 vendor-vintage equivalence remain unverified. Whether the authors filter daily
 CRSP inputs through TAQ before estimation is also unresolved. Do not tune
@@ -300,6 +321,19 @@ Extraction uses a read-only WRDS session, streaming chunks, annual partitions
 and atomic completion. Matching cached partitions are reused after interruption.
 Estimation uses saved local prices; it does not query WRDS when inputs are current.
 A new teammate without the cache needs WRDS access for the initial pull.
+
+Schema version 3 changes the monthly fingerprint and rebuilds monthly partitions
+to add the components; extraction and cleaning rules are unchanged. Do not mix
+version 2 partitions (without components) with version 3. With existing completed
+daily inputs, the stages can also be run directly without invoking extraction:
+
+```bash
+python src/estimate_crsp_monthly.py
+python src/validate_crsp_monthly.py
+python src/report_crsp_monthly.py
+# Optional author reference comparison for all eight baseline methods:
+python src/validate_crsp_monthly.py --r-reference
+```
 
 Keep the original raw cache and its manifest. A fresh download can reflect vendor
 revisions, so the same code/date window does **not** guarantee identical bytes.

@@ -222,6 +222,41 @@ def task_monte_carlo():
     }
 
 
+def task_table2():
+    """Reproduce Ardia-Guidotti-Kroencke (2024) Table 2 with eight estimators.
+
+    Default scale is TRIALS_DEFAULT = 2,000 trials per cell (~40 s on the
+    finm env). The resulting ``table2.csv`` is consumed by
+    ``test_table2.py`` via ``task_run_pytest``'s ``file_dep``, so the
+    numbers published in the report are exactly the numbers the tests
+    check. To run the paper's full 10,000 trials, invoke the script
+    directly with ``python src/simulations/table2.py --full``.
+    """
+    return {
+        "actions": ["python ./src/simulations/table2.py"],
+        "targets": [
+            OUTPUT_DIR / "simulations" / "table2.csv",
+            OUTPUT_DIR / "simulations" / "table2.tex",
+            OUTPUT_DIR / "simulations" / "table2_diffs.csv",
+        ],
+        "file_dep": [
+            "./src/simulations/__init__.py",
+            "./src/simulations/table2.py",
+            "./src/simulations/paper_values.py",
+            "./src/simulations/simulator.py",
+            "./src/settings.py",
+            "./src/estimators/__init__.py",
+            "./src/estimators/edge.py",
+            "./src/estimators/edge_moments.py",
+            "./src/estimators/roll.py",
+            "./src/estimators/corwin_schultz.py",
+            "./src/estimators/abdi_ranaldo.py",
+        ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
 # Extension (README "Extension"): one subtask per experiment, each with its
 # own outputs. Keys and file stems match `EXPERIMENTS` in
 # src/extension/experiments.py.
@@ -293,6 +328,54 @@ def task_extension_verdicts():
     }
 
 
+# Figures, tables and number macros for reports/extension.tex and the
+# ChartBook site. Names match FIGURES / TABLES in src/extension/make_exhibits.py
+# (src/tests/test_extension_exhibits.py checks that they agree).
+EXTENSION_FIGURES = [
+    "splitting_bias",
+    "rho_hat_vs_truth",
+    "reliability_trades",
+    "reliability_precision",
+    "prob_thinning",
+]
+EXTENSION_TABLES = ["splitting", "rho_hat", "verdicts", "paper_design"]
+EXTENSION_EXHIBITS = (
+    [
+        EXTENSION_DIR / f"fig_{name}.{ext}"
+        for name in EXTENSION_FIGURES
+        for ext in ("pdf", "html")
+    ]
+    + [EXTENSION_DIR / f"tab_{name}.tex" for name in EXTENSION_TABLES]
+    + [EXTENSION_DIR / "extension_macros.tex"]
+)
+EXTENSION_SUMMARIES = [
+    EXTENSION_DIR / f"{stem}.parquet" for stem in EXTENSION_EXPERIMENTS.values()
+]
+
+
+def task_extension_exhibits():
+    """Draw the extension's figures, tables and report macros from its results."""
+    return {
+        "actions": ["python ./src/extension/make_exhibits.py"],
+        "targets": EXTENSION_EXHIBITS,
+        "file_dep": [
+            *EXTENSION_SUMMARIES,
+            EXTENSION_DIR / "e1_order_splitting_trials.parquet",
+            EXTENSION_VERDICTS,
+            "./src/settings.py",
+            "./src/extension/make_exhibits.py",
+            "./src/simulations/paper_values.py",
+            "./src/extension/criteria.py",
+            "./src/extension/predictions.py",
+            "./src/extension/diagnostics.py",
+            "./src/extension/experiments.py",
+            "./src/extension/verdicts.py",
+        ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
 def task_build_chartbook_site():
     """Build the ChartBook site (published to GitHub Pages)."""
     return {
@@ -307,9 +390,17 @@ def task_build_chartbook_site():
 
 
 def task_run_pytest():
-    """Run pytest and save a JUnit XML report to OUTPUT_DIR."""
+    """Run pytest and save a JUnit XML report to OUTPUT_DIR.
+
+    ``table2.csv`` is listed as a ``file_dep`` so ``test_table2.py``'s
+    fixture always sees an up-to-date CSV when invoked via ``doit``
+    (published numbers = tested numbers). CI replicates this by running
+    ``python src/simulations/table2.py`` before ``pytest`` in
+    ``.github/workflows/tests.yml``.
+    """
     src_py_files = list(Path("./src").rglob("*.py"))
     test_output = OUTPUT_DIR / "pytest_results.xml"
+    table2_csv = OUTPUT_DIR / "simulations" / "table2.csv"
 
     def run_pytest():
         import subprocess
@@ -322,10 +413,12 @@ def task_run_pytest():
     return {
         "actions": [run_pytest],
         "targets": [test_output],
-        # The verdict file makes the tests run after the extension's
-        # experiments, and rerun when their results change; the tests check
-        # that file (src/tests/test_extension_verdicts.py).
-        "file_dep": src_py_files + [EXTENSION_VERDICTS],
+        # table2.csv pins the Table 2 reproduction (test_table2.py); the
+        # verdict file and the exhibits pin the extension
+        # (test_extension_verdicts.py, test_extension_exhibits.py). All are
+        # listed so the tests see up-to-date inputs under `doit run_pytest`
+        # and rerun when any of them changes.
+        "file_dep": src_py_files + [table2_csv, EXTENSION_VERDICTS, *EXTENSION_EXHIBITS],
         "clean": True,
         "verbosity": 2,
     }
