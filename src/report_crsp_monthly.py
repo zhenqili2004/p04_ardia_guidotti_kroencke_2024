@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from estimate_crsp_monthly import METHODS, VARIANTS
+from estimate_crsp_monthly import ALL_METHODS, METHODS, VARIANTS
 from pull_crsp_daily import write_json
 from settings import config
 
@@ -33,6 +33,10 @@ def main():
         raw_common=0,
         boundary_common=0,
         gap_common=0,
+        baseline_common_8=0,
+        raw_common_8=0,
+        boundary_common_8=0,
+        gap_common_8=0,
         invalid_factor_months=0,
         no_clean_months=0,
         months_with_gaps=0,
@@ -45,6 +49,9 @@ def main():
         totals["raw_common"] += int(d.raw_common_sample.sum())
         totals["boundary_common"] += int(d.boundary_common_sample.sum())
         totals["gap_common"] += int(d.gap_common_sample.sum())
+        for prefix in VARIANTS:
+            label = prefix.rstrip("_") or "baseline"
+            totals[label + "_common_8"] += int(d[prefix + "common_sample_8"].sum())
         totals["invalid_factor_months"] += int(
             d.edge_status.eq("invalid_price_factor").sum()
         )
@@ -59,9 +66,13 @@ def main():
                 .reset_index()
             )
             part.columns = ["month", "eligible", "common"]
+            part["common_8"] = (
+                d.groupby("month")[prefix + "common_sample_8"].sum().to_numpy()
+            )
+            part["lost_to_components"] = part.common - part.common_8
             part["variant"] = label
             monthly.append(part)
-            for method in METHODS:
+            for method in ALL_METHODS:
                 x = d[prefix + method]
                 finite = np.isfinite(x)
                 counts.append(
@@ -149,6 +160,9 @@ def main():
     (out / "caption.txt").write_text(
         f"The adjusted within-month specification produces all four estimators for "
         f"{totals['baseline_common']:,} of {totals['months']:,} eligible CRSP stock-months. "
+        f"Requiring OHL, CHL, OHLC and CHLO as well leaves "
+        f"{totals['baseline_common_8']:,} months "
+        f"({totals['baseline_common'] - totals['baseline_common_8']:,} fewer). "
         f"{totals['invalid_factor_months']:,} months have unusable adjustment factors. "
         "Sensitivity comparisons use identical stock-month intersections with all four methods available. "
         "These are CRSP-only availability and convention comparisons, not accuracy comparisons against TAQ.\n"
