@@ -222,6 +222,112 @@ def task_monte_carlo():
     }
 
 
+def task_table2():
+    """Reproduce Ardia-Guidotti-Kroencke (2024) Table 2 with eight estimators.
+
+    Default scale is TRIALS_DEFAULT = 2,000 trials per cell (~40 s on the
+    finm env). The resulting ``table2.csv`` is consumed by
+    ``test_table2.py`` via ``task_run_pytest``'s ``file_dep``, so the
+    numbers published in the report are exactly the numbers the tests
+    check. To run the paper's full 10,000 trials, invoke the script
+    directly with ``python src/simulations/table2.py --full``.
+    """
+    return {
+        "actions": ["python ./src/simulations/table2.py"],
+        "targets": [
+            OUTPUT_DIR / "simulations" / "table2.csv",
+            OUTPUT_DIR / "simulations" / "table2.tex",
+            OUTPUT_DIR / "simulations" / "table2_diffs.csv",
+        ],
+        "file_dep": [
+            "./src/simulations/__init__.py",
+            "./src/simulations/table2.py",
+            "./src/simulations/paper_values.py",
+            "./src/simulations/simulator.py",
+            "./src/settings.py",
+            "./src/estimators/__init__.py",
+            "./src/estimators/edge.py",
+            "./src/estimators/edge_moments.py",
+            "./src/estimators/roll.py",
+            "./src/estimators/corwin_schultz.py",
+            "./src/estimators/abdi_ranaldo.py",
+        ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
+# Extension (README "Extension"): one subtask per experiment, each with its
+# own outputs. Keys and file stems match `EXPERIMENTS` in
+# src/extension/experiments.py.
+EXTENSION_DIR = OUTPUT_DIR / "extension"
+EXTENSION_EXPERIMENTS = {
+    "e1": "e1_order_splitting",
+    "e1b": "e1b_prob_thinning",
+    "e6": "e6_precision",
+    "e1p": "e1p_paper_design",
+}
+# Scored against criteria.py; e1p (the paper's design) is descriptive only.
+EXTENSION_SCORED = ["e1", "e1b", "e6"]
+EXTENSION_VERDICTS = EXTENSION_DIR / "criteria_verdicts.parquet"
+
+
+def task_extension_experiments():
+    """Run the extension's Monte Carlo experiments (simulated data only)."""
+    file_dep = [
+        "./src/settings.py",
+        "./src/extension/__init__.py",
+        "./src/extension/criteria.py",
+        "./src/extension/diagnostics.py",
+        "./src/extension/experiments.py",
+        "./src/extension/predictions.py",
+        "./src/simulations/__init__.py",
+        "./src/simulations/simulator.py",
+        "./src/simulations/violations.py",
+        "./src/estimators/__init__.py",
+        "./src/estimators/edge.py",
+        "./src/estimators/edge_moments.py",
+        "./src/estimators/roll.py",
+        "./src/estimators/corwin_schultz.py",
+        "./src/estimators/abdi_ranaldo.py",
+    ]
+    for name, stem in EXTENSION_EXPERIMENTS.items():
+        yield {
+            "name": name,
+            "actions": [f"python ./src/extension/experiments.py {name}"],
+            "targets": [
+                EXTENSION_DIR / f"{stem}.parquet",
+                EXTENSION_DIR / f"{stem}_trials.parquet",
+            ],
+            "file_dep": file_dep,
+            "clean": True,
+            "verbosity": 2,
+        }
+
+
+def task_extension_verdicts():
+    """Score the extension's results against src/extension/criteria.py."""
+    return {
+        "actions": ["python ./src/extension/verdicts.py"],
+        "targets": [EXTENSION_VERDICTS],
+        "file_dep": [
+            *(
+                EXTENSION_DIR / f"{EXTENSION_EXPERIMENTS[name]}.parquet"
+                for name in EXTENSION_SCORED
+            ),
+            "./src/extension/verdicts.py",
+            "./src/extension/criteria.py",
+            "./src/extension/experiments.py",
+            "./src/estimators/edge.py",
+            "./src/estimators/edge_moments.py",
+            "./src/estimators/_fixtures/ohlc.csv",
+            "./src/estimators/_fixtures/ohlc-miss.csv",
+        ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
 def task_build_chartbook_site():
     """Build the ChartBook site (published to GitHub Pages)."""
     return {
@@ -236,9 +342,17 @@ def task_build_chartbook_site():
 
 
 def task_run_pytest():
-    """Run pytest and save a JUnit XML report to OUTPUT_DIR."""
+    """Run pytest and save a JUnit XML report to OUTPUT_DIR.
+
+    ``table2.csv`` is listed as a ``file_dep`` so ``test_table2.py``'s
+    fixture always sees an up-to-date CSV when invoked via ``doit``
+    (published numbers = tested numbers). CI replicates this by running
+    ``python src/simulations/table2.py`` before ``pytest`` in
+    ``.github/workflows/tests.yml``.
+    """
     src_py_files = list(Path("./src").rglob("*.py"))
     test_output = OUTPUT_DIR / "pytest_results.xml"
+    table2_csv = OUTPUT_DIR / "simulations" / "table2.csv"
 
     def run_pytest():
         import subprocess
@@ -251,7 +365,11 @@ def task_run_pytest():
     return {
         "actions": [run_pytest],
         "targets": [test_output],
-        "file_dep": src_py_files,
+        # table2.csv pins the Table 2 reproduction (test_table2.py); the
+        # verdict file pins the extension (test_extension_verdicts.py). Both
+        # are listed so the tests see up-to-date inputs under `doit run_pytest`
+        # and rerun when either changes.
+        "file_dep": src_py_files + [table2_csv, EXTENSION_VERDICTS],
         "clean": True,
         "verbosity": 2,
     }
@@ -363,21 +481,32 @@ def task_crsp_taq_report():
             "src/analyze_crsp_taq.py",
             "src/pull_crsp_daily.py",
             "src/settings.py",
+            "src/simulations/paper_values_empirical.py",
             DATA_DIR / "crsp_taq" / "panel.parquet",
-            DATA_DIR / "crsp_daily" / "clean" / "last_observed_size.parquet",
         ],
         "targets": [
             OUTPUT_DIR / "crsp_taq" / name
             for name in [
-                "table3.csv",
-                "table3.tex",
-                "table3_caption.txt",
+                *(
+                    f"table3_{window}{suffix}"
+                    for window in ["paper_window", "extended", "post_paper"]
+                    for suffix in [".csv", ".tex", "_caption.txt"]
+                ),
+                *(
+                    f"table3_diffs_{window}.csv"
+                    for window in ["paper_window", "extended", "post_paper"]
+                ),
+                *(
+                    f"fig5_size_decile_corr_{window}.csv"
+                    for window in ["paper_window", "extended", "post_paper"]
+                ),
                 "fig4.pdf",
                 "fig4_cross_sectional_corr.csv",
                 "fig4_caption.txt",
                 "fig5.pdf",
-                "fig5_size_decile_corr.csv",
                 "fig5_caption.txt",
+                "fig5_extended.pdf",
+                "fig5_extended_caption.txt",
                 "summary.json",
             ]
         ],
