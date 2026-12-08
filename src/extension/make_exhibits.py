@@ -114,6 +114,9 @@ def exhibit_paths(output_dir: Path) -> list[Path]:
 MAIN_TRADES = 390  # every minute of the trading day trades (e1's dense end)
 THIN_TRADES = 5  # a thinly traded design for the second rho_hat panel
 TABLE_RHOS = (0.0, 0.2, 0.4, 0.6, 0.8)
+# Rows of the rho_hat table whose z-test rejection rates its caption cites.
+TABLE_REJECT_LOW_RHO = 0.2
+TABLE_REJECT_HIGH_RHO = 0.4
 SMALL_RHO = 0.3  # where the overidentification test's power is quoted
 THIN_RHO = 0.5  # where rho_hat's thin-trading bias is quoted
 THIN_RHO_TRADES = (2, 5, 10, 20, 50)
@@ -328,6 +331,15 @@ def build_macros(inputs: dict[str, pd.DataFrame]) -> dict[str, str]:
     m["ExtSmallRho"] = short(SMALL_RHO)
     m["ExtRejectRhoZero"] = pct(one(rho_main.reset_index(), rho=0.0)["reject_rate"], 1)
     m["ExtRejectSmallRho"] = pct(one(rho_main.reset_index(), rho=SMALL_RHO)["reject_rate"], 1)
+    # The rho_hat table's caption cites its own rows (TABLE_RHOS): the rate at
+    # a small rho, and the lowest rate from a larger rho on.
+    reject = {rho: float(one(rho_main.reset_index(), rho=rho)["reject_rate"]) for rho in TABLE_RHOS}
+    m["ExtTabRhoLow"] = short(TABLE_REJECT_LOW_RHO)
+    m["ExtRejectTabRhoLow"] = pct(reject[TABLE_REJECT_LOW_RHO], 1)
+    m["ExtTabRhoHigh"] = short(TABLE_REJECT_HIGH_RHO)
+    m["ExtRejectTabRhoHighMin"] = pct(
+        min(rate for rho, rate in reject.items() if rho >= TABLE_REJECT_HIGH_RHO), 1
+    )
 
     # Thin trading (Figure: reliability_trades).
     rho_half = select(e1, estimator="rho_hat", rho=THIN_RHO)

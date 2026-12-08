@@ -132,13 +132,13 @@ exploration and before the final runs, which use new code and new seeds.
 **How to run.** The extension uses simulated prices only, so it needs no WRDS account and no `.env`:
 
 ```bash
-doit extension_experiments extension_verdicts extension_exhibits
+doit extension_experiments extension_verdicts extension_exhibits run_notebooks
 ```
 
 This runs the Priority 1 experiments at the default scale (400 trials per cell; about 6 to 8 minutes on
 8 cores, roughly twice that on 4; it uses up to 8 worker processes), scores them against
-`src/extension/criteria.py`, and draws the figures, tables and report macros. Each step reruns only
-when its inputs change.
+`src/extension/criteria.py`, draws the figures, tables and report macros, and executes the extension's
+notebook. Each step reruns only when its inputs change.
 Seeds are committed constants, so every run of the same commit gives the same numbers, whatever
 the number of processes. The numbers in the report come from this default run.
 `python src/extension/experiments.py e1 --full` (1,000 trials per cell) is only a check that the
@@ -169,8 +169,10 @@ since. `e6` and `e1p` cover spread/volatility 0.33.
 - `tab_*.tex`: the tables of the report section, and `extension_macros.tex`, every number its text cites.
 
 The report section is `reports/extension.tex` (a section without a preamble, for the main report to
-`\input`). The figures, tables and macros come from `src/extension/make_exhibits.py`, which only reads
-the result files above, so no number in the report is typed by hand.
+`\input`), and the notebook `src/05_extension_tour.ipynb.py` walks through the results
+(executed to `_output/05_extension_tour.html`). The figures, tables and macros come from
+`src/extension/make_exhibits.py`, which only reads the result files above, so no number in the report is
+typed by hand. `chartbook.toml` registers the summaries, the verdicts, the figures and the notebook.
 
 ---
 

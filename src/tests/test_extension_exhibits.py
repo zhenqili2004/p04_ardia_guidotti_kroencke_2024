@@ -23,6 +23,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from extension import criteria
 from extension import make_exhibits as mx
 from settings import config
 from simulations.paper_values import TABLE2_ESTIMATORS, TABLE2_PANEL_A
@@ -277,3 +278,26 @@ def test_macros_match_the_current_results(built_macros):
     pred = verdicts[verdicts.criterion == "prediction_order_splitting"]
     assert built_macros["ExtPredPass"] == str(int(pred["passed"].sum()))
     assert built_macros["ExtPredTotal"] == str(len(pred))
+    # The rho_hat table's caption cites rows that the table has.
+    rho = e1[(e1.trades == 390) & (e1.estimator == "rho_hat")]
+    low = rho[np.isclose(rho.rho, mx.TABLE_REJECT_LOW_RHO)]["reject_rate"].iloc[0]
+    assert mx.TABLE_REJECT_LOW_RHO in mx.TABLE_RHOS and mx.TABLE_REJECT_HIGH_RHO in mx.TABLE_RHOS
+    assert built_macros["ExtRejectTabRhoLow"] == f"{100 * low:.1f}"
+
+
+def test_the_reports_thin_edge_claim_holds(built_macros):
+    """The report says, in words, that the prediction and the median bias miss
+    only at the thin edge of the region (its fewest trades per bar), and that
+    coverage falls below its band only there too. Check that on the verdicts,
+    so that a rerun which moves a miss elsewhere fails here rather than leaving
+    the sentence silently wrong."""
+    edge = criteria.APPLICABLE_REGION["min_trades_per_bar"]
+    assert criteria.PREDICTION_CHECK_REGION["min_trades_per_bar"] == edge
+    verdicts = pd.read_parquet(OUTPUT_DIR / "criteria_verdicts.parquet")
+    failed = verdicts[~verdicts["passed"].astype(bool)]
+    accuracy = failed[failed.criterion.isin(["prediction_order_splitting", "rho_hat_median_bias"])]
+    coverage = failed[failed.criterion == "rho_hat_coverage"]
+    under = coverage[coverage.value < coverage.threshold_low]
+    thin = pd.concat([accuracy, under])
+    assert not accuracy.empty, "the report describes misses that no longer exist"
+    assert (thin.trades == edge).all(), thin[["criterion", "trades", "rho", "value"]]
