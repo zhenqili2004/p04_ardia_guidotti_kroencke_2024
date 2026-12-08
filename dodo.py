@@ -259,6 +259,40 @@ def task_table2():
     }
 
 
+def task_figure3():
+    """Reproduce Ardia-Guidotti-Kroencke (2024) Figure 3: sd vs spread, 8 estimators.
+
+    Default scale is TRIALS_DEFAULT = 2,000 trials per spread (~30 s on the
+    finm env). To run the paper's exact design (10,000 trials x 16 spreads
+    on the same 21-day x 390-minute grid as Table 2 Panel A), invoke the
+    script directly with ``python src/simulations/figure3.py --full``.
+    Figure 3 uses GMM (Eq. 22 with identity weighting) in place of Roll;
+    see the module docstring.
+    """
+    return {
+        "actions": ["python ./src/simulations/figure3.py"],
+        "targets": [
+            OUTPUT_DIR / "simulations" / "figure3.csv",
+            OUTPUT_DIR / "simulations" / "figure3.pdf",
+        ],
+        "file_dep": [
+            "./src/simulations/__init__.py",
+            "./src/simulations/figure3.py",
+            "./src/simulations/paper_values.py",
+            "./src/simulations/simulator.py",
+            "./src/settings.py",
+            "./src/estimators/__init__.py",
+            "./src/estimators/edge.py",
+            "./src/estimators/edge_moments.py",
+            "./src/estimators/gmm_identity.py",
+            "./src/estimators/corwin_schultz.py",
+            "./src/estimators/abdi_ranaldo.py",
+        ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
 # Extension (README "Extension"): one subtask per experiment, each with its
 # own outputs. Keys and file stems match `EXPERIMENTS` in
 # src/extension/experiments.py.
