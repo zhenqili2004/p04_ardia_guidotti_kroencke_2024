@@ -174,7 +174,9 @@ TAQ_START_DATE = datetime.strptime("1993-01-01", "%Y-%m-%d")
 # Part B core validation panel; April is a retained lag buffer, not analysis.
 # Keep the full-history constants above for the separate historical exercise.
 CRSP_CORE_START = datetime(1993, 5, 1)
-CRSP_CORE_END = datetime(2021, 12, 31)
+# Fixed legacy-data update endpoint. PAPER_SAMPLE_END below keeps replication
+# exhibits restricted to 2021; the same cleaning/estimators also cover 2022-24.
+CRSP_CORE_END = datetime(2024, 12, 31)
 CRSP_EXTRACT_START = datetime(1993, 4, 1)
 
 # Part C TAQ benchmark. The paper uses Monthly TAQ for 1993-2003 and Daily TAQ

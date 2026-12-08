@@ -2,14 +2,18 @@
 
 This is the main guide to the daily inputs and monthly spread panel. Production
 code is **Python**. The authors' R functions are used only for validation.
-Extraction, cleaning, estimation and coverage reporting have completed locally.
+Extraction, cleaning, estimation and coverage reporting have completed locally
+for the paper window. The committed pipeline now also covers the 2022–2024
+update; see [TABLE3_UPDATE.md](TABLE3_UPDATE.md) for its run and verification status.
 **This is a CRSP-only panel, not yet the paper's CRSP–TAQ matched sample.**
 
 ## 1. Start here
 
 - Main analysis files: `DATA_DIR/crsp_daily/monthly/estimates_YYYY.parquet`.
-- One row per **PERMNO/calendar month-end**, May 1993–December 2021.
-- All **1,711,915 sample-eligible stock-months** are retained, including failures.
+- One row per **PERMNO/calendar month-end**, May 1993–December 2024 under
+  the current configuration. Paper comparisons stop at December 2021.
+- The recorded **1993–2021** run retains all **1,711,915 sample-eligible
+  stock-months**, including failures; counts below describe that run.
 - Baseline estimates: `edge`, `ar`, `cs`, `roll`; use `common_sample` for the
   **1,688,307 months** with all four available. Zero is a valid estimate;
   missing is an estimation failure. Do not replace missing values with zero.
@@ -31,10 +35,11 @@ credentials are configured separately.
 
 | Decision | Implemented rule | Basis |
 |---|---|---|
-| Empirical window | May 1, 1993–December 31, 2021; 344 months | JFE §5.1 |
+| Paper window | May 1, 1993–December 31, 2021; 344 months | JFE §5.1 |
+| Update window | January 2022–December 2024; 36 additional months | Agreed update using the accessible legacy CRSP and TAQ-link endpoint |
 | Lag buffer | Extract April 1993 too; exclude it from all reported coverage and monthly output | Project choice for boundary sensitivity |
 | Actual source | WRDS `crsp.dsf` and `crsp.dsenames` | Verified access and completed extraction |
-| Source selection | Prefer a complete legacy schema; fall back to complete CIZ; never mix source families within a cache | Project choice; CIZ has not been verified live |
+| Source selection | PyDoit explicitly selects legacy for this update; the standalone extractor still supports auto/CIZ; never mix source families within a cache | Preserve the replication's source family; CIZ endpoint queried, full adapter not validated live |
 | Universe | Historical share codes 10/11 and exchange codes 1/2/3 (NYSE, AMEX, NASDAQ) | JFE §5.1 |
 | Security key | PERMNO; preserve PERMCO but do not aggregate securities by company | Project panel definition |
 | History join | Match PERMNO/date within inclusive `namedt`–`nameendt`; no expired identifier carry-forward | Date-valid history |
@@ -43,7 +48,7 @@ credentials are configured separately.
 | Identifier availability | Preserve historical CUSIP/ticker; missing identifiers are diagnosed, not an additional price filter | Retain inputs for later matching |
 
 The broad daily universe is extracted before applying sample filters locally.
-No current-ticker selection or survival-to-2021 condition is imposed.
+No current-ticker selection or survival-to-sample-end condition is imposed.
 
 Legacy field mapping:
 
@@ -186,8 +191,9 @@ proportions (0.0001 bp). These comparisons measure convention sensitivity, not a
   `exchange_code` is their last exchange. Use daily history for date-specific matching.
 - `last_observed_size.parquet` saves each security's final size observation within
   our bounded panel. The paper uses last-listing-date size (JFE §5.4–5.5); equivalence
-  is unresolved. No monthly rebalanced deciles, post-2021 data or size groups
-  have been introduced.
+  is unresolved. Part B assigns no size groups. Part C builds size deciles
+  separately inside each paper/update window to avoid using later size values
+  in the paper-period comparison.
 
 ## 6. Files teammates should use
 
@@ -288,6 +294,9 @@ If paths are overridden to another directory inside the repo, add that directory
 to ignore rules before staging. Git ignore rules do not protect arbitrary paths.
 
 From the repo root, use an environment with `environment.yml` dependencies.
+An existing cache bounded at 2021 requires a separate `DATA_DIR` for the
+2024 update; follow [TABLE3_UPDATE.md](TABLE3_UPDATE.md) before running these
+commands. Do not overwrite the old raw manifest to bypass its window check.
 The completed run used the existing `finm` environment; the separately named
 project environment has not been tested. `psycopg2-binary>=2.9,<2.10` is declared
 explicitly because the daily extractor imports it directly (the same range as
