@@ -328,6 +328,54 @@ def task_extension_verdicts():
     }
 
 
+# Figures, tables and number macros for reports/extension.tex and the
+# ChartBook site. Names match FIGURES / TABLES in src/extension/make_exhibits.py
+# (src/tests/test_extension_exhibits.py checks that they agree).
+EXTENSION_FIGURES = [
+    "splitting_bias",
+    "rho_hat_vs_truth",
+    "reliability_trades",
+    "reliability_precision",
+    "prob_thinning",
+]
+EXTENSION_TABLES = ["splitting", "rho_hat", "verdicts", "paper_design"]
+EXTENSION_EXHIBITS = (
+    [
+        EXTENSION_DIR / f"fig_{name}.{ext}"
+        for name in EXTENSION_FIGURES
+        for ext in ("pdf", "html")
+    ]
+    + [EXTENSION_DIR / f"tab_{name}.tex" for name in EXTENSION_TABLES]
+    + [EXTENSION_DIR / "extension_macros.tex"]
+)
+EXTENSION_SUMMARIES = [
+    EXTENSION_DIR / f"{stem}.parquet" for stem in EXTENSION_EXPERIMENTS.values()
+]
+
+
+def task_extension_exhibits():
+    """Draw the extension's figures, tables and report macros from its results."""
+    return {
+        "actions": ["python ./src/extension/make_exhibits.py"],
+        "targets": EXTENSION_EXHIBITS,
+        "file_dep": [
+            *EXTENSION_SUMMARIES,
+            EXTENSION_DIR / "e1_order_splitting_trials.parquet",
+            EXTENSION_VERDICTS,
+            "./src/settings.py",
+            "./src/extension/make_exhibits.py",
+            "./src/simulations/paper_values.py",
+            "./src/extension/criteria.py",
+            "./src/extension/predictions.py",
+            "./src/extension/diagnostics.py",
+            "./src/extension/experiments.py",
+            "./src/extension/verdicts.py",
+        ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
 def task_build_chartbook_site():
     """Build the ChartBook site (published to GitHub Pages)."""
     return {
@@ -366,10 +414,11 @@ def task_run_pytest():
         "actions": [run_pytest],
         "targets": [test_output],
         # table2.csv pins the Table 2 reproduction (test_table2.py); the
-        # verdict file pins the extension (test_extension_verdicts.py). Both
-        # are listed so the tests see up-to-date inputs under `doit run_pytest`
-        # and rerun when either changes.
-        "file_dep": src_py_files + [table2_csv, EXTENSION_VERDICTS],
+        # verdict file and the exhibits pin the extension
+        # (test_extension_verdicts.py, test_extension_exhibits.py). All are
+        # listed so the tests see up-to-date inputs under `doit run_pytest`
+        # and rerun when any of them changes.
+        "file_dep": src_py_files + [table2_csv, EXTENSION_VERDICTS, *EXTENSION_EXHIBITS],
         "clean": True,
         "verbosity": 2,
     }

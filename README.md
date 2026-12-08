@@ -132,12 +132,13 @@ exploration and before the final runs, which use new code and new seeds.
 **How to run.** The extension uses simulated prices only, so it needs no WRDS account and no `.env`:
 
 ```bash
-doit extension_experiments extension_verdicts
+doit extension_experiments extension_verdicts extension_exhibits
 ```
 
-This runs the Priority 1 experiments at the default scale (400 trials per cell; about 6 minutes on
-8 cores, roughly twice that on 4; it uses up to 8 worker processes) and scores them against
-`src/extension/criteria.py`.
+This runs the Priority 1 experiments at the default scale (400 trials per cell; about 6 to 8 minutes on
+8 cores, roughly twice that on 4; it uses up to 8 worker processes), scores them against
+`src/extension/criteria.py`, and draws the figures, tables and report macros. Each step reruns only
+when its inputs change.
 Seeds are committed constants, so every run of the same commit gives the same numbers, whatever
 the number of processes. The numbers in the report come from this default run.
 `python src/extension/experiments.py e1 --full` (1,000 trials per cell) is only a check that the
@@ -161,7 +162,15 @@ since. `e6` and `e1p` cover spread/volatility 0.33.
 - each with a `*_trials.parquet` holding every trial;
 - `criteria_verdicts.parquet`: one row per pre-registered criterion and cell it applies to (in `e1`, `e1b`
   and `e6`; `e1p` gets none), with the statistic, its bounds and whether it passed. A criterion that is not met is reported, not hidden.
-  The price-impact and opening-auction predictions (Priority 2) apply to no cell of these experiments, so they have no rows yet.
+  The price-impact and opening-auction predictions (Priority 2) apply to no cell of these experiments, so they have no rows yet;
+- `fig_*.pdf` (for the report) and `fig_*.html` (for the ChartBook site): EDGE and its building blocks
+  against `rho` with the predicted bias, `rho_hat` against the true boundary correlation, the reliability
+  maps (trades per bar x `rho`; sample size x spread/volatility) and thinning by minutes without trades;
+- `tab_*.tex`: the tables of the report section, and `extension_macros.tex`, every number its text cites.
+
+The report section is `reports/extension.tex` (a section without a preamble, for the main report to
+`\input`). The figures, tables and macros come from `src/extension/make_exhibits.py`, which only reads
+the result files above, so no number in the report is typed by hand.
 
 ---
 
