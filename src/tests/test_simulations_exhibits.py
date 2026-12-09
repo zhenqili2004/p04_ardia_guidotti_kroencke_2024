@@ -186,8 +186,12 @@ _REFERENCES = [
     r"Figure \d",           # "Figure 3" in subsection titles
     r"Eq\.\s*~?\s*\(\d+\)",  # "Eq. (22)", "Eq.~(26)", "Eq. (22)"
     r"Eq\. \d+",             # "Eq. 26" (prose variant)
-    r"p\. \d+",             # "p. 8" page reference
-    r"20\d{2}",             # paper year "2024"
+    r"p\. \d+",             # "p. 7" page reference
+    # Citations anchored to the author name (not bare years) so a hand-typed
+    # count like "2000 months" stays visible to the digit check. Covers both
+    # the first-use full form "Ardia, Guidotti and Kroencke (2024)" and the
+    # subsequent-use "Ardia et al. 2024" form.
+    r"(Ardia, Guidotti and Kroencke|Ardia et al\.)\s*\(?20\d{2}\)?",
     r"paper_values",        # module name with underscore and digit
     r"monte_carlo\.py",     # module reference
     r"src/simulations/[\w\.]+", # file path reference
@@ -356,13 +360,33 @@ def test_report_claim_edge_below_every_dge_at_every_spread():
 
 
 def test_report_claim_gmm_crosses_below_edge_in_the_middle_range():
-    """'GMM dips below EDGE in the middle range (from X% to Y%), by up to Z%'."""
+    """'GMM dips below EDGE in the middle range (from X% to Y%), by up to Z%'.
+
+    Three conditions the prose claim implies (Jimmy's #30 follow-up review):
+    (1) every spread *inside* the range has GMM < EDGE (otherwise the
+        "range" would have holes), (2) every spread *outside* the range has
+        GMM >= EDGE (the symmetric "sits above" half), and (3) the range
+        has spreads on both sides so it is a genuinely middle range.
+    """
     low, high, shortfall = mm._gmm_crossing(_figure3())
-    # Outside the dip range GMM must sit above EDGE (the symmetric half of the claim).
     wide = _figure3().pivot(index="spread", columns="estimator", values="sd")
+    inside = wide.index[(wide.index >= low) & (wide.index <= high)]
     outside = wide.index[(wide.index < low) | (wide.index > high)]
-    gmm_above_at_ends = (wide.loc[outside, "GMM"] >= wide.loc[outside, "EDGE"]).all()
-    assert gmm_above_at_ends, "GMM is not above EDGE at every spread outside the crossing range"
+    below_everywhere_inside = (wide.loc[inside, "GMM"] < wide.loc[inside, "EDGE"]).all()
+    above_everywhere_outside = (
+        wide.loc[outside, "GMM"] >= wide.loc[outside, "EDGE"]
+    ).all()
+    has_spreads_on_both_sides = (wide.index < low).any() and (wide.index > high).any()
+    assert below_everywhere_inside, (
+        "GMM is not below EDGE at every spread inside the crossing range"
+    )
+    assert above_everywhere_outside, (
+        "GMM is not above EDGE at every spread outside the crossing range"
+    )
+    assert has_spreads_on_both_sides, (
+        "the GMM-below-EDGE range reaches an endpoint of the Figure 3 grid; "
+        "it is not a middle range"
+    )
     assert shortfall > 0  # the "by up to Z%" quantity is positive
 
 
@@ -372,6 +396,29 @@ def test_report_claim_ohl_and_gmm_ratios_at_one_percent_match_the_data():
     at_1pct = wide.loc[0.01]
     assert at_1pct["OHL"] / at_1pct["EDGE"] > 1  # OHL worse than EDGE at S=1%
     assert at_1pct["GMM"] / at_1pct["EDGE"] > 1  # GMM worse than EDGE at S=1%
+
+
+def test_report_claim_gmm_does_not_beat_every_dge_at_small_spreads():
+    """'Equal weighting alone does not beat every DGE: at the smallest spreads
+    OHLC and CHLO are more precise than GMM.' (Jimmy's #30 follow-up review.)
+
+    At S=0.5% GMM's sd must exceed both OHLC's and CHLO's: equal weighting
+    is beaten by two of the four DGEs that it averages. This failure of the
+    first half of the "averaging the four DGEs helps, but variance-weighting
+    helps more" claim motivated rewriting the paragraph.
+    """
+    wide = _figure3().pivot(index="spread", columns="estimator", values="sd")
+    at_half = wide.loc[0.005]
+    assert at_half["GMM"] > at_half["OHLC"], (
+        f"At S=0.5% GMM sd ({at_half['GMM']:.3f}) does not exceed OHLC's "
+        f"({at_half['OHLC']:.3f}); the prose's 'GMM does not beat every DGE' "
+        f"claim no longer holds"
+    )
+    assert at_half["GMM"] > at_half["CHLO"], (
+        f"At S=0.5% GMM sd ({at_half['GMM']:.3f}) does not exceed CHLO's "
+        f"({at_half['CHLO']:.3f}); the prose's 'GMM does not beat every DGE' "
+        f"claim no longer holds"
+    )
 
 
 # ---------------------------------------------------------------------------

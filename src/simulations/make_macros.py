@@ -108,9 +108,10 @@ def _gmm_crossing(figure3: pd.DataFrame) -> tuple[float, float, float]:
     """Spread range (first, last) over which GMM sd < EDGE sd, and the
     largest percentage shortfall of GMM vs EDGE over that range.
 
-    "GMM dips below EDGE in the middle range" is the paper's own phrasing
-    (Ardia et al. 2024, p. 8); we compute the range and the depth from
-    ``figure3.csv`` so the report prose stays accurate on a rerun.
+    "GMM dips below EDGE in the middle range" is consistent with the paper's
+    observation (Ardia et al. 2024, p. 7, which calls the variances of GMM
+    and EDGE "roughly the same" there); we compute the range and the depth
+    from ``figure3.csv`` so the report prose stays accurate on a rerun.
     """
     wide = figure3.pivot(index="spread", columns="estimator", values="sd")
     below = wide["GMM"] < wide["EDGE"]
@@ -144,10 +145,6 @@ def build_macros(
     edge_off_a_low = edge_a_low - 100 * 0.005
     roll_off_a_low = roll_a_low - 100 * 0.005
 
-    # EDGE sd under frequent trading at the five Table 2 spreads, to show the
-    # near-flat sd that Figure 3 also displays.
-    edge_sd_a = {s: _sd(table2, "A", s, "EDGE") for s in SPREADS}
-
     # Figure 3 sd at S=1% for every estimator, the paper's "typical" spread.
     fig3_sd_at_1pct = {
         name: _figure3_sd(figure3, 0.01, name) for name in FIGURE3_ESTIMATORS
@@ -157,6 +154,12 @@ def build_macros(
     # rather than the less specific "roughly double".
     ohl_over_edge_1pct = fig3_sd_at_1pct["OHL"] / fig3_sd_at_1pct["EDGE"]
     gmm_over_edge_1pct = fig3_sd_at_1pct["GMM"] / fig3_sd_at_1pct["EDGE"]
+
+    # Figure 3 sd at S=0.5% for GMM, OHLC and CHLO: pins the "GMM does not
+    # beat every DGE at the smallest spreads" claim in the prose.
+    gmm_sd_at_half = _figure3_sd(figure3, 0.005, "GMM")
+    ohlc_sd_at_half = _figure3_sd(figure3, 0.005, "OHLC")
+    chlo_sd_at_half = _figure3_sd(figure3, 0.005, "CHLO")
 
     # Spread range over which GMM sits below EDGE, and the depth of that dip.
     gmm_low_pct, gmm_high_pct, gmm_max_shortfall_pct = _gmm_crossing(figure3)
@@ -200,10 +203,16 @@ def build_macros(
         "FigureThreeOhlOverEdgeAtOnePct": f"{ohl_over_edge_1pct:.2f}",
         "FigureThreeGmmOverEdgeAtOnePct": f"{gmm_over_edge_1pct:.2f}",
 
-        # GMM-crosses-below-EDGE middle range (paper, p. 8).
+        # GMM-crosses-below-EDGE middle range (paper, p. 7).
         "FigureThreeGmmBelowEdgeStartPct": f"{100 * gmm_low_pct:.1f}",
         "FigureThreeGmmBelowEdgeEndPct": f"{100 * gmm_high_pct:.1f}",
         "FigureThreeGmmMaxShortfallPct": f"{gmm_max_shortfall_pct:.1f}",
+
+        # Figure 3 sd at S=0.5% for the "GMM does not beat every DGE at the
+        # smallest spreads" claim in the prose (Jimmy's #30 follow-up review).
+        "FigureThreeGmmSdAtHalfPct": f"{gmm_sd_at_half:.3f}",
+        "FigureThreeOhlcSdAtHalfPct": f"{ohlc_sd_at_half:.3f}",
+        "FigureThreeChloSdAtHalfPct": f"{chlo_sd_at_half:.3f}",
 
         # Figure 2 design (Weijie-exact single-series).
         "FigureTwoNTradesPerDay": f"{len(FIGURE2_TRADES_PER_DAY)}",
@@ -227,8 +236,6 @@ def build_macros(
             f"{100 * _figure2_estimate(figure2, 1, 'CS'):.2f}"
         ),
     }
-
-    del edge_sd_a  # the EDGE-sd curve is quoted only in the figure, not the prose
 
     return macros
 
