@@ -43,9 +43,16 @@ jobs:
         # (Jimmy's #30 follow-up review). ~30 s at TRIALS_DEFAULT = 2,000.
         run: python src/simulations/figure3.py
 
+      - name: Build Figure 2 CSV (fixture for make_macros.py and claim tests)
+        # make_macros.py reads figure2.csv (for the FigureTwo* macros);
+        # test_simulations_exhibits.py's Figure 2 claim tests also need it.
+        # ~5 s at FIGURE2_BARS_DEFAULT = 2,100.
+        run: python src/simulations/figure2.py
+
       - name: Build simulations_macros.tex (fixture for the macro tests)
         # test_every_macro_the_report_uses_is_defined /
         # test_every_generated_macro_is_used need the written macros file.
+        # Depends on both table2.csv, figure3.csv AND figure2.csv above.
         run: python src/simulations/make_macros.py
 
       - name: Run tests (skip WRDS/credential-dependent)
