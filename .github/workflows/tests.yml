@@ -13,7 +13,10 @@ jobs:
   test:
     # Linux and macOS (the grader's OS), so the locked environment and the
     # pipeline are checked on both. fail-fast off: one OS failing should not
-    # cancel the other's run.
+    # cancel the other's run. The Linux job keeps the check name "test",
+    # which the protect-main ruleset requires; macOS reports as
+    # "test (macos-latest)".
+    name: ${{ matrix.os == 'ubuntu-latest' && 'test' || format('test ({0})', matrix.os) }}
     strategy:
       fail-fast: false
       matrix:
