@@ -47,7 +47,7 @@ reproduce:
   fewer stocks' last-listings in the TAQ-covered window, so the
   quintile cutoffs themselves differ.
 
-What this file numerically pins (``test_table3`` / ``test_table4`` scope):
+What this file numerically pins (``src/tests/test_table4.py`` scope):
 
 - **Table 4 Panel B, three overlapping sub-periods**: 2008-2011,
   2012-2015, 2016-2021. These are the three sub-periods that lie
@@ -55,7 +55,7 @@ What this file numerically pins (``test_table3`` / ``test_table4`` scope):
   straddle the Monthly-TAQ-only period and are stored for reference
   only.
 
-What this file ordinally pins (``test_edge_dominance`` scope):
+What this file ordinally pins (``src/tests/test_edge_dominance.py`` scope):
 
 - **Pearson / Spearman correlations only.** The paper's own text (p.
   10) says CS has "slightly lower MAPE and RMSE compared to EDGE in …
@@ -95,6 +95,25 @@ spread series does not pin their Pearson-with-HJ to within any given
 distance). The tolerance value is therefore an engineering judgment
 sized to accommodate those sources of divergence, not an analytical
 derivation.
+
+Status of the downstream pipeline (as of 2026-12-09)
+----------------------------------------------------
+- **Table 3 full-sample** (``table3_<window>.csv``) is written by
+  ``src/analyze_crsp_taq.py`` (Brendon's PR #4). ``test_edge_dominance.py``
+  Table 3 Pearson / Spearman tests activate against those CSVs.
+- **Table 4 Panel B** (``table4_panel_b_<window>.csv``) is **not yet
+  written by any committed script**. A small ``period_corr()`` helper
+  in ``src/analyze_crsp_taq.py`` and one call in its ``main()`` would
+  produce it; ``test_table4.py`` and the Panel B ordinal test are
+  authored and skip gracefully until the CSV lands.
+- **Table 4 Panel C** data is written by ``analyze_crsp_taq.py`` under
+  the Figure 5 name (``fig5_size_decile_corr_<window>.csv``). The
+  ordinal "EDGE highest in every size bucket" test in
+  ``test_edge_dominance.py`` activates against that file.
+
+"Verified by Brendon on our data" annotations on individual claims
+below record that Brendon's 2026-11-28 local run confirmed the signs;
+they are not a substitute for the automated tests above.
 """
 
 # Column order as the paper prints them in Table 3 and Table 4.
@@ -175,8 +194,10 @@ TABLE4_PANEL_B_EXPECTED_FAILURES = {
 # Kept as a reference for diff / SE reporting. NOT numerically pinned —
 # size quintiles are sorted over the full 1993-2021 sample, and our
 # window misses 1993-2003 (see docstring). The ordinal claim "EDGE
-# highest in every quintile" still holds on our subset per Brendon's
-# 2026-11-28 output and is tested by ``test_edge_dominance``.
+# highest in every size bucket" still holds on our subset per Brendon's
+# 2026-11-28 output and is tested by
+# ``src/tests/test_edge_dominance.py`` against the decile-level
+# ``fig5_size_decile_corr_<window>.csv``.
 
 TABLE4_PANEL_C = {
     "Size quintile 1": (74.35, 63.60, 69.90, 64.86, 70.44, 65.00, 37.16, 56.08),
@@ -192,7 +213,9 @@ TABLE4_PANEL_C = {
 # Scope restricted to TABLE3_AVAILABLE_ESTIMATORS (EDGE, AR, CS, ROLL).
 # MAPE / RMSE / FNPE are NOT claimed — the paper itself notes CS wins
 # these in recent periods / large stocks, which is exactly our window.
-# ``test_edge_dominance.py`` turns each entry below into an assertion.
+# ``src/tests/test_edge_dominance.py`` turns each entry below into an
+# assertion against the committed CSVs; entries whose CSV is not yet
+# written skip gracefully until the production code lands.
 
 ORDINAL_CLAIMS = {
     # Table 3 (full-sample). EDGE is argmax of Pearson / Spearman
