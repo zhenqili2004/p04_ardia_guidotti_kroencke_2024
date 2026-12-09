@@ -50,6 +50,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
+from empirical_groups import last_observed_size, quantile_groups, window_bounds  # noqa: E402
 from empirical_sample import TABLE3_METHODS, table3_sample  # noqa: E402
 from report_io import write_chart_html, write_json  # noqa: E402
 from settings import PAPER_SAMPLE_END, config  # noqa: E402
@@ -241,26 +242,21 @@ def size_deciles(panel, last_size):
     """Decile 1 = smallest, by each stock's last observed market cap."""
     s = last_size.drop_duplicates("permno", keep="last").set_index("permno")
     caps = s.market_cap.reindex(panel.permno.unique()).dropna()
-    deciles = pd.qcut(caps.rank(method="first"), 10, labels=range(1, 11))
+    deciles, _ = quantile_groups(caps, 10)
     return panel.permno.map(deciles).astype("Int64")
 
 
 def decile_corr(panel, bench=BENCHMARK):
     """Pooled Pearson correlation within each size decile (Figure 5)."""
     d = panel.dropna(subset=["size_decile"])
+    if d.empty:
+        return pd.DataFrame(
+            index=pd.Index(range(1, 11), name="size_decile"),
+            columns=list(METHODS.values()), dtype=float,
+        )
     return d.groupby("size_decile")[[*METHODS, bench]].apply(
         lambda g: pd.Series({METHODS[c]: g[c].corr(g[bench]) for c in METHODS})
-    )
-
-
-def last_observed_size(panel):
-    """Each stock's market cap in its last month of ``panel`` (one row per PERMNO).
-
-    Taken from the window's own sample, so the paper-window deciles do not use
-    market caps from after the window ends.
-    """
-    caps = panel.dropna(subset=["market_cap"]).sort_values(["permno", "month"])
-    return caps.groupby("permno").tail(1)[["permno", "market_cap"]]
+    ).reindex(range(1, 11))
 
 
 def split_windows(panel, paper_end=PAPER_SAMPLE_END):
@@ -360,6 +356,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     panel = pd.read_parquet(data / "crsp_taq" / "panel.parquet")
     windows = split_windows(panel)
+    monthly_size = pd.read_parquet(data / "crsp_daily/clean/monthly_size.parquet")
 
     summary = {}
     sample_counts = []
@@ -427,8 +424,13 @@ def main():
             dc = pd.DataFrame(columns=list(METHODS.values()))
             dc.index.name = "size_decile"
         else:
-            sub = sub.assign(size_decile=size_deciles(sub, last_observed_size(sub)))
+            sub = sub.assign(size_decile=size_deciles(
+                sub, last_observed_size(monthly_size, *window_bounds(window))
+            ))
             dc = decile_corr(sub)
+        summary[window]["figure5_excluded_for_size"] = (
+            int(sub.size_decile.isna().sum()) if not sub.empty else 0
+        )
         dc.to_csv(out / f"fig5_size_decile_corr_{window}.csv")
         if window == "post_paper":
             continue
@@ -439,12 +441,16 @@ def main():
             out / f"{name}.pdf",
             xlabel="Size decile (1 = smallest, by last observed market cap)",
         )
-        top = (dc.idxmax(axis=1) == "EDGE").sum()
+        defined = dc.dropna(how="all")
+        top = (defined.idxmax(axis=1) == "EDGE").sum()
         (out / f"{name}_caption.txt").write_text(
             f"Pooled Pearson correlation between each estimator and HJ within "
             f"size deciles, {WINDOW_LABELS[window]}, {period_text(sub)}. EDGE "
-            f"has the highest correlation in {top} of {len(dc)} deciles. "
-            "All eight estimators share the eligible sample; four are plotted."
+            f"has the highest correlation in {top} of {len(defined)} defined deciles. "
+            "All eight estimators share the eligible sample; four are plotted. "
+            "Size uses the final CRSP month within the window, including unmatched months; "
+            "missing final capitalization is excluded without backfill and ties stay together. "
+            f"Excluded for size: {int(sub.size_decile.isna().sum()) if not sub.empty else 0} stock-months."
         )
     write_json(out / "summary.json", summary)
 
