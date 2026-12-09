@@ -262,8 +262,26 @@ Finally, run the project tasks:
 ```bash
 doit          # Route A without an activated .venv: uv run doit
 ```
-Build the combined report with `python -m doit replication_report`; it
-includes the simulation, empirical Table 3/Table 4 and extension sections.
+The default pipeline includes the full LaTeX report. To build just the report
+and its upstream dependencies, run `uv run --locked doit replication_report`
+(or `python -m doit replication_report` in the activated environment).
+Install a working TeX distribution with **latexmk and pdflatex** first, such as
+MacTeX on macOS or TeX Live on Linux; these are system dependencies, not Python
+packages installed by uv. The report uses standard LaTeX packages including
+`geometry`, `lmodern`, `amsmath`, `booktabs`, `float`, and `hyperref`.
+
+Open **`_output/report/replication_report.pdf`** (or
+`$OUTPUT_DIR/report/replication_report.pdf` when overriding `OUTPUT_DIR`).
+The master source is `reports/replication_report.tex`. It includes data and
+cleaning decisions, validation tables and coverage figures, Table 2 and
+Figures 2–3, all eight Table 3 estimators, Figures 4–5, all five Table 4 panels,
+the update assessment, the extension, and limitations. The appendix retains
+sensitivity checks, existing numerical discrepancies and auxiliary Monte Carlo
+results. Results and numerical prose come from generated CSV/JSON files and
+macros; captions are escaped before inclusion. The builder stages LaTeX under
+`OUTPUT_DIR/report`, leaving the source sections unchanged, and doit tracks
+every required table, figure, caption, summary and report source. A PDF built
+from existing outputs does **not** establish a successful clean-clone rerun.
 
 To preview the ChartBook site without all WRDS outputs, run
 `chartbook docs build -f --no-strict` (Route A without activation:

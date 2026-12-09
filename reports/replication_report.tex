@@ -8,6 +8,7 @@
 \author{FINM 32800 project team}
 \date{}
 \begin{document}
+\input{empirical_macros.tex}
 \maketitle
 \section{Overview}
 We reproduce simulation and empirical exhibits from Ardia, Guidotti and
@@ -18,10 +19,27 @@ spread benchmark. Separate paper, extended and post-paper windows distinguish
 replication from updating. Our available TAQ history is shorter than the
 paper's, so full-sample comparisons are descriptive rather than exact tests.
 The extension studies order splitting and the estimator's assumptions.
+The report is intended for researchers who need spread measures when only
+daily prices are available. It separates estimator performance in controlled
+simulations, agreement with an observed effective-spread benchmark, and
+robustness to persistent order flow.
+\input{data.tex}
+\clearpage
 \input{simulations.tex}
 \clearpage
 \input{empirical.tex}
 \clearpage
+\input{update.tex}
+\clearpage
 \input{extension.tex}
+\clearpage
+\input{conclusion.tex}
+\clearpage
+\appendix
+\section{Sensitivity and supplementary evidence}
+These diagnostics retain the existing implementation and comparison criteria.
+They expose differences and finite-sample behavior; they do not resolve the
+separate methodological reconciliation with the authors' empirical scripts.
+\input{diagnostic_exhibits.tex}
 \clearpage
 \end{document}

@@ -902,33 +902,16 @@ def task_table4():
 
 
 def task_replication_report():
-    """Compile the combined simulation, empirical and extension report."""
-    empirical = OUTPUT_DIR / "crsp_taq"
-    windows = ("paper_window", "extended", "post_paper")
+    """Compile the full report after its generated evidence is available."""
+    from build_replication_report import report_inputs
+
     return {
         "actions": [[sys.executable, "src/build_replication_report.py"]],
         "file_dep": [
-            "src/build_replication_report.py", "src/empirical_sample.py", "src/settings.py",
+            "src/build_replication_report.py", "src/report_empirical.py",
+            "src/empirical_sample.py", "src/settings.py", "reports/.latexmkrc",
             *(str(p) for p in sorted(Path("reports").glob("*.tex"))),
-            SIMULATIONS_DIR / "simulations_macros.tex",
-            SIMULATIONS_DIR / "table2.tex",
-            SIMULATIONS_DIR / "figure2.pdf",
-            SIMULATIONS_DIR / "figure3.pdf",
-            *EXTENSION_EXHIBITS,
-            *(empirical / f"table3_{w}{suffix}" for w in windows
-              for suffix in (".csv", "_caption.txt")),
-            *(empirical / f"table4_{w}.tex" for w in windows),
-            *(empirical / f"table4_panel_{panel}_{w}.csv"
-              for w in windows for panel in "abcde"),
-            *(empirical / f"table4_sample_counts_{w}.csv" for w in windows),
-            *(empirical / f"{fig}{suffix}" for fig in ("fig4", "fig5", "fig5_extended")
-              for suffix in (".pdf", "_caption.txt")),
-            OUTPUT_DIR / "crsp_daily/coverage.pdf",
-            OUTPUT_DIR / "crsp_daily/coverage_caption.txt",
-            OUTPUT_DIR / "crsp_monthly/estimator_coverage.pdf",
-            OUTPUT_DIR / "crsp_monthly/caption.txt",
-            OUTPUT_DIR / "taq/coverage.pdf",
-            OUTPUT_DIR / "taq/coverage_caption.txt",
+            *report_inputs(OUTPUT_DIR),
         ],
         "targets": [OUTPUT_DIR / "report/replication_report.pdf"],
         "clean": True,

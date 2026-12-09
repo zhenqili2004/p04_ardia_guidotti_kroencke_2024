@@ -1,0 +1,74 @@
+\section{Data, cleaning and validation}
+\subsection{Sources and scope}
+CRSP provides daily open, high, low and close prices, adjustment factors,
+historical security identifiers, exchange codes and size. The target universe
+is ordinary US common shares (share codes 10 and 11) on NYSE, AMEX and NASDAQ
+(exchange codes 1, 2 and 3), selected with date-valid name histories rather
+than current constituents. The CRSP estimation period is
+\ReportCrspStart{}--\ReportCrspEnd{}, with an earlier extraction buffer for
+lag diagnostics. This avoids selecting only surviving firms.
+
+WRDS Daily TAQ provides daily effective and quoted spread aggregates and
+trading activity. Our subscription does not provide the early Monthly TAQ
+history needed to cover the paper's full sample. Consequently the available
+empirical replication runs from \ReportPaperStart{} to \ReportPaperEnd{},
+and the separate update from \ReportPostStart{} to \ReportPostEnd{}.
+The endpoint reflects the jointly available legacy CRSP and linking inputs,
+not a claim that every WRDS source stops at that date.
+
+\subsection{From prices to monthly estimators}
+Negative signed CRSP prices are marked missing for estimation rather than
+converted to absolute values. Nonpositive or nonfinite prices and
+inconsistent high--low ranges are rejected; closes and observed opens must
+lie within the range. Missing opens are retained when high, low and close
+are usable. Missing identifiers and size are diagnosed separately, not used
+as extra price screens. We impose neither a positive-volume filter nor an
+arbitrary minimum count of trading days beyond each estimator's mathematical
+requirements.
+
+Clean daily prices remain unadjusted in storage. The monthly baseline divides
+OHLC by the positive CRSP price-adjustment factor, estimates within each
+calendar month, and treats consecutive retained observations as adjacent.
+A missing or invalid factor makes the adjusted month unavailable; it is never
+replaced by one. There are \ReportInvalidFactors{} such stock-months and
+\ReportGapMonths{} stock-months with gaps in the saved diagnostics. Raw-price,
+cross-month-lag and gap-sensitive alternatives are reported in the appendix.
+Negative final squared-spread estimates are floored at zero. A finite zero
+is retained; an undefined estimate is missing. Each output row is one
+PERMNO--month, allowing common samples to be constructed explicitly.
+
+\subsection{The HJ benchmark and matching}
+The baseline daily benchmark is TAQ's unweighted average proportional
+effective spread. We match historical ticker and date-valid CUSIP identifiers
+using the daily TAQ master, discard ambiguous many-to-many mappings, and use
+a nearby master date only when the entire daily master is unavailable.
+The independent WRDS CRSP--TAQ link is a validation source, not the rule that
+creates the baseline match. Within each calendar month we cap daily effective
+spreads at the pooled stock-day 99.5th percentile and take their root mean
+square for each stock to construct HJ. These are the current documented
+pipeline conventions; agreement with every detail of the authors' unavailable
+empirical scripts has not been established.
+
+\subsection{Evidence and what the checks establish}
+The saved CRSP validation has \ReportMonthlyFailures{} failures across
+\ReportCalendarMonths{} calendar months. Of \ReportStockMonths{} CRSP
+stock-months, \ReportCommonMonths{} have all eight finite estimates before
+benchmark-window and TAQ restrictions. Tables~\ref{tab:sample-flow}
+and~\ref{tab:windows} show subsequent attrition and the final comparison
+samples. The availability table distinguishes valid zeros from missing values.
+
+The TAQ threshold and annual tables report both coverage and agreement.
+The independent link covers \ReportLinkCoverage\% of our matched stock-days;
+its agreement rate is conditional on that coverage, not all matches.
+The median effective-to-quoted-spread check also permits individual
+exceptions: HJ exceeds the quoted-spread benchmark in
+\ReportHjAboveQs\% of finite comparable stock-months. It is a diagnostic of
+aggregate plausibility, not an assertion that the inequality holds everywhere.
+The update coverage/schema check \ReportUpdateStatus{}, and the Table~4
+output-schema/count/readback check \ReportTableFourStatus{}.
+Neither check establishes numerical agreement with the paper: the existing
+overlapping-period comparisons retain \ReportPinFailures{} failures.
+The accompanying coverage figures show how data and estimator availability
+vary through time, making sample losses visible rather than silently dropping
+them from the results.
+\input{validation_exhibits.tex}

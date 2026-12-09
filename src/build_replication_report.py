@@ -10,24 +10,43 @@ import subprocess
 import pandas as pd
 
 from empirical_sample import TABLE3_METHODS
+from report_empirical import (
+    EVIDENCE_INPUTS, WINDOWS, diagnostic_exhibits, empirical_macros,
+    latex_text, update_assessment, validation_exhibits,
+)
 from settings import config
 
 ROOT = Path(__file__).resolve().parents[1]
-WINDOWS = ("paper_window", "extended", "post_paper")
 
 
-def latex_text(text):
-    """Escape plain generated captions without interpreting them as LaTeX."""
-    replacements = {
-        "\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$",
-        "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}",
-        "~": r"\textasciitilde{}", "^": r"\textasciicircum{}",
-    }
-    return "".join(replacements.get(c, c) for c in text.strip())
+def report_inputs(output):
+    """List every generated input, shared by the builder and doit dependency graph."""
+    empirical = output / "crsp_taq"
+    paths = [output / name for name in EVIDENCE_INPUTS]
+    paths += [output / "simulations" / name for name in
+              ("simulations_macros.tex", "table2.tex", "figure2.pdf", "figure3.pdf")]
+    paths += [output / "extension" / f"fig_{name}.pdf" for name in
+              ("splitting_bias", "rho_hat_vs_truth", "reliability_trades",
+               "reliability_precision", "prob_thinning")]
+    paths += [output / "extension" / f"tab_{name}.tex" for name in
+              ("splitting", "rho_hat", "verdicts", "paper_design")]
+    paths += [output / "extension/extension_macros.tex"]
+    paths += [empirical / f"table3_{w}{suffix}" for w in WINDOWS
+              for suffix in (".csv", "_caption.txt")]
+    paths += [empirical / f"table4_{w}.tex" for w in WINDOWS]
+    paths += [empirical / f"table4_panel_{p}_{w}.csv" for w in WINDOWS for p in "abcde"]
+    paths += [empirical / f"table4_sample_counts_{w}.csv" for w in WINDOWS]
+    paths += [empirical / f"{fig}{suffix}" for fig in ("fig4", "fig5", "fig5_extended")
+              for suffix in (".pdf", "_caption.txt")]
+    paths += [output / folder / name for folder, names in (
+        ("crsp_daily", ("coverage.pdf", "coverage_caption.txt")),
+        ("crsp_monthly", ("estimator_coverage.pdf", "caption.txt")),
+        ("taq", ("coverage.pdf", "coverage_caption.txt"))) for name in names]
+    return paths
 
 
 def empirical_exhibits(output):
-    """Render the three-window tables and the empirical/coverage figures."""
+    """Render the three-window tables and empirical figures."""
     report = output / "crsp_taq"
     chunks = []
     labels = {"paper_window": "paper window", "extended": "extended window",
@@ -69,9 +88,6 @@ def empirical_exhibits(output):
         ("crsp_taq", "fig4", "fig4_caption.txt"),
         ("crsp_taq", "fig5", "fig5_caption.txt"),
         ("crsp_taq", "fig5_extended", "fig5_extended_caption.txt"),
-        ("crsp_daily", "coverage", "coverage_caption.txt"),
-        ("crsp_monthly", "estimator_coverage", "caption.txt"),
-        ("taq", "coverage", "coverage_caption.txt"),
     ]:
         text = (output / folder / caption).read_text()
         chunks.append(
@@ -82,14 +98,33 @@ def empirical_exhibits(output):
     return "\n".join(chunks)
 
 
-def main():
-    output = Path(config("OUTPUT_DIR")).resolve()
+def assemble_report(output):
+    """Stage all report inputs without requiring LaTeX or modifying source files."""
+    output = Path(output).resolve()
+    missing = [str(p) for p in report_inputs(output) if not p.is_file()]
+    if missing:
+        raise FileNotFoundError("Missing report inputs; run the pipeline first: " + ", ".join(missing))
     stage = output / "report"
     stage.mkdir(parents=True, exist_ok=True)
-    for name in ["replication_report.tex", "simulations.tex", "empirical.tex", "extension.tex"]:
-        text = (ROOT / "reports" / name).read_text()
-        (stage / name).write_text(text.replace("../_output/", output.as_posix() + "/"))
+    for source in sorted((ROOT / "reports").glob("*.tex")):
+        (stage / source.name).write_text(source.read_text().replace("../_output/", output.as_posix() + "/"))
+    (stage / ".latexmkrc").write_text((ROOT / "reports/.latexmkrc").read_text())
+    # Keep escaped standalone captions available for reuse in report sections.
+    for source in report_inputs(output):
+        if source.suffix == ".txt":
+            target = stage / "captions" / source.relative_to(output).with_suffix(".tex")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(latex_text(source.read_text()) + "\n")
+    (stage / "empirical_macros.tex").write_text(empirical_macros(output))
+    (stage / "validation_exhibits.tex").write_text(validation_exhibits(output))
     (stage / "empirical_exhibits.tex").write_text(empirical_exhibits(output))
+    (stage / "update_assessment.tex").write_text(update_assessment(output))
+    (stage / "diagnostic_exhibits.tex").write_text(diagnostic_exhibits(output))
+    return stage
+
+
+def main():
+    stage = assemble_report(config("OUTPUT_DIR"))
     subprocess.run(
         ["latexmk", "-pdf", "-interaction=nonstopmode", "-halt-on-error", "replication_report.tex"],
         cwd=stage, check=True,

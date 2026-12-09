@@ -1,0 +1,34 @@
+\section{Achievements, difficulties and limitations}
+The pipeline produces the paper's simulation Table~2 and Figures~2--3,
+the eight-estimator empirical Table~3 and Figures~4--5, and all Table~4
+panels, with separate available paper, extended and post-paper windows.
+It also produces the persistent-order-flow extension and its scored criteria.
+The simulations distinguish long-series behavior from short-sample precision;
+the empirical update tests relative performance against HJ; the extension
+shows why persistent trade signs can bias EDGE even when it performs well
+under the paper's simulation assumptions.
+
+The principal data difficulty is reconstructing historical matches without
+silently selecting survivors or discarding inconvenient observations.
+The report therefore exposes missing benchmarks, finite-estimator
+restrictions, zero estimates and missing size. The missing early TAQ years
+prevent an exact full-sample replication. Corporate-action adjustments,
+gap and boundary conventions, and the empirical log-error definition remain
+methodological reconciliation questions. Our own estimators are checked
+against the author's package, but that check does not validate the entire
+empirical construction.
+
+The existing Table~4 overlapping-period tolerance was set after inspecting
+results. It is an engineering diagnostic, not a pre-specified statistical
+test; the remaining discrepancies are retained in the appendix. The
+extension likewise distinguishes its registered criteria from supplementary
+checks introduced after the first results, and reports failed criteria.
+Its order-flow diagnostic should not be extrapolated to short monthly
+samples of daily prices or to the untested auction and price-impact cases.
+
+All displayed estimates, numerical validation outcomes, empirical rankings
+and sample counts are read from generated outputs. Report compilation is a
+downstream pipeline task with explicit table, figure, caption and macro
+dependencies. Successful compilation from cached outputs is distinct from
+the pending clean-clone, end-to-end reproducibility test; this report does
+not claim that test has been completed.
