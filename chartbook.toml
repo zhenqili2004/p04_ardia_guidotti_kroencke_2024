@@ -2,7 +2,7 @@
 name = "p04_ardia_guidotti_kroencke_2024"
 description = "Replication of Ardia, Guidotti, Kroencke (2024, JFE): Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices. UChicago FinM Data Pipeline final project."
 maintainer = "Zhenqi Li"
-contributors = ["Zhenqi Li"]
+contributors = ["Zhenqi Li", "Jimmy Zhang", "Weijie Shen", "Brendon Wang"]
 os_compatibility = ["Windows", "Linux", "macOS"]
 requires_chartbook = ">=0.4.0"
 

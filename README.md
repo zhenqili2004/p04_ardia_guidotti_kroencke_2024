@@ -3,6 +3,35 @@ p04_ardia_guidotti_kroencke_2024
 
 > **Reference implementation (oracle for our tests):** https://github.com/eguidotti/bidask
 
+## Who would clone this project
+
+Three audiences, each with a concrete reason to run the code rather than read a
+PDF:
+
+- **Researchers who use EDGE as a liquidity or trading-cost proxy without TAQ.**
+  The replication reproduces Ardia, Guidotti and Kroencke (2024, JFE)'s
+  simulation and empirical exhibits end-to-end, extended through December 2024,
+  so you can see on current data whether the paper's ranking of EDGE against
+  Roll, Corwin–Schultz, Abdi–Ranaldo and the four DGE building blocks still
+  holds in your sample window. Every number in the report and on the site comes
+  from the committed code; nothing is typed by hand.
+- **Microstructure researchers who care about order-flow autocorrelation.**
+  The extension (`src/extension/`) derives `rho_hat`, an OHLC-only estimator of
+  trade-sign autocorrelation, with pre-registered reliability bounds and a
+  rho-robust spread. It is tested in simulation under autocorrelated order
+  flow, informed trading, auctions and tick grids. Historical intraday bar
+  data that lacks signed trades (older markets, non-US venues) is the natural
+  use case.
+- **Instructors and students looking at a worked reproducible-pipeline
+  project.** Everything grades against the UChicago FinM Data Pipeline final
+  project rubric (see [`PROJECT_SPEC.md`](PROJECT_SPEC.md)): one-command
+  run from a clean clone, every statistic auto-generated, CI on every push,
+  a registered ChartBook site, and tests that keep each prose claim honest.
+
+The quickest tour is the [`Quick Start`](#quick-start) below. If you only want
+to look at the exhibits, skip the WRDS setup and build the site locally with
+`--no-strict`; see [Preview the site without WRDS](#preview-the-site-without-wrds).
+
 ## About this project
 
 Replication of **Ardia, Guidotti, Kroencke (2024, JFE): *Efficient Estimation of
@@ -37,7 +66,9 @@ output to a printed table — you are comparing it to the thing itself.
 2. **Replicate the Monte Carlo.** Bias and RMSE of EDGE against Roll,
    Corwin–Schultz, and Abdi–Ranaldo as trading frequency falls.
 3. **Replicate the empirical comparison.** Each estimator's correlation with
-   TAQ effective spreads, by size decile and through time.
+   TAQ effective spreads (Table 3), sub-period Pearson correlations (Table 4
+   Panel B), size-quintile correlations (Table 4 Panel C) and the companion
+   time-series / decile figures (Figures 4–5).
 4. **Implement the estimator from the paper's equations**, then test your
    implementation against the `bidask` package output — the package is the
    oracle, your code is what is being tested.
@@ -49,8 +80,9 @@ output to a printed table — you are comparing it to the thing itself.
 ### Data sources
 
 - **CRSP daily stock file** (WRDS) — daily OHLC inputs for EDGE
-- **Daily TAQ** (WRDS) — trades + NBBO quotes for the ground-truth effective
-  spread
+- **Daily TAQ** (WRDS, `taqmsec`) — trades + NBBO quotes for the ground-truth
+  effective spread; October 2003 onwards in our subscription
+- **WRDS CRSP–TAQ link table** — matching PERMNOs to TAQ symbols
 - **Extension** — simulated prices only; no external data
 - **Reference implementation**: https://github.com/eguidotti/bidask
 
@@ -66,6 +98,136 @@ output to a printed table — you are comparing it to the thing itself.
 > Financial Economics* 161 (2024): 103916.
 > https://doi.org/10.1016/j.jfineco.2024.103916
 > (working paper: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3892335)
+
+---
+
+## Quick Start
+
+A linear path from a clean clone to the compiled report and the ChartBook site.
+Every step reruns only when its inputs change, so repeating the sequence after
+you edit a file reproduces only what you changed.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/zhenqili2004/p04_ardia_guidotti_kroencke_2024.git
+cd p04_ardia_guidotti_kroencke_2024
+```
+
+### 2. Install TexLive (needed to compile the report PDF)
+
+Download and install from [tug.org](https://tug.org/):
+[Windows](https://tug.org/texlive/windows.html#install) · [macOS](https://tug.org/mactex/mactex-download.html).
+Make sure `latexmk` is on your `PATH` (`latexmk --version` should succeed).
+
+### 3. Install the Python environment
+
+Python 3.14.10 and every package are pinned to exact versions in `uv.lock`, so
+everyone who follows either route gets the same versions:
+
+**Route A — uv (recommended).** Install
+[uv](https://docs.astral.sh/uv/getting-started/installation/) (for example
+`pip install uv`), then from the repository root:
+
+```bash
+uv sync --locked   # installs Python 3.14.10 and exactly the uv.lock versions into .venv/
+```
+
+Every command below either prefixes `uv run` (for example `uv run doit`) or
+runs inside an activated venv (`source .venv/bin/activate`; on Windows
+`.venv\Scripts\activate`).
+
+**Route B — conda + pip.** With `conda` (or `mamba` via
+[miniforge](https://github.com/conda-forge/miniforge)):
+
+```bash
+conda env create -f environment.yml   # Python 3.14.10, then pip install -r requirements.txt
+conda activate p04_ardia_guidotti_kroencke_2024
+```
+
+`requirements.txt` is exported from `uv.lock`, so pip installs the same versions.
+CI fails if the two drift apart, so you can trust either route.
+
+### 4. Configure WRDS credentials
+
+The pipeline reads from WRDS directly via `psycopg2` and will not prompt, so
+you need:
+
+- A WRDS account with access to **CRSP** (daily stock file + monthly file + the
+  CRSP–TAQ link) and **Daily TAQ** (`taqmsec`). WRDS splits these into separate
+  subscriptions; check with your library that your institution has both.
+- Credentials in two places:
+
+  **`.env` (username for the project):**
+  ```bash
+  cp .env.example .env     # on Windows: copy .env.example .env
+  # then edit .env and set WRDS_USERNAME=<your WRDS username>
+  ```
+
+  **`~/.pgpass` (password for `psycopg2`):** the `wrds` Python package has a
+  bootstrap that writes it in the right location
+  (Unix/macOS `~/.pgpass`, Windows `%APPDATA%\postgresql\pgpass.conf`). The
+  project itself does not use the `wrds` package (it needs pandas < 2.3, no
+  Python 3.14 build), so run the bootstrap in a throwaway environment:
+
+  ```bash
+  uv run --no-project --python 3.13 --with wrds python -c "import wrds; wrds.Connection()"
+  # username: <your WRDS username, same as .env>
+  # password: <your WRDS password>
+  # "Create .pgpass file now?" -> y
+  ```
+
+  Without uv, create the file by hand: one line,
+  `wrds-pgdata.wharton.upenn.edu:9737:wrds:<username>:<password>`, saved to
+  `~/.pgpass` with `chmod 600 ~/.pgpass` (Unix/macOS) or to
+  `%APPDATA%\postgresql\pgpass.conf` (Windows). The bootstrap writes the file
+  in plain text with `chmod 600`; it is safe to re-run.
+
+If `doit pull` later fails with a libpq *"no password supplied"* error, the
+`.pgpass` file is missing, in the wrong location or has the wrong permissions.
+
+### 5. Run the full pipeline
+
+```bash
+doit          # Route A without activated .venv: uv run doit
+```
+
+`doit` builds, in order: CRSP pulls → cleaning → monthly estimates → TAQ pulls
+→ HJ benchmark → CRSP–TAQ merge → Part A simulations (Table 2, Figures 2–3) →
+Part C empirical analyses (Tables 3–4, Figures 4–5) → report PDF → ChartBook
+site. On a cold cache the WRDS pulls dominate the wall time; a subsequent
+`doit` run after no source changes rebuilds nothing.
+
+### 6. Where the results live
+
+- **The report PDF:** `reports/report.pdf` — the single LaTeX document
+  containing every table and figure the pipeline produces, with captions that
+  state what each exhibit shows.
+- **The ChartBook site:** `docs/index.html` — opens locally; every registered
+  dataframe and chart links back to the script that writes it.
+- **Underlying CSVs, TEX tables and PDFs:** `_output/simulations/`,
+  `_output/crsp_taq/`, `_output/crsp_daily/`, `_output/crsp_monthly/`,
+  `_output/extension/` — the raw artifacts that feed the PDF and the site.
+- **Rendered notebooks:** `_output/01_simulations_tour.ipynb` and
+  `_output/05_extension_tour.ipynb` — executed tours of the Part A simulation
+  exhibits and the extension.
+
+### Preview the site without WRDS
+
+If you do not have WRDS access and just want to see the ChartBook pages, the
+site builder can be run in lax mode so that missing data files do not stop the
+build:
+
+```bash
+chartbook docs build -f --no-strict
+```
+
+Open `docs/index.html` afterwards. Pages whose source data would be produced
+by the WRDS pipeline will show placeholders where the tables and charts would
+appear; the Part A simulation exhibits and the extension (both WRDS-free)
+render fully.
+
+---
 
 ## Extension
 
@@ -176,94 +338,34 @@ typed by hand. `chartbook.toml` registers the summaries, the verdicts, the figur
 
 ---
 
-## Quick Start
+## Task-specific commands
 
-For **Part B's CRSP panel**, start with [CRSP_DATA.md](CRSP_DATA.md): sample,
-cleaning, historical identifiers, monthly estimation decisions, column meanings,
-coverage, reproduction commands and Git/data handling. Production code is Python;
-[CRSP_MONTHLY.md](CRSP_MONTHLY.md) records implementation and optional R validation.
-Run `python -m doit crsp_coverage` for daily inputs and
-`python -m doit crsp_monthly_report` for monthly estimates. These are CRSP-only
-outputs; paper-specific preprocessing assumptions are identified in the guide.
+The main [`Quick Start`](#quick-start) runs the whole pipeline. If you only
+need one piece:
 
-For **Part C's TAQ benchmark** (HJ effective spreads, the CRSP–TAQ panel,
-Table 3 and Figures 4–5), see [TAQ_BENCHMARK.md](TAQ_BENCHMARK.md). After Part B's
-monthly estimates exist, run `python -m doit crsp_taq_report taq_validation`.
+- **Part B CRSP panel.** See [CRSP_DATA.md](CRSP_DATA.md) for sample, cleaning,
+  historical identifiers, monthly estimation decisions, column meanings,
+  coverage and reproduction commands. [CRSP_MONTHLY.md](CRSP_MONTHLY.md) records
+  implementation and optional R validation. Run `doit crsp_coverage` for the
+  daily inputs and `doit crsp_monthly_report` for the monthly estimates.
+- **Part C TAQ benchmark** (HJ effective spreads, the CRSP–TAQ panel, Tables
+  3–4 and Figures 4–5). See [TAQ_BENCHMARK.md](TAQ_BENCHMARK.md). After Part B's
+  monthly estimates exist, run `doit crsp_taq_report taq_validation`.
+- **Table 3 update through December 2024.** See [TABLE3_UPDATE.md](TABLE3_UPDATE.md).
+  After credential setup (above), run `doit table3_update`. This builds the CRSP
+  and TAQ inputs, validates them, and produces separate paper-period,
+  extended-period and 2022–2024 tables plus a generated conclusion. The task
+  fails if any of the 36 update months is missing or the saved tables are stale.
+  If you already have the 2021 CRSP cache, use the separate-directory commands
+  in `TABLE3_UPDATE.md`; its immutable raw manifest cannot be reused under a
+  different date window.
+- **Table 4** (Pearson correlation with HJ, five panels × eight estimators).
+  See [TABLE4.md](TABLE4.md). After `doit crsp_taq_report`, run `doit table4`
+  to produce `table4_panel_b_*.csv` and the Panel C quintile tables; the paper's
+  reference values and tolerances live in
+  `src/simulations/paper_values_empirical.py`.
 
-For the **Table 3 update through December 2024**, run
-`python -m doit table3_update` after credential setup below. This builds the
-CRSP and TAQ inputs, validates them, and produces separate paper-period,
-extended-period and **2022–2024** tables plus a generated conclusion. The task
-fails if any of the 36 update months is missing or the saved tables are stale.
-If you already have the 2021 CRSP cache, use the separate-directory commands in
-[TABLE3_UPDATE.md](TABLE3_UPDATE.md); its immutable raw manifest cannot be reused
-under a different date window. No source edits are needed to run the update.
-
-The quickest way to run code in this repo is to use the following steps.
-
-You must have TexLive (or another LaTeX distribution) installed on your computer and available in your path.
-You can do this by downloading and installing it from here ([windows](https://tug.org/texlive/windows.html#install)
-and [mac](https://tug.org/mactex/mactex-download.html) installers).
-
-
-Next, install the software environment. Python (3.14.10) and every package are
-pinned to exact versions in `uv.lock`, so everyone who follows either route below
-gets the same versions:
-
-- **Route A, uv (recommended).** Install [uv](https://docs.astral.sh/uv/getting-started/installation/)
-  (for example `pip install uv`), then from the repository root run:
-  ```bash
-  uv sync --locked   # installs Python 3.14.10 and exactly the uv.lock versions into .venv/
-  ```
-  Then run every command below through uv (for example `uv run doit`), or
-  activate `.venv` first (`source .venv/bin/activate`; on Windows
-  `.venv\Scripts\activate`).
-- **Route B, conda + pip.** With `conda` (or `mamba` via
-  [miniforge](https://github.com/conda-forge/miniforge)):
-  ```bash
-  conda env create -f environment.yml   # Python 3.14.10, then pip install -r requirements.txt
-  conda activate p04_ardia_guidotti_kroencke_2024
-  ```
-  `requirements.txt` is exported from `uv.lock`, so pip installs the same versions.
-
-Set up credentials. Copy `.env.example` to `.env` and fill in
-`WRDS_USERNAME`:
-```bash
-cp .env.example .env     # on Windows: copy .env.example .env
-# then edit .env and set WRDS_USERNAME=<your WRDS username>
-```
-Then do the one-time WRDS password setup — the data-pulling tasks use
-`psycopg2.connect()` directly and will not prompt; they read the
-password from `~/.pgpass` (Unix / macOS) or
-`%APPDATA%\postgresql\pgpass.conf` (Windows), which does not exist yet
-on a fresh machine. Run the `wrds` package's bootstrap once to create
-it. The project itself does not use the `wrds` package (it requires
-pandas < 2.3, which has no Python 3.14 build), so run the bootstrap in a
-throwaway environment:
-```bash
-uv run --no-project --python 3.13 --with wrds python -c "import wrds; wrds.Connection()"
-# username: <enter your WRDS username, same as .env>
-# password: <enter your WRDS password>
-# "Create .pgpass file now?" -> y
-```
-Without uv, create the file by hand instead: one line,
-`wrds-pgdata.wharton.upenn.edu:9737:wrds:<username>:<password>`, in
-`~/.pgpass` (then `chmod 600 ~/.pgpass`) or `%APPDATA%\postgresql\pgpass.conf`.
-The bootstrap writes the credential file with `chmod 600` permissions (plain
-text, not encrypted) and is safe to re-run. After this, `doit pull`
-runs non-interactively; if it fails with a libpq "no password
-supplied" error, the `.pgpass` file is missing or unreadable.
-
-Finally, run the project tasks:
-```bash
-doit          # Route A without an activated .venv: uv run doit
-```
-And that's it!
-
-
-### Other commands
-
-#### Setting Environment Variables
+### Setting environment variables
 
 You can [export your environment variables](https://stackoverflow.com/questions/43267413/how-to-set-environment-variables-from-env-file)
 from your `.env` files like so, if you wish. This can be done easily in a Linux or Mac terminal with the following command:
@@ -296,24 +398,23 @@ ruff format . && ruff check --select I --fix . && ruff check --fix .
 - `ruff format` formats code similar to Black
 - `--select I` targets only import sorting rules (isort-compatible)
 
-### General Directory Structure
+---
 
- - The `_data` folder holds raw / cached data pulled by the pipeline (CRSP,
-   TAQ). It is gitignored — everything in it can be recreated by
-   re-running `doit pull`.
+## Repository layout
 
- - The `_output` folder holds generated artifacts (tables, figures, rendered
-   notebooks, the ChartBook site). Also recreatable from code; gitignored.
+- The **`_data`** folder holds raw / cached data pulled by the pipeline (CRSP,
+  TAQ). It is gitignored — everything in it can be recreated by re-running
+  `doit pull`.
+- The **`_output`** folder holds generated artifacts (tables, figures, rendered
+  notebooks, the ChartBook site). Also recreatable from code; gitignored.
+- The **`doit`** Python module is the task runner (`make`-like). Run `doit`
+  from the project root to rebuild anything out of date; see `dodo.py` for the
+  task graph.
+- The **`.env`** file is a per-collaborator container for secrets (WRDS
+  credentials) and machine-specific paths. It is gitignored; see `.env.example`
+  for the required variables.
 
- - The `doit` Python module is the task runner (`make`-like). Run `doit` from
-   the project root to rebuild anything out of date; see `dodo.py` for the
-   task graph.
-
- - The `.env` file is a per-collaborator container for secrets (WRDS
-   credentials) and machine-specific paths. It is gitignored;
-   see `.env.example` for the required variables.
-
-### Data and Output Storage
+### Data and output storage
 
 `_data` and `_output` paths default to inside the repo but can be overridden
 via `.env`:
@@ -327,27 +428,25 @@ read from `.env`. The same commit fixes the analysis window and method, but
 fresh vendor downloads can differ after historical revisions. Preserve the raw
 cache and its extraction manifest when comparing results across collaborators.
 
-Of course, the _data directory and _output directory can be kept elsewhere on the
-machine. To make this easy, I always include the ability to customize these
-locations by defining the path to these directories in environment variables,
-which I intend to be defined in the `.env` file, though they can also simply be
-defined on the command line or elsewhere. The `settings.py` is responsible for
-loading these environment variables and doing some preprocessing on them.
-The `settings.py` file is the entry point for all other scripts to these
-definitions. That is, all code that references these variables and others are
-loaded by importing `config`.
+Of course, the `_data` directory and `_output` directory can be kept elsewhere
+on the machine. To make this easy, the ability to customize these locations is
+built in via environment variables defined in the `.env` file, though they can
+also simply be defined on the command line or elsewhere. `settings.py` is
+responsible for loading these environment variables and doing some
+preprocessing on them. It is the entry point for all other scripts to these
+definitions.
 
-### Naming Conventions
+### Naming conventions
 
- - **`pull_` vs `load_`**: Files or functions that pull data from an external
- data source are prepended with "pull_", as in "pull_fred.py". Functions that
- load data that has been cached in the "_data" folder are prepended with "load_".
- For example, inside of the `pull_CRSP_Compustat.py` file there is both a
- `pull_compustat` function and a `load_compustat` function. The first pulls from
- the web, whereas the other loads cached data from the "_data" directory.
+- **`pull_` vs `load_`**: Files or functions that pull data from an external
+  data source are prepended with `pull_`, as in `pull_fred.py`. Functions that
+  load data that has been cached in the `_data` folder are prepended with
+  `load_`. For example, inside `pull_CRSP_Compustat.py` there is both a
+  `pull_compustat` function and a `load_compustat` function. The first pulls
+  from the web, whereas the other loads cached data from the `_data`
+  directory.
 
-
-### Dependencies and Virtual Environments
+### Dependencies and virtual environments
 
 The environment is defined once and locked:
 
