@@ -264,6 +264,8 @@ bidask_data/
 
 # Claude Code local state (safe to ignore; skills are tracked separately)
 .claude/scheduled_tasks.lock
+# Per-user permission allowlist; it can name hosts and usernames
+.claude/settings.local.json
 
 # Scratch zip helpers from scaffolding step
 assets.zip
