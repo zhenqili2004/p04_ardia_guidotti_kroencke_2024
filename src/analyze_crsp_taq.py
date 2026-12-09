@@ -14,8 +14,9 @@ Every exhibit is produced for three sample windows (``WINDOWS``):
 * ``extended``: every month the data cover, up to the earlier of
   ``TAQ_BENCHMARK_END`` and ``CRSP_CORE_END``.
 * ``post_paper``: months after ``PAPER_SAMPLE_END`` only, which asks whether
-  the paper's ranking holds out of sample. It is empty until Part B's CRSP
-  window extends past 2021.
+  the paper's ranking holds out of sample. It is empty whenever the earlier
+  of ``CRSP_CORE_END`` and ``TAQ_BENCHMARK_END`` is not after
+  ``PAPER_SAMPLE_END``.
 
 Each table carries ``window``, ``sample_start``, ``sample_end`` and
 ``n_stock_months`` columns, so a stale or truncated output is visible. ``N`` is
@@ -26,7 +27,7 @@ MAPE and RMSE are computed.
 
 ``table3_four_method_<window>.csv`` preserves the previous four-method
 comparison. ``table3_sample_counts.csv`` reports component-related sample loss.
-Figures 4-5 retain their four-method panel and lines.
+Figures 4-5 use the same eight-method sample as Table 3, plotting four lines.
 
 ``table3_diffs_<window>.csv`` sets each cell against the paper's Table 3
 (``simulations.paper_values_empirical``) with a difference and an i.i.d.
@@ -361,7 +362,8 @@ def main():
 
     summary = {}
     sample_counts = []
-    table3_windows = split_windows(table3_sample(panel))
+    shared_panel = table3_sample(panel)
+    table3_windows = split_windows(shared_panel)
     for window, sub in windows.items():
         eight = table3_windows[window]
         # Keep the prior comparison explicitly, so a sample change is auditable.
@@ -400,9 +402,9 @@ def main():
 
     # Figure 4: one line per estimator over the whole span, marked at the
     # paper's sample end; EDGE's win rate is reported per window.
-    cs = cross_sectional_corr(panel)
+    cs = cross_sectional_corr(shared_panel)
     cs.to_csv(out / "fig4_cross_sectional_corr.csv")
-    has_post = not windows["post_paper"].empty
+    has_post = not table3_windows["post_paper"].empty
     plot_lines(
         cs * 100,
         "Cross-sectional correlation with HJ (%)",
@@ -410,13 +412,16 @@ def main():
         vline=pd.Timestamp(PAPER_SAMPLE_END) if has_post else None,
         vline_label="end of paper sample" if has_post else None,
     )
-    (out / "fig4_caption.txt").write_text(fig4_caption(cs, period_text(panel)))
+    (out / "fig4_caption.txt").write_text(
+        fig4_caption(cs, period_text(shared_panel))
+        + " All eight estimators share the eligible sample; four are plotted."
+    )
 
     # Figure 5: size deciles within each window, ranked by each stock's last
     # market cap inside that window. fig5.pdf is the paper window and
-    # fig5_extended.pdf the full span; the post-publication window (empty until
-    # CRSP is extended) gets its decile table only.
-    for window, sub in windows.items():
+    # fig5_extended.pdf the full span; the post-paper window (empty if the data
+    # end by PAPER_SAMPLE_END) gets its decile table only.
+    for window, sub in table3_windows.items():
         if sub.empty:
             dc = pd.DataFrame(columns=list(METHODS.values()))
             dc.index.name = "size_decile"
@@ -437,7 +442,8 @@ def main():
         (out / f"{name}_caption.txt").write_text(
             f"Pooled Pearson correlation between each estimator and HJ within "
             f"size deciles, {WINDOW_LABELS[window]}, {period_text(sub)}. EDGE "
-            f"has the highest correlation in {top} of {len(dc)} deciles."
+            f"has the highest correlation in {top} of {len(dc)} deciles. "
+            "All eight estimators share the eligible sample; four are plotted."
         )
     write_json(out / "summary.json", summary)
 

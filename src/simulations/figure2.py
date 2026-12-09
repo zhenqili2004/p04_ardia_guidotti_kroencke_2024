@@ -43,7 +43,7 @@ Outputs (in ``_output/simulations/``)
 
 Run
 ---
-    python src/simulations/figure2.py           # paper design, ~60 s
+    python src/simulations/figure2.py           # paper design
 
 The default scale is the paper's 210,000-bar design (``FIGURE2_BARS_DEFAULT``).
 Unit tests pass a small ``n_bars`` directly to ``run_figure2`` so they stay
@@ -99,15 +99,16 @@ FIGURE2_SPREAD = 0.01
 FIGURE2_ESTIMATORS = ("EDGE", "AR", "CS", "Roll")
 
 # Series length. Default is the paper's exact design (10,000 months x 21
-# daily bars = 210,000 bars per frequency, ~60 s end-to-end). At this
+# daily bars = 210,000 bars per frequency). At this
 # scale one estimate is a clean draw, not noise.
 FIGURE2_BARS_DEFAULT = 10_000 * DAYS_PER_MONTH    # 210,000
 
 # Our own convergence thresholds for AR (the paper gives no such numbers;
 # it says only that all three estimators are unbiased at
 # FIGURE2_TRADES_PER_DAY[-1] = 390 trades per day, Ardia et al. 2024,
-# p. 6). Jimmy's three-seed 210,000-bar check on PR #32 confirmed both
-# thresholds hold on this seed and his three alternates. Exposed as
+# p. 6). They were chosen after a run was seen (PR #32 review), so they
+# guard the report's wording rather than pre-register a result; the claim
+# test re-checks them on every build. Exposed as
 # module constants so the report-prose macros (``make_macros.py``) and
 # the claim test (``test_report_claim_figure2_ar_near_truth_from_fifty_trades_per_day``)
 # read from one source.

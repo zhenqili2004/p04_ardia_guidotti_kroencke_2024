@@ -45,7 +45,7 @@ a per-bar volatility of 3% (S / volatility = 0.33). e1 keeps S = 1% and
 lowers the per-bar volatility to 1% / 0.67 = 1.49%, so S / volatility =
 0.67, for two reasons: at 0.33 with 2,000 bars the sd of rho_hat is about
 0.27 by the prototype's rule sd ~ 1.3 / sqrt(N) * (volatility / S)^2 (e6
-measures 0.28), too large to show how rho_hat tracks rho_b; and the pre-registered
+measures it; the report quotes the value), too large to show how rho_hat tracks rho_b; and the pre-registered
 applicable region for rho_hat (`criteria.APPLICABLE_REGION`) requires
 S / volatility >= 0.67, so at 0.33 no e1 cell would be scored. The record
 in git: the region's bound of 0.67 was committed in 1415da9 (`criteria.py`,
@@ -146,7 +146,7 @@ EXPERIMENT_SEED_IDS = {"e1": 1, "e1b": 10, "e6": 6, "e1p": 11}
 
 N_TRIALS = {"default": 400, "full": 1000}
 
-DEFAULT_MAX_WORKERS = 8  # each worker holds one path (~0.5 GB at 10,000 bars)
+DEFAULT_MAX_WORKERS = 8  # each worker holds one path; memory grows with bars x trades
 TRIALS_PER_CHUNK = 20
 
 BASE_DESIGN = {

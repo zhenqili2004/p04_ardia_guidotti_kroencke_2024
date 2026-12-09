@@ -98,9 +98,9 @@ def _figure2_edge_max_abs_err_pct(figure2: pd.DataFrame) -> float:
     """Max |EDGE - true| across the 12 frequencies, in percentage points.
 
     Pins the paper's claim (p. 6) that EDGE ``produces unbiased estimates
-    regardless of the number of trades'': at the paper's 210,000-bar
-    design, EDGE is within a tenth of a percentage point of the true
-    spread at every frequency.
+    regardless of the number of trades''. The report quotes the value;
+    ``test_report_claim_figure2_edge_unbiased_at_every_frequency`` checks
+    the claim on every build.
     """
     edge = figure2[figure2.estimator == "EDGE"]
     return float((edge["estimate"] - FIGURE2_SPREAD).abs().max() * 100)
@@ -110,9 +110,9 @@ def _figure2_cs_zero_through_trades_per_day(figure2: pd.DataFrame) -> int:
     """Largest trades/day at which CS is floored to exactly zero.
 
     The paper (p. 6) observes that CS ``returns an estimate of zero in the
-    simulations that use less than ten trades per day''. In our run, the
-    floor extends slightly past that endpoint; the exact cutoff is pinned
-    here so prose and tests stay in sync on a rerun.
+    simulations that use less than ten trades per day''. The cutoff in the
+    current CSV can differ from the paper's, so it is computed here and
+    the prose quotes it.
     """
     cs = figure2[figure2.estimator == "CS"].sort_values("trades_per_day")
     zero = cs[cs["estimate"] == 0.0]
@@ -179,7 +179,7 @@ def build_macros(
         name: _figure3_sd(figure3, 0.01, name) for name in FIGURE3_ESTIMATORS
     }
 
-    # Ratios to EDGE at S=1% (two decimals) so the prose can say "x1.42"
+    # Ratios to EDGE at S=1% (two decimals) so the prose can quote them
     # rather than the less specific "roughly double".
     ohl_over_edge_1pct = fig3_sd_at_1pct["OHL"] / fig3_sd_at_1pct["EDGE"]
     gmm_over_edge_1pct = fig3_sd_at_1pct["GMM"] / fig3_sd_at_1pct["EDGE"]
@@ -255,8 +255,8 @@ def build_macros(
         # Figure 2 paper-aligned claims (p. 6): EDGE is unbiased at every
         # frequency; CS is floored to zero at low frequency and rises to
         # 1% at the dense end; AR is ``significantly biased'' at low
-        # frequency (the paper gives no exact figure; the 0.31% below is
-        # our own value, drawn from the current CSV).
+        # frequency (the paper gives no exact figure; the value below is
+        # ours, drawn from the current CSV).
         "FigureTwoEdgeMaxAbsErrPct": (
             f"{_figure2_edge_max_abs_err_pct(figure2):.2f}"
         ),

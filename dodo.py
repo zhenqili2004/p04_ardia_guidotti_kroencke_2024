@@ -227,8 +227,7 @@ def task_monte_carlo():
 def task_table2():
     """Reproduce Ardia-Guidotti-Kroencke (2024) Table 2 with eight estimators.
 
-    Default scale is TRIALS_DEFAULT = 2,000 trials per cell (~40 s on the
-    finm env). The resulting ``table2.csv`` is consumed by
+    Default scale is TRIALS_DEFAULT = 2,000 trials per cell. The resulting ``table2.csv`` is consumed by
     ``test_table2.py`` via ``task_run_pytest``'s ``file_dep``, so the
     numbers published in the report are exactly the numbers the tests
     check. To run the paper's full 10,000 trials, invoke the script
@@ -262,8 +261,7 @@ def task_table2():
 def task_figure3():
     """Reproduce Ardia-Guidotti-Kroencke (2024) Figure 3: sd vs spread, 8 estimators.
 
-    Default scale is TRIALS_DEFAULT = 2,000 trials per spread (~30 s on the
-    finm env). To run the paper's exact design (10,000 trials x 16 spreads
+    Default scale is TRIALS_DEFAULT = 2,000 trials per spread. To run the paper's exact design (10,000 trials x 16 spreads
     on the same 21-day x 390-minute grid as Table 2 Panel A), invoke the
     script directly with ``python src/simulations/figure3.py --full``.
     Figure 3 uses GMM (Eq. 22 with identity weighting) in place of Roll;
@@ -299,7 +297,7 @@ def task_figure2():
     Paper-faithful **single-series** design: for each frequency, one
     estimate per estimator from one whole 210,000-bar series (10,000
     months x 21 days). Default scale is the paper's exact design
-    (FIGURE2_BARS_DEFAULT = 210,000 bars, ~60 s on the finm env). Unit
+    (FIGURE2_BARS_DEFAULT = 210,000 bars). Unit
     tests pass a small ``n_bars`` directly to ``run_figure2`` so they
     stay fast; nothing else is parameterised.
 
@@ -523,6 +521,7 @@ notebook_tasks = {
             "./src/simulations/__init__.py",
             "./src/simulations/figure2.py",
             "./src/simulations/figure3.py",
+            "./src/simulations/make_macros.py",
             "./src/simulations/paper_values.py",
             "./src/estimators/__init__.py",
             "./src/estimators/edge.py",
@@ -602,6 +601,31 @@ def task_build_chartbook_site():
             *EXTENSION_SUMMARIES,
             EXTENSION_VERDICTS,
             *(EXTENSION_DIR / f"fig_{name}.html" for name in EXTENSION_FIGURES),
+            # Parts B and C (real WRDS data): the site documents these files,
+            # so it is built after them (without them, chartbook either stops
+            # or shows each as not built). To preview the site without WRDS
+            # data, run `chartbook docs build -f --no-strict` instead.
+            DATA_DIR / "crsp_daily" / "clean" / "complete.json",
+            CRSP_MONTHLY_DIR / "complete.json",
+            DATA_DIR / "taq" / "benchmark" / "hj_monthly.parquet",
+            DATA_DIR / "crsp_taq" / "panel.parquet",
+            *(OUTPUT_DIR / "crsp_taq" / f"table3_{w}.csv"
+              for w in ("paper_window", "extended", "post_paper")),
+            *(OUTPUT_DIR / "crsp_taq" / f"table3_four_method_{w}.csv"
+              for w in ("paper_window", "extended", "post_paper")),
+            OUTPUT_DIR / "crsp_taq" / "table3_sample_counts.csv",
+            OUTPUT_DIR / "crsp_taq" / "fig4_cross_sectional_corr.csv",
+            OUTPUT_DIR / "crsp_taq" / "fig5_size_decile_corr_paper_window.csv",
+            OUTPUT_DIR / "crsp_taq" / "fig5_size_decile_corr_extended.csv",
+            OUTPUT_DIR / "crsp_taq" / "fig4.pdf",
+            OUTPUT_DIR / "crsp_taq" / "fig5.pdf",
+            OUTPUT_DIR / "crsp_taq" / "fig5_extended.pdf",
+            OUTPUT_DIR / "crsp_daily" / "monthly_coverage.csv",
+            OUTPUT_DIR / "crsp_daily" / "coverage.pdf",
+            OUTPUT_DIR / "crsp_monthly" / "monthly_coverage.csv",
+            OUTPUT_DIR / "crsp_monthly" / "estimator_coverage.pdf",
+            OUTPUT_DIR / "taq" / "coverage_by_month.csv",
+            OUTPUT_DIR / "taq" / "coverage.pdf",
             *sorted(Path("./docs_src").rglob("*.md")),
         ],
         "clean": True,

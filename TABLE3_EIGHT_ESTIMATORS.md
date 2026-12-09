@@ -8,24 +8,29 @@ estimates; no estimator formula, extraction, adjustment, or benchmark rule
 changes here.
 
 The source is Ardia, Guidotti and Kroencke (2024), *Efficient Estimation of
-Bid-Ask Spreads from Open, High, Low, and Close Prices*, Table 3 caption
-(local `ssrn-3892335.pdf`, PDF page 43). The caption explicitly says to drop
-a stock-month for every estimator if it is missing for any estimator; all
-eight rows report identical N. The data discussion on PDF pages 23-24 also
+Bid-Ask Spreads from Open, High, Low, and Close Prices*,
+[Journal of Financial Economics 161, 103916](https://doi.org/10.1016/j.jfineco.2024.103916),
+Table 3 and Figure 4 captions (p. 10), Figure 5 caption (p. 11), and §5.1.
+The captions require dropping a stock-month for every estimator when any
+estimate is missing; Table 3 reports identical N across the eight methods. §5.1 also
 explains common-sample exclusion and the absence of an arbitrary monthly
 observation-count cutoff.
 
-Accordingly, Table 3 uses `common_sample_8`, checks it against finiteness of
-all eight estimates, and requires finite HJ. Final zero estimates remain in
+Accordingly, Table 3 and Figures 4-5 use `common_sample_8`, check it against finiteness of
+all eight estimates, and require finite HJ. Final zero estimates remain in
 N, descriptive statistics, correlations and FNPE. Existing method-specific
 positive subsets for log errors remain unchanged. Missing component columns,
 missing/inconsistent flags or negative final spreads fail explicitly rather
 than silently reducing the comparison to four methods.
 
 The matched `panel.parquet` still retains Part B's four-method sample and now
-carries the component columns and `common_sample_8`. Figures 4-5 and the TAQ
-coverage denominator retain their previous sample and four lines. This keeps
-Table 3 completion separate from further empirical exhibit work.
+carries the component columns and `common_sample_8`. Table 3 and Figures 4-5
+select the same eight-method subset from it. Figures 4-5 still plot EDGE, AR,
+CS and ROLL; their correlations, window dates, Figure 4 minimum-stock count
+and Figure 5 size-decile assignments now use the shared eligible observations.
+The TAQ coverage denominator and saved four-method comparison retain the
+broader panel. This avoids changing the coverage diagnostic when a component
+is missing.
 
 ## Outputs
 
@@ -73,6 +78,10 @@ columns or alter manifests.
 
 ## Saved-data verification (December 8, 2026, Chicago)
 
+This section is a dated record, not a guarantee of future rerun values.
+Current sample counts are in `OUTPUT_DIR/crsp_taq/table3_sample_counts.csv`;
+current correlations are in `OUTPUT_DIR/crsp_taq/table3_<window>.csv`.
+
 The merge, reporting and update-validation entry points completed on the
 existing 2024 monthly partitions and HJ benchmark. Isolated ignored data/output
 roots preserved the previous run. Upstream validation JSONs were reused from
@@ -109,3 +118,44 @@ The 1993-2003 TAQ gap, Table 4 production, Roll discrepancies and the
 Appendix I.4 error-convention investigation remain outside this change.
 Completing eight rows on our available sample is not a claim of exact
 full-sample numerical replication.
+
+## Review follow-up (December 9, 2026, Chicago)
+
+Integrated main through `c40d952` (including #35 and #37), retaining #37's
+dated run records and generated-results wording. Resolved the Table 3 update
+document conflict, corrected the citations to the published JFE numbering,
+and updated the ChartBook dictionaries and registrations for the eight-method
+table, four-method audit tables and sample counts.
+
+Figures 4-5 now use the same eligible stock-months as Table 3, retaining their
+four plotted methods. The regression fixture contains a core-valid stock-month
+with missing OHL and an extreme EDGE value: both figures must exclude it. A
+second test verifies that Figure 4's 30-stock minimum is applied after component
+exclusion (30 core-valid stocks minus one missing component leaves 29).
+
+Verification in the existing local environment:
+
+- Targeted Table 3/TAQ suite: **50 passed, 1 WRDS test deselected**.
+- Full non-WRDS suite: **287 passed, 188 skipped, 1 deselected**. Skipped
+  checks are not claimed as verified; this local environment lacks optional
+  reference dependencies and the default output directory lacks built exhibits.
+- Ruff passes. The ChartBook TOML parses and the added dictionary paths exist.
+- Reran `merge_crsp_taq.py`, `analyze_crsp_taq.py` and
+  `validate_table3_update.py` from the saved monthly estimates and HJ benchmark
+  in ignored `_data/table3_review` / `_output/table3_review` directories.
+  Reused the earlier upstream validation JSONs; no extraction or monthly
+  estimation was rerun. The matched panel is identical, all **14 Table 3 /
+  Figure 4-5 CSVs** are byte-identical to the previous run, and the update
+  validator passes. Figure captions now state the shared sample.
+- Sample counts remain 874,583 / 148,536 / 1,023,119 for paper / post-paper /
+  extended windows, with zero additional component exclusions. These are
+  observations from this dated run, not fixed expectations for new WRDS data.
+
+Environment: Python 3.12.15; numpy 2.5.3, pandas 2.2.3, scipy 1.18.1, pyarrow 23.0.1, pytest 9.1.1. This is **not** the
+new locked environment. An isolated `uv sync --locked` attempt could not find
+Python 3.14.10 in installed interpreters or the installed uv download catalog;
+the attempt to obtain a newer uv also failed. Therefore the Python 3.14.10
+locked-environment run and the full ChartBook build remain unverified locally.
+After syncing this branch, run `uv sync --locked` with current uv and rerun the
+three entry points above using the same cached inputs; record the result
+before treating the environment follow-up as complete.

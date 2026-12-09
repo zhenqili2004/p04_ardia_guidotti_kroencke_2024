@@ -7,9 +7,9 @@ teammate guide. This appendix records implementation and test details.
 For confirmed differences in the original formula functions and the choices
 used in Part B, see [ESTIMATOR_DECISIONS.md](ESTIMATOR_DECISIONS.md).
 
-The latest saved-panel validation includes the **2022–2024 update**: all
-**1,862,554 stock-months across 380 months** passed. The 344-month results
-below are historical paper-window runs; see the final section for the update.
+A run's validation result is in `_output/crsp_monthly/validation.json`. The
+344-month results below are dated paper-window runs; the final section records
+the December 2026 run of the 2022–2024 update.
 
 ## Python production code and Part A integration
 
@@ -40,8 +40,8 @@ Unmodified author R functions and MIT license are stored in
 document the synthetic fixtures.
 R is a test oracle, not a production dependency.
 
-The original four-method checks comprised (the component verification is
-recorded separately below):
+The original four-method checks, in the November 24, 2026 paper-window run,
+comprised (the component verification is recorded separately below):
 
 - **24 focused tests:** 12 daily-data tests, seven estimator tests and five
   monthly-pipeline tests. Cases cover history, invalid prices, missing opens,
@@ -61,8 +61,7 @@ synthetic EDGE case is ill-conditioned under square-root conversion; its
 underlying squared moment is checked against zero at 1e-17 instead. These
 choices were fixed during synthetic testing before the empirical comparison.
 Offline tests use saved synthetic reference values and require neither R nor
-Python `bidask`. Python `bidask` was absent from the `finm` environment; existing
-Part A package tests were not counted as passed.
+Python `bidask`.
 
 ```bash
 # Offline focused tests; no WRDS access or price-panel download.
@@ -82,18 +81,19 @@ in `r_validation.json` with the monthly provenance fingerprint.
 These comparisons use the common-sample intersections specified in CRSP_DATA.md.
 They are differences between conventions, not errors relative to TAQ.
 
-| EDGE alternative versus baseline | Observed difference |
+| EDGE alternative versus baseline | Difference in the November 24, 2026 paper-window run |
 |---|---|
 | Raw prices | 0.55% of paired months change above threshold; mean increase 0.55 bp |
 | Prior-month lags | 76.12% change; median absolute difference 4.01 bp |
 | Exclude moments across missing sessions | 14.23% change; 95th percentile absolute difference 48.46 bp |
 | Modulus instead of final zero truncation | 25.88% change; mean increase 33.66 bp |
 
-Tail differences remain uncapped in `sensitivity_comparison.csv`. A local Apple
+A run's current differences, with uncapped tails, are in
+`_output/crsp_monthly/sensitivity_comparison.csv`. A local Apple
 split check (PERMNO 14593, August 28–31, 2020) confirmed dividing by CFACPR gave
 about $124.81 before and $129.04 after the factor changed from four to one.
 This checks adjustment direction for that case; it is not external validation
-or an explanation of the 11 securities with zero factors.
+or an explanation of the securities with zero factors.
 
 ## PR #3 review revision
 
@@ -109,7 +109,7 @@ The branch incorporates merged main changes, including CI on every push/PR and
 the explicit Ruff rule set. Empirical formulas and Part C's consumed column
 names are unchanged. Part C (#4) and current main (including #10's EDGE-moments
 refactor) are now integrated into this branch. The review response and remaining
-follow-ups are recorded in [docs_src/PR3_REVIEW.md](docs_src/PR3_REVIEW.md).
+follow-ups were recorded on [PR #3](https://github.com/zhenqili2004/p04_ardia_guidotti_kroencke_2024/pull/3).
 ChartBook registration and the larger estimator changes remain separate.
 
 December 2 integrated-branch verification (including merged Part C and EDGE
@@ -154,7 +154,7 @@ Requiring all eight does not reduce the four-method sample in this saved run:
 baseline **1,688,307**, raw **1,689,311**, boundary **1,693,080**, gap **1,657,059**.
 Availability above is method-specific; it is not the common Table 3 sample.
 
-The 24 new component tests cover hand-derived moments, 12 synthetic author-R
+The component tests cover hand-derived moments, 12 synthetic author-R
 cases, missing opens, component-specific zero denominators, complete-data
 agreement with Part A's moment series, gaps, boundary ownership, padding,
 split adjustment, invalid factors, unavailable months and Parquet persistence.
@@ -163,7 +163,7 @@ use `atol=1e-12, rtol=1e-10` away from numerical zero. A separate hand-derived
 CHLO test checks the missing-open correction that a simple average of
 demeaned per-period terms would lose.
 
-Verification on the component branch:
+Verification on the component branch (December 6, 2026):
 
 - `pytest -m 'not wrds' -q`: **219 passed, one WRDS test deselected**. The
   existing TAQ timedelta deprecation warning remains. Ruff and diff checks pass.
@@ -176,14 +176,13 @@ Verification on the component branch:
   available under the original four-method baseline; synthetic fixtures test
   additional failure/availability cases. It is not a full-panel R comparison.
 
-Local execution used the existing `finm` Python 3.12.15, NumPy 2.5.3,
-pandas 2.2.3 and pytest 9.1.1; `bidask` 2.1.0 and Ruff 0.15.2 came from the
-existing temporary validation directory. This is not a reproduction of the
-pinned project environment (NumPy 1.26.4 / pytest 8.3.3); dependency files were
-not changed. Empirical Parquet/CSV/PDF outputs remain ignored and local.
+Local execution used a local environment, not the project's pinned one;
+dependency files were not changed. Empirical Parquet/CSV/PDF outputs remain ignored and local.
 
 ## Update through December 2024: PR #27
 
+Recorded run (December 2026; current values are in `validation.json`,
+`_output/crsp_taq/sample_counts.csv` and `update_validation.json`).
 The real-data `table3_update` run completed with **1,862,554 CRSP stock-months**
 over **380 months**, May 1993–December 2024. All saved-panel checks passed,
 including the eight methods under all four variants, with no missing or

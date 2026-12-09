@@ -22,8 +22,9 @@ files are the course's finite-sample experiment.
 spread 1%, and the `prob` value of that frequency; then applies each of
 the four estimators with the paper's conventions (Eq. 26 zero-floor
 applied to EDGE and CS via `paper_spread`; CS uses the overnight
-adjustment). Built by `doit figure2`. Two runs of the same commit give
-the same table (seed is pinned to 2024).
+adjustment). Built by `doit figure2`. Two runs of the same commit in
+the locked software environment give the same table (seed is pinned to
+2024).
 
 **Grain.** One row per (prob, estimator). The `estimate` and
 `true_spread` columns are in **proportion** (0.01 = 1%); `bias_pct` is

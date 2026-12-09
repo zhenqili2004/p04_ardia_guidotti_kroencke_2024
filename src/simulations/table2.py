@@ -22,9 +22,9 @@ The eight estimators are:
 
 Scale
 -----
-Default scale is ``TRIALS_DEFAULT`` (2,000 trials per cell, about forty
-seconds locally). ``--full`` runs ``TRIALS_FULL`` (10,000, the paper's
-number, about ten minutes). Both are defined in ``paper_values.py``.
+Default scale is ``TRIALS_DEFAULT`` (2,000 trials per cell). ``--full``
+runs ``TRIALS_FULL`` (10,000, the paper's number). Both are defined in
+``paper_values.py``.
 
 ``task_run_pytest`` depends on ``table2.csv`` so the test fixture in
 ``test_table2.py`` compares the published CSV — not a separate Monte
@@ -271,8 +271,8 @@ def format_latex(
     The caption's qualitative claims are drawn from Table 2 itself:
     EDGE tracks the true spread closely across both panels; CS is
     severely downward biased under infrequent trading; finite-sample
-    bias remains at the smallest spread, in both directions (EDGE sits
-    below S at S=0.5% Panel A; Roll sits far above). The earlier
+    bias remains at the smallest spread, and the caption states from
+    the data on which side of S each quoted estimate falls. The earlier
     "every estimator biased up at S=0.5%" claim was wrong (Weijie's
     PR #19 review): zero-truncation adds upward pressure but does not
     always dominate finite-sample noise.
@@ -313,6 +313,11 @@ def format_latex(
     roll_a_half = _mean("A", 0.005, "Roll")
     cs_b_half = _mean("B", 0.005, "CS")
 
+    def _side(mean_pct: float, true_pct: float = 0.5) -> str:
+        """Which side of the true S=0.5% a caption value falls on, at 2 dp."""
+        shown = round(mean_pct, 2)
+        return "below" if shown < true_pct else "above" if shown > true_pct else "at"
+
     lines = [
         r"\begin{table}",
         r"\centering",
@@ -324,10 +329,11 @@ def format_latex(
         r"simulated months of 21 daily bars $\times$ 390 minute slots, "
         r"daily volatility 3\%. EDGE tracks the true spread $S$ closely in "
         r"both panels. CS is severely downward biased under infrequent "
-        r"trading, and finite-sample bias remains at $S=0.5\%$ in both "
-        f"directions (at $S=0.5\\%$, EDGE averages {edge_a_half:.2f}\\% in "
-        f"Panel A and Roll {roll_a_half:.2f}\\%; CS reports "
-        f"{cs_b_half:.2f}\\% in Panel B). {pass_str}.}}",
+        r"trading, and finite-sample bias remains at $S=0.5\%$ "
+        f"(EDGE averages {edge_a_half:.2f}\\% in Panel A, {_side(edge_a_half)} "
+        f"the true 0.50\\%, and Roll {roll_a_half:.2f}\\%, "
+        f"{_side(roll_a_half)} it; CS reports {cs_b_half:.2f}\\% in "
+        f"Panel B). {pass_str}.}}",
         r"\label{tab:table2_reproduction}",
         r"\begin{tabular}{l l " + " ".join(["r"] * len(TABLE2_ESTIMATORS)) + "}",
         r"\toprule",
@@ -360,8 +366,7 @@ def main() -> None:
         action="store_true",
         help=(
             "Run with the paper's trial count "
-            f"({TRIALS_FULL:,}; ~10 min). Default is {TRIALS_DEFAULT:,} "
-            "(~40 s)."
+            f"({TRIALS_FULL:,}). Default is {TRIALS_DEFAULT:,}."
         ),
     )
     parser.add_argument(
@@ -375,8 +380,7 @@ def main() -> None:
 
     print(
         f"Reproducing Table 2 with {n_trials:,} trials per cell "
-        f"(10 cells, 8 estimators). This takes about "
-        f"{int(n_trials / 1000)} minute(s) on the finm env."
+        f"(10 cells, 8 estimators)."
     )
     results = run_table2(n_trials=n_trials, seed=args.seed)
     results.to_csv(output_dir / "table2.csv", index=False)

@@ -80,7 +80,7 @@ SPREADS = (0.005, 0.01, 0.03, 0.05, 0.08)  # columns S in the paper
 # Trial counts. Collapsed from cf4f2bf's (TRIALS_DEFAULT=1_000,
 # TRIALS_FAST=2_000) into one shared default, so published CSV and test
 # assert on the same numbers.
-TRIALS_FULL = 10_000      # The paper's number, ~10 min on the finm env.
+TRIALS_FULL = 10_000      # The paper's number.
 TRIALS_DEFAULT = 2_000    # Shared by task_table2, pytest, and the report.
 
 # Pre-registered tolerances (unchanged from cf4f2bf). Names and values

@@ -39,8 +39,8 @@ Outputs (in ``_output/simulations/``)
 
 Run
 ---
-    python src/simulations/figure3.py           # TRIALS_DEFAULT = 2,000 (~30 s)
-    python src/simulations/figure3.py --full    # TRIALS_FULL   = 10,000 (~3-5 min)
+    python src/simulations/figure3.py           # TRIALS_DEFAULT = 2,000
+    python src/simulations/figure3.py --full    # TRIALS_FULL   = 10,000
 
 ``--full`` reproduces the paper's Figure 3 design exactly.
 """
@@ -230,8 +230,8 @@ def main() -> None:
         "--full",
         action="store_true",
         help=(
-            f"Run the paper's design ({TRIALS_FULL:,} trials per spread; "
-            f"~3-5 minutes). Default is {TRIALS_DEFAULT:,} (~30 seconds)."
+            f"Run the paper's design ({TRIALS_FULL:,} trials per spread). "
+            f"Default is {TRIALS_DEFAULT:,}."
         ),
     )
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
