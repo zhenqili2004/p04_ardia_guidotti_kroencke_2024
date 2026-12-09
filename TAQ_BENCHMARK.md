@@ -34,10 +34,10 @@ All spreads are proportions (`0.01 = 1%`), the same units as Part B.
 | Issue | Rule | Basis |
 |---|---|---|
 | **Start** | **October 2003** | Our WRDS subscription has Daily TAQ (`taqmsec`, from 2003-09-10) but not Monthly TAQ, which the paper uses for 1993–2003. We start at the first full Daily TAQ month and report the lost coverage rather than substitute another benchmark. |
-| **End** | `TAQ_BENCHMARK_END` = **December 2024**; exhibits split at `PAPER_SAMPLE_END` = December 2021 (§4) | December 2024 is the last month in both CRSP's legacy daily file (`crsp.dsf`, which Part B reads) and WRDS's CRSP–TAQ link. TAQ itself runs into 2026. Only months with a Part B estimate enter, so the effective end is the earlier of this and `CRSP_CORE_END`. |
+| **End** | `TAQ_BENCHMARK_END` = **December 2024**; exhibits split at `PAPER_SAMPLE_END` = December 2021 (§4) | As of the December 7, 2026 WRDS queries (TABLE3_UPDATE.md), December 2024 was the last month in both CRSP's legacy daily file (`crsp.dsf`, which Part B reads) and WRDS's CRSP–TAQ link, while TAQ itself ran into 2026. Only months with a Part B estimate enter, so the effective end is the earlier of this and `CRSP_CORE_END`. |
 | Daily spread | `effectivespread_percent_ave` (baseline); dollar- and share-weighted versions and time-weighted quoted spread kept as `hj_dw`, `hj_sw`, `qs` | Paper §5.1 does not name the weighting |
 | Matching | Same date, TAQ master CUSIP[:8] = CRSP historical CUSIP, TAQ symbol root = CRSP ticker, within Part B's inclusive identifier interval | Paper §5.1 |
-| Master gaps | WRDS's 2010 master lacks 138 trading days; on a day absent from the whole master, a symbol uses the nearest master date within 31 days (`nearest_master_date`, counted in `match_counts.csv`). The CRSP CUSIP + ticker check still applies | Keeps 2010 comparable to other years (without it, 2010 matched 0.74M vs ~1.6M symbol-days) |
+| Master gaps | In the November 2026 pull, WRDS's 2010 master lacked 138 trading days; on a day absent from the whole master, a symbol uses the nearest master date within 31 days (`nearest_master_date`, counted in `match_counts.csv`). The CRSP CUSIP + ticker check still applies | Keeps 2010 comparable to other years (without it, 2010 matched 0.74M vs ~1.6M symbol-days) |
 | Ambiguity | A symbol-day matching several PERMNOs, or a PERMNO-day matching several symbols, is dropped and counted | No guessing |
 | Monthly HJ | Each month, cap the pooled daily spreads at the 99.5th percentile (one-sided), then root mean square per stock | Paper §5.1 ("for each month, we winsorize ... and compute the root mean squared spread for each stock") |
 | Sample | Inner join with Part B on `(permno, month)`; keep finite HJ and Part B's `common_sample` | "Remove what TAQ does not have"; paper drops a stock-month for all estimators if any is missing |
@@ -91,17 +91,20 @@ Reports (`OUTPUT_DIR`):
 | WRDS link names the same PERMNO as our match, among matches the link covers | ≥ 99% |
 | Median HJ / quoted spread | ≤ 1 (effective spreads should not exceed quotes) |
 
-The link omits some security types and covers about 72% of our symbol-day
-matches; its coverage is reported (`link_coverage_%`), not counted as
+The link omits some security types and covers only part of our symbol-day
+matches; its coverage is reported (`link_coverage_%` in
+`_output/taq/validation.json`), not counted as
 disagreement. The first coded version divided by all our matches, which
 mismeasured agreement; the denominator was corrected after the first full run,
 with the threshold unchanged.
 
-In the completed October 2003–December 2024 run, the WRDS link covers **71.44%**
-of our matched symbol-days. The **99.9863%** PERMNO agreement is conditional on
-that covered subset; it is not independent verification of every match. CRSP
-common-sample stock-month coverage is **98.8033%**, and median HJ/quoted spread
-is **0.71346**. All three pre-specified validation checks pass.
+In the December 2026 October 2003–December 2024 run (TABLE3_UPDATE.md), the WRDS
+link covered **71.44%** of our matched symbol-days. The **99.9863%** PERMNO
+agreement is conditional on that covered subset; it is not independent
+verification of every match. CRSP common-sample stock-month coverage was
+**98.8033%**, and median HJ/quoted spread was **0.71346**. All three
+pre-specified validation checks passed. A rerun's values are in
+`_output/taq/validation.json`.
 
 `src/tests/test_taq_benchmark.py` covers matching, HJ, merging and metrics on
 hand-built data (runs in CI) and asserts `validation.json` when data exist.
