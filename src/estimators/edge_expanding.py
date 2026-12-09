@@ -7,8 +7,11 @@ over periods 1..t. It uses the window machinery of edge_rolling.py (see its
 docstring for how the window statistics are formed); an expanding window
 starts at bar 0, whose stored period is empty, so nothing is left out.
 
-The tests check every value against ``edge()`` on the same bars, and against
-the bidask package's ``edge_expanding`` (the oracle).
+The tests check every value against ``edge()`` on the same bars, which the
+bidask package's ``edge()`` (the oracle) checks in turn. They compare with
+bidask's own ``edge_expanding`` on complete data only: with missing prices,
+bidask's ``edge_expanding`` does not equal its ``edge()`` on the same bars,
+and this module follows ``edge()`` (src/tests/test_edge_vs_bidask.py).
 
 Provenance: first ported from bidask (7817065, credited in 8fbdb9b), now
 written from the paper's equations. bidask is (c) 2024 Emanuele Guidotti,

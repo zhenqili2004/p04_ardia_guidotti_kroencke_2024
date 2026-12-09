@@ -244,6 +244,10 @@ def _period_terms(open: _Vec, high: _Vec, low: _Vec, close: _Vec) -> _PeriodTerm
         complete=~np.isnan(o + h + l + h_prev + l_prev + c_prev),
     )
     # Entry 0 is not a period, even where a term (eta_0 - o_0) is computable.
+    # `terms` is a NamedTuple of NumPy arrays, so `x[:1] = np.nan` writes into
+    # those arrays in place; the tuple itself is unchanged. The last field,
+    # `complete`, is boolean and cannot hold NaN; it is already False at
+    # entry 0, because the lagged prices are NaN there.
     for x in terms[:-1]:
         x[:1] = np.nan
     return terms
@@ -296,9 +300,11 @@ def _undefined_moments(
         chl=nan.copy(),
         ohlc=nan.copy(),
         chlo=nan.copy(),
-        po=po,
-        pc=pc,
-        pt=pt,
+        # float() so the fields stay Python floats whatever the caller passes
+        # (today `_mean()` already returns one).
+        po=float(po),
+        pc=float(pc),
+        pt=float(pt),
         w1=np.nan,
         w2=np.nan,
         s2=np.nan,
