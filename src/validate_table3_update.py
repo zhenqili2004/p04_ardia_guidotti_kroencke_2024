@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from analyze_crsp_taq import METHODS, split_windows, window_table3
-from pull_crsp_daily import write_json
+from report_io import write_json
 from settings import (
     CRSP_CORE_END,
     PAPER_SAMPLE_END,
@@ -103,11 +103,12 @@ def update_caption(table):
         winners.append(f"{label}: {names}")
     first = table.iloc[0]
     start, end = pd.Timestamp(first.sample_start), pd.Timestamp(first.sample_end)
+    lead_count = "all four" if edge_leads == 4 else f"{edge_leads} of the four"
     return (
         f"From {start:%B %Y} through {end:%B %Y}, Table 3 evaluates "
         f"{int(first.n_stock_months):,} matched stock-months after the paper's "
         f"sample ends. Among the {len(estimates)} implemented Table 3 estimators, "
-        f"EDGE retains a lead or tie on {edge_leads} of the four comparison "
+        f"EDGE retains a lead or tie on {lead_count} comparison "
         "criteria (leaders: "
         + "; ".join(winners)
         + ")."

@@ -3,6 +3,8 @@
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
+import sys
 
 from doit.cmd_base import ModuleTaskLoader
 from doit.doit_cmd import DoitMain
@@ -128,6 +130,34 @@ def test_conclusion_reports_a_competitor_winning_and_ties(panel):
     assert "log-spread RMSE: AR/CS" in caption
 
 
+@pytest.mark.parametrize("edge_leads", [0, 2, 4])
+def test_conclusion_uses_all_only_when_edge_leads_every_metric(panel, edge_leads):
+    table = tables(panel)["post_paper"]
+    metrics = ["CorP (%)", "CorS (%)", "MAPE (%)", "RMSE"]
+    table.loc[table.Estimator != "HJ", metrics] = 50.0
+    for i, metric in enumerate(metrics):
+        # EDGE ties every retained metric; CS wins the remaining ones.
+        if i >= edge_leads:
+            table.loc[table.Estimator == "CS", metric] = 90.0 if i < 2 else 1.0
+    phrase = "all four" if edge_leads == 4 else f"{edge_leads} of the four"
+    assert f"on {phrase} comparison criteria" in update.update_caption(table)
+
+
+def test_update_validator_import_does_not_require_wrds_pull_module():
+    """Guard both direct and transitive imports through analyze_crsp_taq."""
+    src = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [sys.executable, "-c", (
+            "import sys; sys.path.insert(0, sys.argv[1]); "
+            "sys.modules['psycopg2'] = None; "
+            "sys.modules['pull_crsp_daily'] = None; "
+            "import validate_table3_update"
+        ), str(src)],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stderr
+
+
 def test_update_task_builds_and_gates_the_real_dependency_graph(tmp_path, monkeypatch):
     """Use actual task dependencies/targets; replace expensive actions only."""
     repo = Path(__file__).resolve().parents[2]
@@ -155,6 +185,8 @@ def test_update_task_builds_and_gates_the_real_dependency_graph(tmp_path, monkey
     pull = next(module.task_pull())
     assert pull["actions"][0][-2:] == ["--source", "legacy"]
     assert module.DATA_DIR / "crsp_daily/raw/daily_2024.parquet" in pull["targets"]
+    for definition in [module.task_crsp_taq_report(), module.task_table3_update()]:
+        assert "src/report_io.py" in definition["file_dep"]
 
     def task_pull():
         yield instrument("pull:crsp_daily", pull)

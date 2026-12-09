@@ -97,6 +97,12 @@ disagreement. The first coded version divided by all our matches, which
 mismeasured agreement; the denominator was corrected after the first full run,
 with the threshold unchanged.
 
+In the completed October 2003–December 2024 run, the WRDS link covers **71.44%**
+of our matched symbol-days. The **99.9863%** PERMNO agreement is conditional on
+that covered subset; it is not independent verification of every match. CRSP
+common-sample stock-month coverage is **98.8033%**, and median HJ/quoted spread
+is **0.71346**. All three pre-specified validation checks pass.
+
 `src/tests/test_taq_benchmark.py` covers matching, HJ, merging and metrics on
 hand-built data (runs in CI) and asserts `validation.json` when data exist.
 
@@ -126,6 +132,11 @@ locally, in a separate `DATA_DIR`. That endpoint is now committed, with a
 `table3_update` completion task; the figures below remain the teammate's
 recorded run, not a new run of that task. Re-pulling CRSP left every
 2003–2021 number unchanged: the paper-window table is identical to §7.
+
+A subsequent real-data execution of PR #27's `table3_update` task now also
+passes and reproduces the counts and rounded Table 3 results below. See
+[TABLE3_UPDATE.md](TABLE3_UPDATE.md#verified-real-data-execution) for its
+validation evidence and the corrected monthly-window check.
 
 | Check / result | Extended (Oct 2003 – Dec 2024) |
 |---|---|

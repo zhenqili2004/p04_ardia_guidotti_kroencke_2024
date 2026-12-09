@@ -702,7 +702,7 @@ def task_crsp_taq_report():
         "actions": [[sys.executable, "src/analyze_crsp_taq.py"]],
         "file_dep": [
             "src/analyze_crsp_taq.py",
-            "src/pull_crsp_daily.py",
+            "src/report_io.py",
             "src/settings.py",
             "src/simulations/paper_values_empirical.py",
             DATA_DIR / "crsp_taq" / "panel.parquet",
@@ -746,6 +746,7 @@ def task_table3_update():
         "file_dep": [
             "src/validate_table3_update.py",
             "src/analyze_crsp_taq.py",
+            "src/report_io.py",
             "src/settings.py",
             DATA_DIR / "crsp_taq/panel.parquet",
             OUTPUT_DIR / "crsp_monthly/validation.json",

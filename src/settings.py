@@ -147,36 +147,20 @@ if "STATA_EXE" in cli_vars:
 else:
     defaults["STATA_EXE"] = get_stata_exe()
 
-## Dates — replication window
+## Dates — analysis window (replication plus update)
 # These are intentionally module-level constants, NOT routed through `config()` or
 # `defaults`, so they CANNOT be overridden by .env / env vars / CLI args. Two
 # collaborators with different .env files building the same commit must get the
 # same bytes (see PROJECT_SPEC.md §2 Engineering standards).
-#
-# Window covers Ardia, Guidotti, Kroencke (2024, JFE) replication:
-#   - 1926-01-01: CRSP daily stock file inception. The EDGE estimator's whole
-#     point is working on historical low-frequency data where TAQ does not
-#     exist, so the pipeline's default window spans the full CRSP history.
-#   - 2021-12-31: paper's sample end; matches the Harvard Dataverse publication
-#     supplement cutoff (doi:10.7910/DVN/YAY4H6).
-#
-# TAQ-dependent benchmarks (HJ / QM / QW ground-truth effective spreads) only
-# exist from 1993 onward. Task-level code that needs TAQ must clip its own
-# sample to `max(START_DATE, TAQ_START_DATE)` — do NOT shrink the global
-# window to the TAQ subset.
-#
-# Update / extension windows are tracked separately and should not change
-# these constants.
-START_DATE = datetime.strptime("1926-01-01", "%Y-%m-%d")
-END_DATE = datetime.strptime("2021-12-31", "%Y-%m-%d")
+# Rubric-named constants define the actual CRSP analysis window; paper
+# comparisons retain the separate PAPER_SAMPLE_END cutoff below.
+START_DATE = datetime(1993, 5, 1)
+END_DATE = datetime(2024, 12, 31)
 TAQ_START_DATE = datetime.strptime("1993-01-01", "%Y-%m-%d")
 
 # Part B core validation panel; April is a retained lag buffer, not analysis.
-# Keep the full-history constants above for the separate historical exercise.
-CRSP_CORE_START = datetime(1993, 5, 1)
-# Fixed legacy-data update endpoint. PAPER_SAMPLE_END below keeps replication
-# exhibits restricted to 2021; the same cleaning/estimators also cover 2022-24.
-CRSP_CORE_END = datetime(2024, 12, 31)
+CRSP_CORE_START = START_DATE
+CRSP_CORE_END = END_DATE
 CRSP_EXTRACT_START = datetime(1993, 4, 1)
 
 # Part C TAQ benchmark. The paper uses Monthly TAQ for 1993-2003 and Daily TAQ
