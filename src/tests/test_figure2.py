@@ -7,9 +7,10 @@ estimate per (frequency, estimator) from one whole 210,000-bar series.
 Unlike Figure 3 (many months, mean/sd aggregation), there is no per-trial
 dispersion to pin here; the tests cover:
 
-- the design grid matches the paper (12 log-spaced trades-per-day points
-  with both endpoints 1 and 390; estimator set is exactly EDGE/AR/CS/Roll;
-  fixed 1% true spread);
+- the design grid spans the paper's range (our 12 log-spaced
+  trades-per-day points with both endpoints 1 and 390; the count is
+  ours, density chosen to match the paper's Figure 2 markers);
+  estimator set is exactly EDGE/AR/CS/Roll; fixed 1% true spread;
 - the per-series estimator wiring is sane on a small hand-made frame;
 - the summary shape is correct; and
 - EDGE's convention (paper Eq. 26 zero-floor) is applied through
@@ -57,8 +58,10 @@ _HAND_DF = pd.DataFrame({"Open": _O, "High": _H, "Low": _L, "Close": _C})
 # Design pins: grid shape matches the paper and Weijie's PR #13 review
 # ---------------------------------------------------------------------------
 def test_figure2_trades_per_day_grid_covers_1_to_390():
-    """Grid matches the paper's Figure 2 markers: 12 log-spaced points
-    from 1 to 390 trades/day inclusive (Ardia et al. 2024, p. 7).
+    """Our 12-point log-spaced grid, both endpoints 1 and 390 inclusive.
+
+    Density is chosen to match the marker density visible in the paper's
+    Figure 2 (Ardia et al. 2024, p. 7); the exact count of 12 is ours.
     """
     assert FIGURE2_TRADES_PER_DAY[0] == 1
     assert FIGURE2_TRADES_PER_DAY[-1] == 390

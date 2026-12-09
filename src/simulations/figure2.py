@@ -83,10 +83,10 @@ from simulations.simulator import simulate_ohlc
 
 DEFAULT_SEED = 2024
 
-# The paper's Figure 2 scans 12 log-spaced trades-per-day points from 1 to
-# 390 (both endpoints present). The intermediate grid is chosen to match
-# the marker density visible in the paper's Figure 2 (Ardia, Guidotti &
-# Kroencke 2024, p. 7).
+# Our 12-point log-spaced trades-per-day grid, from 1 to 390 (both
+# endpoints present). Point density is chosen to match the marker
+# density visible in the paper's Figure 2 (Ardia, Guidotti & Kroencke
+# 2024, p. 7); the exact count is ours, not a paper-stated value.
 FIGURE2_TRADES_PER_DAY = (1, 2, 3, 5, 7, 10, 15, 25, 50, 100, 200, 390)
 FIGURE2_PROBS = tuple(t / TICKS_PER_DAY for t in FIGURE2_TRADES_PER_DAY)
 
