@@ -135,8 +135,8 @@ exploration and before the final runs, which use new code and new seeds.
 doit extension_experiments extension_verdicts extension_exhibits run_notebooks
 ```
 
-This runs the Priority 1 experiments at the default scale (400 trials per cell; about 6 to 8 minutes on
-8 cores, roughly twice that on 4; it uses up to 8 worker processes), scores them against
+This runs the Priority 1 experiments at the default scale (400 trials per cell;
+it uses up to 8 worker processes), scores them against
 `src/extension/criteria.py`, draws the figures, tables and report macros, and executes the extension's
 notebook. Each step reruns only when its inputs change.
 Seeds are committed constants, so every run of the same commit gives the same numbers, whatever

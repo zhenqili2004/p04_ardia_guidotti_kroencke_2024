@@ -87,8 +87,8 @@ def results_and_tolerances() -> tuple[pd.DataFrame, float, float, int]:
     """Load the published Table 2 CSV and pick the matching tolerances.
 
     Build the CSV with ``python src/simulations/table2.py`` (default,
-    2,000 trials, ~40 s) or ``python src/simulations/table2.py --full``
-    (10,000 trials, ~10 min), or ``doit table2`` (invokes the default).
+    2,000 trials) or ``python src/simulations/table2.py --full``
+    (10,000 trials), or ``doit table2`` (invokes the default).
     """
     if not _TABLE2_CSV.exists():
         pytest.skip(

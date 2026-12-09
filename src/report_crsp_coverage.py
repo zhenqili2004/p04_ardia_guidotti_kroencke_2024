@@ -8,7 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from settings import config
+from settings import CRSP_CORE_END, CRSP_CORE_START, config
 
 
 def main():
@@ -35,7 +35,7 @@ def main():
     ax.set(
         ylabel="Number of securities",
         xlabel="Month",
-        title="CRSP input coverage, May 1993–December 2021",
+        title=f"CRSP input coverage, {CRSP_CORE_START:%B %Y}–{CRSP_CORE_END:%B %Y}",
     )
     ax.legend(frameon=False)
     fig.tight_layout()

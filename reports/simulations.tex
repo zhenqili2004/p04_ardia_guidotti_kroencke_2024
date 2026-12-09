@@ -29,7 +29,7 @@ drift apart across the two scripts.
 Each exhibit is built from \SimTrialsDefault{} simulated months by default,
 or \SimTrialsFull{} with \texttt{{-}{-}full} (the paper's own count), from
 a committed NumPy \texttt{default\_rng} seed. Two runs of the same commit
-give the same CSV.
+in the locked software environment give the same CSV.
 
 \subsection{Table 2: bias and dispersion at five spreads $\times$ two panels}
 
@@ -108,8 +108,7 @@ true \FigureTwoFixedSpreadPct\% at every one of the
 \FigureTwoCsEstimateAtOneTradePct\% through
 \FigureTwoCsZeroThroughTradesPerDay{} trades per day (Eq. 26's zero-floor
 on a non-informative two-day high-low product; the paper itself reports
-zero below \FigureTwoCsPaperZeroBelowTradesPerDay{} trades per day, so
-our floor extends a few points further); at
+zero below \FigureTwoCsPaperZeroBelowTradesPerDay{} trades per day); at
 \FigureTwoHundredTradesPerDay{} trades per day CS is
 \FigureTwoCsEstimateAtHundredTradesPct\% against the paper's
 \FigureTwoCsPaperEstimateAtHundredTradesPct\%, and reaches

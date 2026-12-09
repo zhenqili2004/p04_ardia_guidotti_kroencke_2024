@@ -29,19 +29,20 @@ Sample-window reality
 **Our WRDS subscription has Daily TAQ only (from 2003-09-10); the
 paper used Monthly TAQ for 1993-2003 and Daily TAQ from 2004.** Our
 "paper window" is therefore 2003-10 through 2021-12, which is a strict
-subset of the paper's 1993-05 through 2021-12 sample. Brendon's
-reconstruction on that window gives N = 874,583 stock-months (vs the
-paper's 1,637,621, a 47% reduction).
+subset of the paper's 1993-05 through 2021-12 sample, with far fewer
+stock-months than the paper's N = 1,637,621 (our count is in
+``_output/crsp_taq/summary.json``).
 
 As a consequence, the following paper numbers **cannot be numerically
 compared** against our output — not because of replication error, but
 because they are full-sample (1993-2021) statistics the subset can't
 reproduce:
 
-- **Entire Table 3.** Our EDGE Pearson with HJ on 2003-2021 is ~66.8%;
-  the paper's full-sample is 78.86%. The 1993-2003 subperiod had the
-  paper's highest correlations (80-90%), so chopping it off pulls the
-  full-sample mean down by ~12 pp.
+- **Entire Table 3.** Our EDGE Pearson with HJ on 2003-2021 is well below
+  the paper's full-sample 78.86% (see ``table3_paper_window.csv`` and
+  ``table3_diffs_paper_window.csv``). The 1993-2003 subperiod had the
+  paper's highest correlations (Table 4 Panel B), so leaving it out lowers
+  the full-sample figure.
 - **Entire Table 4 Panel C.** Size quintiles are sorted over the whole
   1993-2021 sample at the stock's last listing date; our universe has
   fewer stocks' last-listings in the TAQ-covered window, so the
@@ -60,8 +61,8 @@ What this file ordinally pins (``test_edge_dominance`` scope):
 - **Pearson / Spearman correlations only.** The paper's own text (p.
   10) says CS has "slightly lower MAPE and RMSE compared to EDGE in …
   recent periods … large stocks". Our 2003-2021 window IS the paper's
-  "recent periods"; Brendon's reconstruction confirms CS beats EDGE on
-  MAPE / RMSE / FNPE. So MAPE / RMSE / FNPE are NOT pinned as EDGE
+  "recent periods", where the ranking on MAPE / RMSE / FNPE can go either
+  way (see the Table 3 CSVs). So MAPE / RMSE / FNPE are NOT pinned as EDGE
   dominance claims. Pearson and Spearman are the robust claim.
 - **Available estimators only.** Part B's monthly pipeline produces
   EDGE / AR / CS / ROLL; it does not yet compute OHL / CHL / OHLC /

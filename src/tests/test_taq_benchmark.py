@@ -278,7 +278,7 @@ def test_validation_table_and_json_use_the_same_link_definitions():
 
     Earlier the per-year CSV divided same_permno by our_matches while the
     JSON aggregate divided by in_wrds_link, producing contradictory headline
-    numbers (~72% in the table, ~99.98% in the JSON). Hand-build three years
+    numbers, tens of percentage points apart. Hand-build three years
     where the aggregate link_agreement is 90 / 100 = 0.9 and link_coverage
     is 100 / 160 = 0.625, and assert that the table's weighted sums reproduce
     them exactly. If either function changes denominator unilaterally, this
@@ -543,7 +543,7 @@ class _Conn:
 def test_extract_writes_empty_link_year_but_rejects_other_empty_queries(tmp_path):
     names = ["date", "sym_root", "sym_suffix", "permno", "ncusip", "match_lvl"]
     path = tmp_path / "link_2025.parquet"
-    # WRDS's link ends in 2024: a 2025 link year is empty and must not stop the pull.
+    # A link year past WRDS's link coverage is empty and must not stop the pull.
     assert extract(_Conn([], names), "sql", (), path, allow_empty=True) == 0
     link = pd.read_parquet(path)
     assert link.empty and list(link.columns) == names

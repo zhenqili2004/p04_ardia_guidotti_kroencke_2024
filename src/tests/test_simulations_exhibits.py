@@ -119,7 +119,8 @@ def _figure2_rows() -> pd.DataFrame:
     Shaped to match the paper-aligned claims the macros encode:
     - EDGE is near the truth at every frequency (within 0.05pp);
     - CS is floored to zero through 15 trades/day, then rises;
-    - AR matches the paper's ~0.31% at 1 trade/day.
+    - AR is well below the truth at 1 trade/day (an illustrative value;
+      the paper gives no figure).
     """
     from simulations.figure2 import (  # noqa: PLC0415  (test-local)
         ESTIMATOR_CONVENTIONS,
@@ -141,7 +142,7 @@ def _figure2_rows() -> pd.DataFrame:
                 # Near the truth at every frequency (max abs err ~ 0.03pp).
                 est = FIGURE2_SPREAD + 0.0003
             elif name == "AR":
-                # Paper: ~0.31% at 1 trade/day, converges to 1% at the dense end.
+                # Illustrative: biased low at 1 trade/day, 1% elsewhere.
                 est = 0.0031 if tpd == 1 else FIGURE2_SPREAD
             elif name == "CS":
                 est = cs_by_tpd[tpd]
@@ -440,10 +441,9 @@ def test_report_claim_figure2_edge_unbiased_at_every_frequency():
     points of the true 1% at every frequency.' Paper (p. 6): EDGE
     ``produces unbiased estimates regardless of the number of trades''.
 
-    At the paper's 210,000-bar design, EDGE's absolute error stays within
-    0.1pp of 1% across all 12 frequencies (Jimmy's measurement over 3
-    seeds). A wider tolerance here would admit the 2,100-bar noise-driven
-    reading the previous prose contained.
+    The 0.1pp tolerance is a claim guard chosen during the PR #32 review,
+    after a run was seen. A wider tolerance would admit the noise-driven
+    reading that an earlier 2,100-bar version of the prose contained.
     """
     from simulations.figure2 import (  # noqa: PLC0415
         FIGURE2_SPREAD,
@@ -467,10 +467,9 @@ def test_report_claim_figure2_cs_floored_at_low_frequency():
     Paper (p. 6): CS ``returns an estimate of zero in the simulations
     that use less than ten trades per day''.
 
-    At the paper's design, CS is exactly zero at every trades-per-day
-    point at or below 10 (Jimmy's three-seed check extends the floor
-    through 15). Pinned here as ``<= 10'' to keep the claim verifiable
-    across small rerun variations above that cutoff.
+    Pinned at the paper's own cutoff (``<= 10'') so the claim stays
+    verifiable when the observed cutoff, which the prose quotes from a
+    macro, moves on a rerun.
     """
     cs = _figure2()[_figure2().estimator == "CS"].set_index("trades_per_day")
     for tpd in (1, 2, 3, 5, 7, 10):
@@ -502,14 +501,11 @@ def test_report_claim_figure2_ar_significantly_biased_at_low_frequency():
     """'AR is \\FigureTwoArEstimateAtOneTradePct\\% at
     \\FigureTwoTradesMin{} trade per day.' Paper (p. 6): AR ``is still
     significantly biased in the simulations that use only a few trades
-    per day''. The paper gives no exact figure; the 0.31% in our prose
-    is a macro drawn from the current CSV.
+    per day''. The paper gives no exact figure; our prose quotes the
+    value from a macro drawn from the current CSV.
 
     Pins the ``significantly biased'' claim without re-reading the
     macro: AR at 1 trade per day must be below half the true spread.
-    Holds at the paper's 210,000-bar design for all three seeds Jimmy
-    checked (2024, 11, 12), and for every 2,100-bar draw in Jimmy's
-    40-seed sweep where AR ranged 0.00% to 0.52% at this frequency.
     """
     from simulations.figure2 import FIGURE2_SPREAD  # noqa: PLC0415
     ar_at_one = _figure2()[
@@ -529,8 +525,8 @@ def test_report_claim_figure2_ar_near_truth_from_fifty_trades_per_day():
     / 50-trades-per-day values below are *our* thresholds, kept as
     ``AR_NEAR_TRUTH_THRESHOLD_PCT`` / ``AR_NEAR_TRUTH_FROM_TRADES_PER_DAY``
     in ``simulations.figure2`` so this test and ``make_macros.py`` read
-    from one source. Both held in Jimmy's three-seed 210,000-bar check
-    on PR #32 (seeds 2024, 11, 12).
+    from one source. They were chosen after a run was seen (PR #32
+    review), so they guard the report's wording.
     """
     from simulations.figure2 import (  # noqa: PLC0415
         AR_NEAR_TRUTH_FROM_TRADES_PER_DAY,
