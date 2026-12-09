@@ -18,7 +18,9 @@ define the CRSP analysis window; `CRSP_CORE_START`/`CRSP_CORE_END` alias them.
 The paper period remains fixed by `PAPER_SAMPLE_END = 2021-12-31`.
 `TAQ_BENCHMARK_END` is also committed at `2024-12-31`.
 The April 1993 lag buffer, May 1993 CRSP analysis start, cleaning rules, spread
-units, estimator conventions, and four-method common sample are unchanged.
+units and estimator conventions are unchanged. Table 3 now uses the eight-method
+common sample described in [TABLE3_EIGHT_ESTIMATORS.md](TABLE3_EIGHT_ESTIMATORS.md);
+the four-method baseline is saved separately.
 Part C's shorter start reflects unavailable Monthly TAQ access. Here
 `post_paper` means **after the paper's sample**, not after its 2024 publication.
 
@@ -30,9 +32,10 @@ The user's live queries on December 7, 2026 (Chicago time) returned
 Thus 2024 is the endpoint for this agreed legacy-data update, not a claim that
 all CRSP data end in 2024. CIZ migration and 2025 are outside this change.
 
-Part B also supplies OHL/CHL/OHLC/CHLO, but Part C does not yet include those
-rows. This period update retains the established four-estimator comparison;
-it does not claim eight-method Table 3 completeness.
+Table 3 now includes Part B's OHL/CHL/OHLC/CHLO estimates. All eight methods
+share one finite sample; the completion validator checks every row against
+that sample. Historical execution evidence below refers to the original
+four-method update; the eight-method follow-up is documented separately.
 
 ## Run from a clean clone
 
@@ -77,7 +80,7 @@ It does **not** require EDGE to win: the conclusion lists the observed leaders
 Existing zero-estimate exclusions from log errors and the appendix-methodology
 limitation remain as documented in TAQ_BENCHMARK.md.
 
-## Verified real-data execution
+## Historical four-method real-data execution
 
 The pipeline has now completed using the user's WRDS extraction in the
 separate directories above, on PR #27 base commit `3d024d3` plus the monthly

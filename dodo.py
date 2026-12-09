@@ -698,6 +698,7 @@ def task_crsp_taq_panel():
         "actions": [[sys.executable, "src/merge_crsp_taq.py"]],
         "file_dep": [
             "src/merge_crsp_taq.py",
+            "src/empirical_sample.py",
             "src/clean_crsp_daily.py",
             "src/settings.py",
             DATA_DIR / "taq" / "benchmark" / "hj_monthly.parquet",
@@ -719,6 +720,7 @@ def task_taq_validation():
         "file_dep": [
             "src/report_taq_validation.py",
             "src/merge_crsp_taq.py",
+            "src/empirical_sample.py",
             "src/pull_crsp_daily.py",
             "src/settings.py",
             DATA_DIR / "taq" / "benchmark" / "hj_monthly.parquet",
@@ -747,6 +749,7 @@ def task_crsp_taq_report():
         "actions": [[sys.executable, "src/analyze_crsp_taq.py"]],
         "file_dep": [
             "src/analyze_crsp_taq.py",
+            "src/empirical_sample.py",
             "src/report_io.py",
             "src/settings.py",
             "src/simulations/paper_values_empirical.py",
@@ -768,6 +771,9 @@ def task_crsp_taq_report():
                     f"fig5_size_decile_corr_{window}.csv"
                     for window in ["paper_window", "extended", "post_paper"]
                 ),
+                "table3_sample_counts.csv",
+                *(f"table3_four_method_{w}.csv"
+                  for w in ["paper_window", "extended", "post_paper"]),
                 "fig4.pdf",
                 "fig4_cross_sectional_corr.csv",
                 "fig4_caption.txt",
@@ -791,6 +797,7 @@ def task_table3_update():
         "file_dep": [
             "src/validate_table3_update.py",
             "src/analyze_crsp_taq.py",
+            "src/empirical_sample.py",
             "src/report_io.py",
             "src/settings.py",
             DATA_DIR / "crsp_taq/panel.parquet",

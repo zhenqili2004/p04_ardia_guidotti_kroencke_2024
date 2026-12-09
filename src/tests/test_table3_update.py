@@ -32,6 +32,9 @@ def panel():
                     ar=spread * 1.2,
                     cs=spread * 1.3,
                     roll=spread * 1.4,
+                    ohl=spread * 1.1, chl=spread * 1.2,
+                    ohlc=spread * 1.05, chlo=spread * 1.15,
+                    common_sample_8=True,
                 )
             )
     return pd.DataFrame(rows)
@@ -187,6 +190,8 @@ def test_update_task_builds_and_gates_the_real_dependency_graph(tmp_path, monkey
     assert module.DATA_DIR / "crsp_daily/raw/daily_2024.parquet" in pull["targets"]
     for definition in [module.task_crsp_taq_report(), module.task_table3_update()]:
         assert "src/report_io.py" in definition["file_dep"]
+    for name in ["crsp_taq_panel", "taq_validation", "crsp_taq_report", "table3_update"]:
+        assert "src/empirical_sample.py" in getattr(module, "task_" + name)()["file_dep"]
 
     def task_pull():
         yield instrument("pull:crsp_daily", pull)

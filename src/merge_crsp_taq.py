@@ -4,7 +4,9 @@ Only stock-months that TAQ covers are kept: an estimate without a benchmark
 cannot be evaluated. Following the paper (Section 5.1), a stock-month is also
 dropped for every estimator when any estimator is missing, which is Part B's
 ``common_sample`` flag. Each step's losses are written to a counts table so the
-sample can be traced from Part B's universe to Table 3.
+sample can be traced from Part B's universe to Table 3. The saved panel
+retains the core four-method sample and carries all component columns; Table 3
+uses ``common_sample_8`` as required by its caption (local paper PDF p. 43).
 """
 
 from pathlib import Path
@@ -13,16 +15,18 @@ import pandas as pd
 import pyarrow.parquet as pq
 
 from clean_crsp_daily import save_parquet
+from empirical_sample import TABLE3_METHODS, table3_sample
 from settings import CRSP_CORE_END, TAQ_BENCHMARK_END, TAQ_BENCHMARK_START, config
 
 METHODS = ["edge", "ar", "cs", "roll"]
 CRSP_COLUMNS = [
     "permno",
     "month",
-    *METHODS,
+    *TABLE3_METHODS,
     "edge_s2",
     "edge_abs",
     "common_sample",
+    "common_sample_8",
     "market_cap",
     "exchange_code",
     "n_hlc",
@@ -64,7 +68,11 @@ def merge_panel(crsp, hj):
     both = both.loc[both.hj.notna()]
     counts.append(("with a finite HJ benchmark", len(both)))
     panel = both.loc[both.common_sample.astype(bool)].reset_index(drop=True)
-    counts.append(("with all four estimators (final sample)", len(panel)))
+    counts.append(("with all four estimators (Figures 4-5 sample)", len(panel)))
+    # Preserve the four-method panel used by Figures 4-5 and coverage checks.
+    # Table 3 applies its stricter intersection downstream. Record the loss here.
+    eight = table3_sample(panel)
+    counts.append(("with all eight estimators (Table 3 sample)", len(eight)))
     table = pd.DataFrame(counts, columns=["step", "stock_months"])
     table["dropped"] = (-table.stock_months.diff()).fillna(0).astype(int)
     return panel, table

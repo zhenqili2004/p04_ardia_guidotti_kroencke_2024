@@ -63,12 +63,11 @@ What this file ordinally pins (``test_edge_dominance`` scope):
   "recent periods"; Brendon's reconstruction confirms CS beats EDGE on
   MAPE / RMSE / FNPE. So MAPE / RMSE / FNPE are NOT pinned as EDGE
   dominance claims. Pearson and Spearman are the robust claim.
-- **Available estimators only.** Part B's monthly pipeline produces
-  EDGE / AR / CS / ROLL; it does not yet compute OHL / CHL / OHLC /
-  CHLO. Ordinal claims therefore range over 4 estimators, not 8. If a
-  follow-up PR adds the DGE building blocks to Part B's monthly
-  estimation, the "argmax over 8" version of each claim is listed
-  below as a comment for easy promotion.
+- **Scope of the historical pins.** Part B produces all eight estimators,
+  and Table 3 now reports all eight on their shared finite sample (see
+  empirical_sample.TABLE3_METHODS). The historical Table 4 pins below still
+  cover EDGE / AR / CS / ROLL; extending those tests is separate work.
+  Figure 5 likewise retains its four-method decile comparison.
 
 Known expected failures (not replication bugs)
 ----------------------------------------------
@@ -100,8 +99,8 @@ derivation.
 # Column order as the paper prints them in Table 3 and Table 4.
 TABLE3_ESTIMATORS = ("EDGE", "OHLC", "CHLO", "OHL", "CHL", "AR", "CS", "ROLL")
 
-# Subset Part B's monthly pipeline actually produces. Ordinal claims and
-# pinned-cell tests range over this set, not the full 8.
+# Historical four-method empirical pins, retained for Table 4 compatibility.
+# Production Table 3 uses empirical_sample.TABLE3_METHODS (all eight).
 TABLE3_AVAILABLE_ESTIMATORS = ("EDGE", "AR", "CS", "ROLL")
 
 # Tolerance for the ONE panel that gets numerical pins (Table 4 Panel B
@@ -212,7 +211,6 @@ ORDINAL_CLAIMS = {
     # stocks):
     #   table3_edge_lowest_mape, table3_edge_lowest_rmse,
     #   table3_edge_lowest_fnpe
-    # When Part B's monthly pipeline adds OHL / CHL / OHLC / CHLO, the
-    # over-8 version of the Pearson / Spearman claims can be promoted
-    # by changing "_among_available" -> "_among_all_8".
+    # Table 3 now contains all eight methods. These historical four-method
+    # pins are kept distinct from the completed Table 3 reporting contract.
 }

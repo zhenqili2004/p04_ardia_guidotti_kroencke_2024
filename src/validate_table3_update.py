@@ -10,7 +10,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from analyze_crsp_taq import METHODS, split_windows, window_table3
+from analyze_crsp_taq import split_windows, window_table3
+from empirical_sample import TABLE3_METHODS as METHODS, table3_sample
 from report_io import write_json
 from settings import (
     CRSP_CORE_END,
@@ -32,6 +33,7 @@ def validate_update(panel, tables, taq_validation):
         raise ValueError("Duplicate PERMNO-month keys in the matched panel")
     if panel.month.isna().any() or not panel.month.dt.is_month_end.all():
         raise ValueError("Panel dates must be nonmissing calendar month-ends")
+    panel = table3_sample(panel)
     if not np.isfinite(panel[[*METHODS, "hj"]].to_numpy()).all():
         raise ValueError("The common sample contains nonfinite spreads")
     if (panel[[*METHODS, "hj"]] < 0).any().any():
