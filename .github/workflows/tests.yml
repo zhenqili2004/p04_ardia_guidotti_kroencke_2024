@@ -11,8 +11,15 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Linux and macOS (the grader's OS), so the locked environment and the
+    # pipeline are checked on both. fail-fast off: one OS failing should not
+    # cancel the other's run.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
 
     steps:
       - uses: actions/checkout@v4
