@@ -101,6 +101,8 @@ def test_monthly_loader_merge_and_report_use_components(tmp_path, monkeypatch, p
         panel[method] = panel[method] ** 1.2
     panel["ohlc"] = panel.hj
     panel["edge"] = panel.hj**2
+    # This excluded row would materially change both figures if it leaked in.
+    panel.loc[0, "edge"] = 1.0
     crsp = panel.drop(columns="hj")
     for year, frame in crsp.groupby(crsp.month.dt.year):
         frame.to_parquet(monthly / f"estimates_{year}.parquet")
@@ -112,12 +114,16 @@ def test_monthly_loader_merge_and_report_use_components(tmp_path, monkeypatch, p
         hj_dw=0.0, hj_sw=0.0, qs=0.0, n_taq_days=20, n_trades=100
     )
     merged, counts = merge_panel(loaded, hj)
-    assert len(merged) == 80  # Figures 4-5 keep the prior four-method sample.
+    assert len(merged) == 80  # Broader coverage/baseline panel is retained.
     assert counts.stock_months.iloc[-2:].tolist() == [80, 79]
     (data / "crsp_taq").mkdir()
     merged.to_parquet(data / "crsp_taq/panel.parquet")
     monkeypatch.setattr(
         analysis, "config", lambda k: {"DATA_DIR": data, "OUTPUT_DIR": out}[k]
+    )
+    (data / "crsp_daily/clean").mkdir(parents=True, exist_ok=True)
+    panel[["permno", "month", "market_cap"]].to_parquet(
+        data / "crsp_daily/clean/monthly_size.parquet"
     )
     analysis.main()
     report = out / "crsp_taq"
@@ -140,11 +146,46 @@ def test_monthly_loader_merge_and_report_use_components(tmp_path, monkeypatch, p
         assert "shared by all eight estimators" in caption
         assert "OHLC has the highest Pearson" in caption
         assert "OHLC" in (report / f"table3_{name}.tex").read_text()
-    # Existing figures still use only the four core methods and original sample.
+    # The figures plot four methods but require the same eight-method sample.
     actual = pd.read_csv(report / "fig4_cross_sectional_corr.csv", index_col="month")
-    expected = analysis.cross_sectional_corr(merged)
+    shared = table3_sample(merged)
+    expected = analysis.cross_sectional_corr(shared)
     assert list(actual.columns) == list(analysis.METHODS.values())
     np.testing.assert_allclose(actual.to_numpy(), expected.to_numpy())
+    assert not np.allclose(actual.to_numpy(), analysis.cross_sectional_corr(merged))
+    for name, sub in analysis.split_windows(shared).items():
+        actual5 = pd.read_csv(report / f"fig5_size_decile_corr_{name}.csv", index_col=0)
+        expected5 = analysis.decile_corr(sub.assign(
+            size_decile=analysis.size_deciles(sub, analysis.last_observed_size(panel, *analysis.window_bounds(name)))
+        ))
+        assert list(actual5.columns) == list(analysis.METHODS.values())
+        np.testing.assert_allclose(actual5.to_numpy(), expected5.to_numpy())
+    broader = analysis.split_windows(merged)["paper_window"]
+    broader = broader.assign(size_decile=analysis.size_deciles(
+        broader, analysis.last_observed_size(broader)
+    ))
+    actual5 = pd.read_csv(report / "fig5_size_decile_corr_paper_window.csv", index_col=0)
+    assert not np.allclose(actual5.to_numpy(), analysis.decile_corr(broader))
+
+
+def test_figure4_minimum_stock_count_is_after_component_exclusion(
+    tmp_path, monkeypatch, panel
+):
+    # Thirty core-valid stocks become 29 when a component is missing; that
+    # month must disappear from Figure 4, while the later month remains.
+    panel = panel.loc[panel.permno < 30].copy()
+    panel.loc[panel.index[0], ["ohl", "common_sample_8"]] = [np.nan, False]
+    data, out = tmp_path / "data", tmp_path / "output"
+    (data / "crsp_taq").mkdir(parents=True)
+    panel.to_parquet(data / "crsp_taq/panel.parquet")
+    monkeypatch.setattr(analysis, "config", lambda k: {"DATA_DIR": data, "OUTPUT_DIR": out}[k])
+    (data / "crsp_daily/clean").mkdir(parents=True, exist_ok=True)
+    panel[["permno", "month", "market_cap"]].to_parquet(
+        data / "crsp_daily/clean/monthly_size.parquet"
+    )
+    analysis.main()
+    corr = pd.read_csv(out / "crsp_taq/fig4_cross_sectional_corr.csv")
+    assert corr.month.tolist() == ["2022-01-31"]
 
 
 def test_update_validator_uses_eight_method_subset(monkeypatch, panel):

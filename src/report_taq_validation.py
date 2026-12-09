@@ -27,6 +27,7 @@ import pandas as pd  # noqa: E402
 
 from merge_crsp_taq import load_crsp_months  # noqa: E402
 from pull_crsp_daily import write_json  # noqa: E402
+from report_io import write_chart_html  # noqa: E402
 from settings import config  # noqa: E402
 
 MIN_COVERAGE = 0.95
@@ -73,7 +74,7 @@ def build_validation_table(
     same definition (``link_metrics`` above). An earlier version used
     ``our_matches`` as the denominator, which conflated agreement with the
     link's coverage of our matches and made the yearly table disagree with
-    the aggregate by ~28 points. ``link_coverage_%`` reports that coverage
+    the aggregate by tens of percentage points. ``link_coverage_%`` reports that coverage
     separately, as TAQ_BENCHMARK.md §5 promises.
     """
     table = (
@@ -132,6 +133,7 @@ def main():
     ax.legend(loc="lower left", frameon=False)
     fig.tight_layout()
     fig.savefig(report / "coverage.pdf")
+    write_chart_html(fig, report / "coverage.html")
     plt.close(fig)
     (report / "coverage_caption.txt").write_text(
         f"Part B stock-months with all four estimators and the subset matched to "

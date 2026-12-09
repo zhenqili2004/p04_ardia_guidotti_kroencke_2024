@@ -1,7 +1,9 @@
-"""Table 3's eight-method common sample (paper Table 3 caption, PDF p. 43).
+"""Eight-method sample for Table 3 and Figures 4-5 (AGK, JFE 2024).
 
-Keep the core four-method panel for Figures 4-5 and coverage diagnostics.
-Table 3 uses the intersection of all eight finite estimates, including zeros.
+The published captions (Table 3/Figure 4 p. 10; Figure 5 p. 11) require the
+intersection of all eight finite estimates, including zeros; see also Section
+5.1 and https://doi.org/10.1016/j.jfineco.2024.103916. The saved four-method
+panel remains available for coverage diagnostics and the historical baseline.
 """
 
 import numpy as np

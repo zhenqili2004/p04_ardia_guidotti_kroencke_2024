@@ -1,6 +1,6 @@
 """Produce Table 4 panels A-E from the eight-estimator CRSP-TAQ sample.
 
-Source: paper Table 4 caption (local SSRN PDF p. 44), and Section 4.5.
+Source: published JFE Table 4 caption (p. 12), and Section 5.5.
 Correlations pool stock-months within groups; they are not averages of individual
 stock correlations. Group assignments use only observations inside each window.
 """
@@ -11,13 +11,11 @@ import numpy as np
 import pandas as pd
 
 from analyze_crsp_taq import split_windows
+from empirical_groups import last_observed_size, quantile_groups, window_bounds
 from empirical_sample import TABLE3_METHODS, table3_sample
 from report_io import write_json
 from settings import (
-    CRSP_CORE_END,
     PAPER_SAMPLE_END,
-    TAQ_BENCHMARK_END,
-    TAQ_BENCHMARK_START,
     config,
 )
 from simulations.paper_values_empirical import (
@@ -48,32 +46,9 @@ KEYS = {
 EXCHANGES = {1: "NYSE", 2: "AMEX", 3: "NASDAQ"}
 
 
-def window_bounds(window):
-    end = pd.Timestamp(min(CRSP_CORE_END, TAQ_BENCHMARK_END))
-    split = pd.Timestamp(PAPER_SAMPLE_END)
-    return {
-        "paper_window": (pd.Timestamp(TAQ_BENCHMARK_START), split),
-        "extended": (pd.Timestamp(TAQ_BENCHMARK_START), end),
-        "post_paper": ((split.to_period("M") + 1).start_time, end),
-    }[window]
-
-
 def quintiles(values):
-    """Equal-stock quintile cutoffs; ties stay together in the lower bucket.
-
-    The paper does not specify ties. Do not assign identical values to different
-    groups based on row order or PERMNO. Empty buckets are reported explicitly.
-    """
-    good = values.where(np.isfinite(values)).dropna()
-    out = pd.Series(pd.NA, index=values.index, dtype="Int64")
-    cuts = (
-        good.quantile([0.2, 0.4, 0.6, 0.8]).to_numpy()
-        if len(good)
-        else np.full(4, np.nan)
-    )
-    if len(good):
-        out.loc[good.index] = np.searchsorted(cuts, good.to_numpy(), side="left") + 1
-    return out, cuts
+    """Five shared quantile groups; ties remain together in the lower bucket."""
+    return quantile_groups(values, 5)
 
 
 def stock_groups(panel, monthly_size, start, end):
@@ -85,15 +60,7 @@ def stock_groups(panel, monthly_size, start, end):
     preserving daily weights rather than averaging monthly averages.
     """
     stocks = pd.Index(sorted(panel.permno.unique()), name="permno")
-    size = monthly_size.loc[monthly_size.month.between(start, end)]
-    if size.duplicated(["permno", "month"]).any():
-        raise ValueError("Duplicate PERMNO-month in monthly size inputs")
-    last = (
-        size.sort_values(["permno", "month"])
-        .groupby("permno")
-        .tail(1)
-        .set_index("permno")
-    )
+    last = last_observed_size(monthly_size, start, end).set_index("permno")
     members = pd.DataFrame(index=stocks)
     members["last_cap_month"] = last.month.reindex(stocks)
     members["market_cap"] = last.market_cap.reindex(stocks)

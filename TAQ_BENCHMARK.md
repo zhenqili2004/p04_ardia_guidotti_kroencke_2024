@@ -35,15 +35,15 @@ All spreads are proportions (`0.01 = 1%`), the same units as Part B.
 | Issue | Rule | Basis |
 |---|---|---|
 | **Start** | **October 2003** | Our WRDS subscription has Daily TAQ (`taqmsec`, from 2003-09-10) but not Monthly TAQ, which the paper uses for 1993–2003. We start at the first full Daily TAQ month and report the lost coverage rather than substitute another benchmark. |
-| **End** | `TAQ_BENCHMARK_END` = **December 2024**; exhibits split at `PAPER_SAMPLE_END` = December 2021 (§4) | December 2024 is the last month in both CRSP's legacy daily file (`crsp.dsf`, which Part B reads) and WRDS's CRSP–TAQ link. TAQ itself runs into 2026. Only months with a Part B estimate enter, so the effective end is the earlier of this and `CRSP_CORE_END`. |
+| **End** | `TAQ_BENCHMARK_END` = **December 2024**; exhibits split at `PAPER_SAMPLE_END` = December 2021 (§4) | As of the December 7, 2026 WRDS queries (TABLE3_UPDATE.md), December 2024 was the last month in both CRSP's legacy daily file (`crsp.dsf`, which Part B reads) and WRDS's CRSP–TAQ link, while TAQ itself ran into 2026. Only months with a Part B estimate enter, so the effective end is the earlier of this and `CRSP_CORE_END`. |
 | Daily spread | `effectivespread_percent_ave` (baseline); dollar- and share-weighted versions and time-weighted quoted spread kept as `hj_dw`, `hj_sw`, `qs` | Paper §5.1 does not name the weighting |
 | Matching | Same date, TAQ master CUSIP[:8] = CRSP historical CUSIP, TAQ symbol root = CRSP ticker, within Part B's inclusive identifier interval | Paper §5.1 |
-| Master gaps | WRDS's 2010 master lacks 138 trading days; on a day absent from the whole master, a symbol uses the nearest master date within 31 days (`nearest_master_date`, counted in `match_counts.csv`). The CRSP CUSIP + ticker check still applies | Keeps 2010 comparable to other years (without it, 2010 matched 0.74M vs ~1.6M symbol-days) |
+| Master gaps | In the November 2026 pull, WRDS's 2010 master lacked 138 trading days; on a day absent from the whole master, a symbol uses the nearest master date within 31 days (`nearest_master_date`, counted in `match_counts.csv`). The CRSP CUSIP + ticker check still applies | Keeps 2010 comparable to other years (without it, 2010 matched 0.74M vs ~1.6M symbol-days) |
 | Ambiguity | A symbol-day matching several PERMNOs, or a PERMNO-day matching several symbols, is dropped and counted | No guessing |
 | Monthly HJ | Each month, cap the pooled daily spreads at the 99.5th percentile (one-sided), then root mean square per stock | Paper §5.1 ("for each month, we winsorize ... and compute the root mean squared spread for each stock") |
-| Sample | Inner join on `(permno, month)`. The saved panel retains the four-method `common_sample`; Table 3 selects `common_sample_8` and finite HJ, including zero estimates | Table 3 caption (local SSRN PDF p. 43) explicitly drops the stock-month for every estimator if any is missing; all eight rows have identical N |
+| Sample | Inner join on `(permno, month)`. The saved panel retains the four-method `common_sample`; Table 3 and Figures 4-5 select `common_sample_8` and finite HJ, including zero estimates | JFE Table 3/Figure 4 captions (p. 10) and Figure 5 caption (p. 11) explicitly drop the stock-month for every estimator if any is missing; all eight rows have identical N |
 | MAPE / RMSE | On log spreads: MAPE = mean \|log Ŝ − log S\| / \|log S\|, RMSE = √mean(log Ŝ − log S)²; months with a zero estimate are excluded (log undefined) | Paper cites Internet Appendix I.4, which we do not have; FNPE reports the excluded share |
-| Size deciles (Fig. 5) | Within each window, rank stocks by market cap in their last month in that window's sample | Paper Table 4 note ("market capitalization at the last observed period for each individual stock"); per window, so the paper-window ranks don't use later market caps |
+| Size deciles (Fig. 5) | Shared with Table 4: final CRSP month within the window, including unmatched months; missing final size excluded without backfill; ties kept together | JFE Figure 5/Table 4 captions (pp. 11-12); per window, so the paper-window ranks don't use later market caps |
 
 Table 3 reports EDGE, OHLC, CHLO, OHL, CHL, AR, CS and ROLL in paper order,
 plus HJ. Component columns come directly from Part B's adjusted monthly
@@ -51,7 +51,8 @@ estimates; the reporting layer does not recalculate or average them. Missing
 component columns or an inconsistent `common_sample_8` flag fail with a clear
 error rather than silently reducing the comparison to four estimators.
 
-Figures 4-5 and TAQ coverage retain their established four-method sample.
+Figures 4-5 use the same eight-method sample and retain four plotted lines.
+TAQ coverage retains its established four-method denominator.
 `table3_four_method_<window>.csv` preserves the prior Table 3 comparison;
 `table3_sample_counts.csv` records four-method N, eight-method N and the
 component-related loss for each window. Method-specific positive subsets for
@@ -107,17 +108,20 @@ Reports (`OUTPUT_DIR`):
 | WRDS link names the same PERMNO as our match, among matches the link covers | ≥ 99% |
 | Median HJ / quoted spread | ≤ 1 (effective spreads should not exceed quotes) |
 
-The link omits some security types and covers about 72% of our symbol-day
-matches; its coverage is reported (`link_coverage_%`), not counted as
+The link omits some security types and covers only part of our symbol-day
+matches; its coverage is reported (`link_coverage_%` in
+`_output/taq/validation.json`), not counted as
 disagreement. The first coded version divided by all our matches, which
 mismeasured agreement; the denominator was corrected after the first full run,
 with the threshold unchanged.
 
-In the completed October 2003–December 2024 run, the WRDS link covers **71.44%**
-of our matched symbol-days. The **99.9863%** PERMNO agreement is conditional on
-that covered subset; it is not independent verification of every match. CRSP
-common-sample stock-month coverage is **98.8033%**, and median HJ/quoted spread
-is **0.71346**. All three pre-specified validation checks pass.
+In the December 2026 October 2003–December 2024 run (TABLE3_UPDATE.md), the WRDS
+link covered **71.44%** of our matched symbol-days. The **99.9863%** PERMNO
+agreement is conditional on that covered subset; it is not independent
+verification of every match. CRSP common-sample stock-month coverage was
+**98.8033%**, and median HJ/quoted spread was **0.71346**. All three
+pre-specified validation checks passed. A rerun's values are in
+`_output/taq/validation.json`.
 
 `src/tests/test_taq_benchmark.py` covers matching, HJ, merging and metrics on
 hand-built data (runs in CI) and asserts `validation.json` when data exist.
@@ -179,21 +183,21 @@ lowest fraction of zero estimates (32.4% vs EDGE's 33.8%).
 
 - No 1993–2003 benchmark (see Window), so Table 3 covers a shorter, more
   recent and more liquid sample than the paper's 1,637,621 stock-months.
-- Part B now supplies OHL, CHL, OHLC and CHLO, but Part C's merge/report still
-  selects four estimators. Adding the component rows remains separate work.
+- Table 3 now includes all eight estimators; Figures 4-5 plot four of them on
+  that same common sample.
 - MAPE/RMSE follow our reading of the paper's text, not its appendix code.
 
-## 9. Eight-method Table 3 completion
+## 10. Eight-method Table 3 completion
 
 See [TABLE3_EIGHT_ESTIMATORS.md](TABLE3_EIGHT_ESTIMATORS.md) for the paper
 sample rule, reproduction steps, saved-data verification and new component
 results. This completes the eight rows on our available period; it does not
 restore unavailable 1993-2003 TAQ data or resolve methodological discrepancies.
 
-## 10. Table 4
+## 11. Table 4
 
 [Table 4 documentation](TABLE4.md) describes all five panels, the actual size/
 spread/trading-frequency quintiles, paper references, grouping choices and
 recorded execution. Run `python -m doit table4`. The script reads the existing
-eight-method matched panel and CRSP monthly-size data; it does not change
-Table 3 or Figure 4/5 outputs.
+eight-method matched panel and CRSP monthly-size data. Figure 5 now shares
+Table 4's final-CRSP-size grouping convention; Table 3 and Figure 4 are unchanged.

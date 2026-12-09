@@ -1,12 +1,12 @@
 """Merge Part B's monthly CRSP spread estimates with the HJ benchmark.
 
 Only stock-months that TAQ covers are kept: an estimate without a benchmark
-cannot be evaluated. Following the paper (Section 5.1), a stock-month is also
-dropped for every estimator when any estimator is missing, which is Part B's
-``common_sample`` flag. Each step's losses are written to a counts table so the
-sample can be traced from Part B's universe to Table 3. The saved panel
-retains the core four-method sample and carries all component columns; Table 3
-uses ``common_sample_8`` as required by its caption (local paper PDF p. 43).
+cannot be evaluated. The saved panel retains Part B's four-method
+``common_sample`` and carries all eight estimates plus ``common_sample_8``.
+Table 3 and Figures 4-5 select the eight-method intersection downstream, as
+required by their published captions (AGK, JFE 2024, pp. 10-11; Section 5.1;
+https://doi.org/10.1016/j.jfineco.2024.103916). Each step's losses are written
+to a counts table, retaining the broader panel for coverage diagnostics.
 """
 
 from pathlib import Path
@@ -56,7 +56,7 @@ def load_crsp_months(monthly_dir, start=TAQ_BENCHMARK_START, end=None):
 
 
 def merge_panel(crsp, hj):
-    """Keep TAQ-covered, all-estimator stock-months; return panel and step counts."""
+    """Keep the four-method matched panel and count the eight-method subset."""
     counts = [("Part B stock-months in benchmark window", len(crsp))]
     both = crsp.merge(
         hj[["permno", "month", *HJ_COLUMNS]],
@@ -68,11 +68,10 @@ def merge_panel(crsp, hj):
     both = both.loc[both.hj.notna()]
     counts.append(("with a finite HJ benchmark", len(both)))
     panel = both.loc[both.common_sample.astype(bool)].reset_index(drop=True)
-    counts.append(("with all four estimators (Figures 4-5 sample)", len(panel)))
-    # Preserve the four-method panel used by Figures 4-5 and coverage checks.
-    # Table 3 applies its stricter intersection downstream. Record the loss here.
+    counts.append(("with all four estimators (coverage/baseline sample)", len(panel)))
+    # Table 3 and Figures 4-5 apply the stricter intersection downstream.
     eight = table3_sample(panel)
-    counts.append(("with all eight estimators (Table 3 sample)", len(eight)))
+    counts.append(("with all eight estimators (Table 3 and Figures 4-5)", len(eight)))
     table = pd.DataFrame(counts, columns=["step", "stock_months"])
     table["dropped"] = (-table.stock_months.diff()).fillna(0).astype(int)
     return panel, table

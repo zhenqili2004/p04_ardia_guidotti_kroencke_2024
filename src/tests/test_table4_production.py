@@ -178,10 +178,14 @@ def test_table4_doit_dependencies_and_targets(tmp_path, monkeypatch):
     for name in [
         "src/report_table4.py",
         "src/empirical_sample.py",
+        "src/empirical_groups.py",
         "src/analyze_crsp_taq.py",
     ]:
         assert name in task["file_dep"]
     assert mod.DATA_DIR / "crsp_daily/clean/monthly_size.parquet" in task["file_dep"]
+    figure_task = mod.task_crsp_taq_report()
+    assert "src/empirical_groups.py" in figure_task["file_dep"]
+    assert mod.DATA_DIR / "crsp_daily/clean/monthly_size.parquet" in figure_task["file_dep"]
     assert (
         mod.OUTPUT_DIR / "crsp_taq/table4_panel_c_paper_window.csv" in task["targets"]
     )
@@ -210,3 +214,41 @@ def test_table4_doit_dependencies_and_targets(tmp_path, monkeypatch):
     assert DoitMain(ModuleTaskLoader(ns)).run(["table4"]) == 0 and len(calls) == 1
     (mod.DATA_DIR / "crsp_daily/clean/monthly_size.parquet").write_text("updated")
     assert DoitMain(ModuleTaskLoader(ns)).run(["table4"]) == 0 and len(calls) == 2
+
+
+def test_figure5_and_table4_share_final_size_missingness_and_ties(inputs):
+    from analyze_crsp_taq import last_observed_size, size_deciles, decile_corr
+    from empirical_groups import window_bounds
+
+    p, size = inputs
+    sub = p[p.month < "2022-01-01"].copy()
+    # Final CRSP observations need not have a matched TAQ row. An earlier
+    # usable cap must not conceal a missing final cap, and future values
+    # must not affect the paper window. Stocks 3 and 4 have an exact tie.
+    sub = sub[~((sub.permno.isin([1, 2])) & (sub.month == "2021-12-31"))]
+    size.loc[(size.permno == 1) & (size.month == "2021-12-31"), "market_cap"] = 9999
+    size.loc[(size.permno == 2) & (size.month == "2021-12-31"), "market_cap"] = np.nan
+    size.loc[size.permno.isin([3, 4]), "market_cap"] = 350
+    size.loc[size.month >= "2022-01-01", "market_cap"] = 1e9
+    bounds = window_bounds("paper_window")
+    members, _ = report.stock_groups(sub, size, *bounds)
+    members = members.set_index("permno")
+    last = last_observed_size(size, *bounds)
+    dec = size_deciles(sub, last)
+    assigned = sub.assign(size_decile=dec).groupby("permno").size_decile.first()
+    assert assigned.loc[1] == 10 and members.loc[1, "size_quintile"] == 5
+    assert pd.isna(assigned.loc[2]) and pd.isna(members.loc[2, "size_quintile"])
+    assert assigned.loc[3] == assigned.loc[4]
+    assert members.loc[3, "size_quintile"] == members.loc[4, "size_quintile"]
+    pd.testing.assert_series_equal(
+        assigned.isna(), members.size_quintile.isna(), check_names=False,
+    )
+    # The five quintile boundaries coincide with every other decile boundary.
+    pd.testing.assert_series_equal(
+        ((assigned + 1) // 2), members.size_quintile, check_names=False,
+    )
+    shuffled = size_deciles(sub.sample(frac=1, random_state=1), last.sample(frac=1))
+    pd.testing.assert_series_equal(dec.sort_index(), shuffled.sort_index())
+    all_missing = sub.assign(size_decile=pd.Series(pd.NA, index=sub.index, dtype="Int64"))
+    empty = decile_corr(all_missing)
+    assert empty.index.tolist() == list(range(1, 11)) and empty.isna().all().all()

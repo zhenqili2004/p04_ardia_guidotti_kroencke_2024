@@ -125,8 +125,8 @@ def test_short_fixture_sample_with_negative_mean_x1():
 # ===========================================================================
 # Spread 2% and per-bar volatility 1% (S / sigma = 2), 5,000 bars of 100
 # trades: deep inside the applicable region, so rho_hat should be precise.
-# Calibration run while writing these tests (40 seeds): sd(rho_hat) = 0.019,
-# mean reported SE = 0.018.
+# Calibration when these tests were written (November 2026, 40 seeds):
+# sd(rho_hat) = 0.019, mean reported SE = 0.018.
 
 SIM_KW = {"n": 5000, "trades": 100, "spread": 0.02, "volatility": 0.01}
 
@@ -195,8 +195,8 @@ def test_reliable_requires_enough_bars():
 
 
 def _precise_bars(n: int) -> np.ndarray:
-    """Complete bars whose rho_hat SE (about 0.03 at 2,000 bars) is far below
-    RELIABLE_MAX_RHO_SE, so only the sample-size rule can make them unreliable."""
+    """Complete bars whose rho_hat SE is far below RELIABLE_MAX_RHO_SE, so only
+    the sample-size rule can make them unreliable."""
     bars = simulate_ohlc(
         n=n, trades=100, spread=0.02, volatility=0.01, rng=np.random.default_rng(3)
     )

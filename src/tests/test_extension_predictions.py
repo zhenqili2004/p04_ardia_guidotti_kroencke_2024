@@ -54,8 +54,9 @@ def test_boundary_gap_and_correlation_match_the_simulator(prob):
     (2 - p) / p and E[rho^Delta] = p^2 rho / (1 - rho (1 - p))^2.
 
     8,000 bars: sd of the mean gap is sqrt(2 (1 - p) / p^2 / n) = 0.055
-    (p = 0.25) and 0.022 (p = 0.5); measured over 40 other seeds: 0.052 and
-    0.018, and 0.0013 and 0.0016 for rho_b_expected.
+    (p = 0.25) and 0.022 (p = 0.5); calibration when the test was written
+    (November 2026, 40 other seeds): 0.052 and 0.018, and 0.0013 and 0.0016
+    for rho_b_expected.
     """
     _, truth = simulate_ohlc_violations(
         n=8000,
@@ -118,7 +119,7 @@ def test_applicable_prediction_follows_criteria():
 # Single-path smoke tests
 # ---------------------------------------------------------------------------
 def test_no_splitting_rho_hat_near_zero_and_edge_near_s():
-    """rho = 0, 10,000 bars: rho_hat - rho_b 0.000, sd 0.011; rel. error +0.05, sd 0.007."""
+    """rho = 0, 10,000 bars: rho_hat tracks rho_b and EDGE follows its prediction."""
     d, truth = _run(10_000, seed=1)
     assert (
         abs(d.rho_hat - truth["rho_b_realized"]) <= criteria.RHO_HAT_MAX_ABS_MEDIAN_BIAS
@@ -128,7 +129,7 @@ def test_no_splitting_rho_hat_near_zero_and_edge_near_s():
 
 
 def test_order_splitting_rho_hat_tracks_rho_b_and_edge_follows_prediction():
-    """rho = 0.5, 10,000 bars: rho_hat - rho_b -0.005, sd 0.005; rel. error +0.03, sd 0.007."""
+    """rho = 0.5, 10,000 bars: rho_hat tracks rho_b and EDGE follows its prediction."""
     d, truth = _run(10_000, seed=2, rho=0.5)
     assert (
         abs(d.rho_hat - truth["rho_b_realized"]) <= criteria.RHO_HAT_MAX_ABS_MEDIAN_BIAS
@@ -140,7 +141,7 @@ def test_order_splitting_rho_hat_tracks_rho_b_and_edge_follows_prediction():
 
 
 def test_price_impact_edge_near_s_sqrt_one_minus_alpha():
-    """alpha = 0.5, 80,000 bars: rel. error +0.03, sd 0.011 (impact adds noise)."""
+    """alpha = 0.5, 80,000 bars (impact adds noise): EDGE follows its prediction."""
     d, _ = _run(80_000, seed=3, alpha=0.5)
     assert (
         _rel_error(d.s2, pr.price_impact_s2(S, 0.5))
@@ -149,7 +150,7 @@ def test_price_impact_edge_near_s_sqrt_one_minus_alpha():
 
 
 def test_open_auction_edge_near_s_over_sqrt_two():
-    """Opening auction, 10,000 bars: rel. error +0.05, sd 0.007."""
+    """Opening auction, 10,000 bars: EDGE follows its prediction."""
     d, _ = _run(10_000, seed=4, auction_open=True)
     assert (
         _rel_error(d.s2, pr.open_auction_s2(S)) <= criteria.PREDICTION_MAX_REL_ERROR_S2

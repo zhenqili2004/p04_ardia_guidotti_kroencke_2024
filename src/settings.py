@@ -68,8 +68,8 @@ def find_all_caps_cli_vars(argv=sys.argv):
     For example:
     ```
     >>> argv = [
-        '/opt/homebrew/Caskroom/mambaforge/base/envs/ftsf/lib/python3.12/site-packages/ipykernel_launcher.py',
-        '--f=/Users/jbejarano/Library/Jupyter/runtime/kernel-v37ea18e94713e364855d5610175b766ee99909eab.json',
+        '/path/to/site-packages/ipykernel_launcher.py',
+        '--f=/path/to/jupyter/runtime/kernel.json',
         '--DATA_DIR=/path/to/data',
         '--MANUAL_DATA_DIR=/path/to/manual_data'
     ]

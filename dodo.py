@@ -98,6 +98,7 @@ def task_crsp_coverage():
     return {
         "actions": [[sys.executable, "src/report_crsp_coverage.py"]],
         "file_dep": [
+            "src/report_io.py",
             "src/report_crsp_coverage.py",
             "src/settings.py",
             DATA_DIR / "crsp_daily" / "clean" / "complete.json",
@@ -105,7 +106,7 @@ def task_crsp_coverage():
         ],
         "targets": [
             OUTPUT_DIR / "crsp_daily" / name
-            for name in ["monthly_coverage.csv", "coverage.pdf", "coverage_caption.txt"]
+            for name in ["monthly_coverage.csv", "coverage.pdf", "coverage.html", "coverage_caption.txt"]
         ],
         "clean": True,
     }
@@ -146,6 +147,7 @@ def task_crsp_monthly_report():
     return {
         "actions": [[sys.executable, "src/report_crsp_monthly.py"]],
         "file_dep": [
+            "src/report_io.py",
             "src/report_crsp_monthly.py",
             "src/estimate_crsp_monthly.py",
             "src/settings.py",
@@ -166,6 +168,7 @@ def task_crsp_monthly_report():
                 "monthly_coverage.csv",
                 "sensitivity_comparison.csv",
                 "estimator_coverage.pdf",
+                "estimator_coverage.html",
                 "caption.txt",
             ]
         ],
@@ -227,8 +230,7 @@ def task_monte_carlo():
 def task_table2():
     """Reproduce Ardia-Guidotti-Kroencke (2024) Table 2 with eight estimators.
 
-    Default scale is TRIALS_DEFAULT = 2,000 trials per cell (~40 s on the
-    finm env). The resulting ``table2.csv`` is consumed by
+    Default scale is TRIALS_DEFAULT = 2,000 trials per cell. The resulting ``table2.csv`` is consumed by
     ``test_table2.py`` via ``task_run_pytest``'s ``file_dep``, so the
     numbers published in the report are exactly the numbers the tests
     check. To run the paper's full 10,000 trials, invoke the script
@@ -262,8 +264,7 @@ def task_table2():
 def task_figure3():
     """Reproduce Ardia-Guidotti-Kroencke (2024) Figure 3: sd vs spread, 8 estimators.
 
-    Default scale is TRIALS_DEFAULT = 2,000 trials per spread (~30 s on the
-    finm env). To run the paper's exact design (10,000 trials x 16 spreads
+    Default scale is TRIALS_DEFAULT = 2,000 trials per spread. To run the paper's exact design (10,000 trials x 16 spreads
     on the same 21-day x 390-minute grid as Table 2 Panel A), invoke the
     script directly with ``python src/simulations/figure3.py --full``.
     Figure 3 uses GMM (Eq. 22 with identity weighting) in place of Roll;
@@ -274,8 +275,10 @@ def task_figure3():
         "targets": [
             OUTPUT_DIR / "simulations" / "figure3.csv",
             OUTPUT_DIR / "simulations" / "figure3.pdf",
+            OUTPUT_DIR / "simulations" / "figure3.html",
         ],
         "file_dep": [
+            "src/report_io.py",
             "./src/simulations/__init__.py",
             "./src/simulations/figure3.py",
             "./src/simulations/paper_values.py",
@@ -299,7 +302,7 @@ def task_figure2():
     Paper-faithful **single-series** design: for each frequency, one
     estimate per estimator from one whole 210,000-bar series (10,000
     months x 21 days). Default scale is the paper's exact design
-    (FIGURE2_BARS_DEFAULT = 210,000 bars, ~60 s on the finm env). Unit
+    (FIGURE2_BARS_DEFAULT = 210,000 bars). Unit
     tests pass a small ``n_bars`` directly to ``run_figure2`` so they
     stay fast; nothing else is parameterised.
 
@@ -312,8 +315,10 @@ def task_figure2():
         "targets": [
             OUTPUT_DIR / "simulations" / "figure2.csv",
             OUTPUT_DIR / "simulations" / "figure2.pdf",
+            OUTPUT_DIR / "simulations" / "figure2.html",
         ],
         "file_dep": [
+            "src/report_io.py",
             "./src/simulations/__init__.py",
             "./src/simulations/figure2.py",
             "./src/simulations/paper_values.py",
@@ -517,12 +522,15 @@ notebook_tasks = {
             SIMULATIONS_DIR / "table2.csv",
             SIMULATIONS_DIR / "figure2.csv",
             SIMULATIONS_DIR / "figure2.pdf",
+            SIMULATIONS_DIR / "figure2.html",
             SIMULATIONS_DIR / "figure3.csv",
             SIMULATIONS_DIR / "figure3.pdf",
+            SIMULATIONS_DIR / "figure3.html",
             "./src/settings.py",
             "./src/simulations/__init__.py",
             "./src/simulations/figure2.py",
             "./src/simulations/figure3.py",
+            "./src/simulations/make_macros.py",
             "./src/simulations/paper_values.py",
             "./src/estimators/__init__.py",
             "./src/estimators/edge.py",
@@ -597,11 +605,44 @@ def task_build_chartbook_site():
             SIMULATIONS_DIR / "table2.csv",
             SIMULATIONS_DIR / "figure2.csv",
             SIMULATIONS_DIR / "figure2.pdf",
+            SIMULATIONS_DIR / "figure2.html",
             SIMULATIONS_DIR / "figure3.csv",
             SIMULATIONS_DIR / "figure3.pdf",
+            SIMULATIONS_DIR / "figure3.html",
             *EXTENSION_SUMMARIES,
             EXTENSION_VERDICTS,
             *(EXTENSION_DIR / f"fig_{name}.html" for name in EXTENSION_FIGURES),
+            # Parts B and C (real WRDS data): the site documents these files,
+            # so it is built after them (without them, chartbook either stops
+            # or shows each as not built). To preview the site without WRDS
+            # data, run `chartbook docs build -f --no-strict` instead.
+            DATA_DIR / "crsp_daily" / "clean" / "complete.json",
+            CRSP_MONTHLY_DIR / "complete.json",
+            DATA_DIR / "taq" / "benchmark" / "hj_monthly.parquet",
+            DATA_DIR / "crsp_taq" / "panel.parquet",
+            *(OUTPUT_DIR / "crsp_taq" / f"table3_{w}.csv"
+              for w in ("paper_window", "extended", "post_paper")),
+            *(OUTPUT_DIR / "crsp_taq" / f"table3_four_method_{w}.csv"
+              for w in ("paper_window", "extended", "post_paper")),
+            OUTPUT_DIR / "crsp_taq" / "table3_sample_counts.csv",
+            OUTPUT_DIR / "crsp_taq" / "fig4_cross_sectional_corr.csv",
+            OUTPUT_DIR / "crsp_taq" / "fig5_size_decile_corr_paper_window.csv",
+            OUTPUT_DIR / "crsp_taq" / "fig5_size_decile_corr_extended.csv",
+            OUTPUT_DIR / "crsp_taq" / "fig4.pdf",
+            OUTPUT_DIR / "crsp_taq" / "fig4.html",
+            OUTPUT_DIR / "crsp_taq" / "fig5.pdf",
+            OUTPUT_DIR / "crsp_taq" / "fig5.html",
+            OUTPUT_DIR / "crsp_taq" / "fig5_extended.pdf",
+            OUTPUT_DIR / "crsp_taq" / "fig5_extended.html",
+            OUTPUT_DIR / "crsp_daily" / "monthly_coverage.csv",
+            OUTPUT_DIR / "crsp_daily" / "coverage.pdf",
+            OUTPUT_DIR / "crsp_daily" / "coverage.html",
+            OUTPUT_DIR / "crsp_monthly" / "monthly_coverage.csv",
+            OUTPUT_DIR / "crsp_monthly" / "estimator_coverage.pdf",
+            OUTPUT_DIR / "crsp_monthly" / "estimator_coverage.html",
+            OUTPUT_DIR / "taq" / "coverage_by_month.csv",
+            OUTPUT_DIR / "taq" / "coverage.pdf",
+            OUTPUT_DIR / "taq" / "coverage.html",
             *sorted(Path("./docs_src").rglob("*.md")),
         ],
         "clean": True,
@@ -718,6 +759,7 @@ def task_taq_validation():
     return {
         "actions": [[sys.executable, "src/report_taq_validation.py"]],
         "file_dep": [
+            "src/report_io.py",
             "src/report_taq_validation.py",
             "src/merge_crsp_taq.py",
             "src/empirical_sample.py",
@@ -735,6 +777,7 @@ def task_taq_validation():
                 "validation_table.csv",
                 "coverage_by_month.csv",
                 "coverage.pdf",
+                "coverage.html",
                 "coverage_caption.txt",
             ]
         ],
@@ -750,6 +793,8 @@ def task_crsp_taq_report():
         "file_dep": [
             "src/analyze_crsp_taq.py",
             "src/empirical_sample.py",
+            "src/empirical_groups.py",
+            DATA_DIR / "crsp_daily/clean/monthly_size.parquet",
             "src/report_io.py",
             "src/settings.py",
             "src/simulations/paper_values_empirical.py",
@@ -775,11 +820,14 @@ def task_crsp_taq_report():
                 *(f"table3_four_method_{w}.csv"
                   for w in ["paper_window", "extended", "post_paper"]),
                 "fig4.pdf",
+                "fig4.html",
                 "fig4_cross_sectional_corr.csv",
                 "fig4_caption.txt",
                 "fig5.pdf",
+                "fig5.html",
                 "fig5_caption.txt",
                 "fig5_extended.pdf",
+                "fig5_extended.html",
                 "fig5_extended_caption.txt",
                 "summary.json",
             ]
@@ -821,6 +869,7 @@ def task_table4():
         "actions": [[sys.executable, "src/report_table4.py"]],
         "file_dep": [
             "src/report_table4.py", "src/analyze_crsp_taq.py",
+            "src/empirical_groups.py",
             "src/empirical_sample.py", "src/report_io.py", "src/settings.py",
             "src/simulations/paper_values_empirical.py",
             DATA_DIR / "crsp_taq/panel.parquet",

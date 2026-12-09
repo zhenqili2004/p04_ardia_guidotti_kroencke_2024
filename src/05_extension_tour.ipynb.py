@@ -176,10 +176,10 @@ fig = mx.fig_reliability_trades(e1)
 
 # %% [markdown]
 # Precision depends on the sample size and on how large the spread is relative to
-# volatility. Panel (b) also shows a weakness of the `reliable` flag of
-# `edge_diagnostics`: at the smallest spread-to-volatility ratio, where the
-# estimate is useless, the flag still accepts some samples, because it trusts an
-# estimated standard error that is itself unreliable there.
+# volatility. Panel (b) also shows the share of samples the `reliable` flag of
+# `edge_diagnostics` accepts. At the smallest spread-to-volatility ratio, where
+# the estimate is useless, any sample the flag accepts rests on an estimated
+# standard error that is itself unreliable there.
 
 # %%
 fig = mx.fig_reliability_precision(e6)
@@ -200,10 +200,8 @@ verdicts.loc[
 ].round(3)
 
 # %% [markdown]
-# The misses are at the thin edge of the region (20 trades per bar with a large
-# $\rho$) and over-coverage where the realized $\rho_b$ of a path moves together
-# with $\hat\rho$ (dense trading with a large $\rho$, or a large spread relative to
-# volatility).
+# The table above lists every miss in this run; the report's verdict section
+# describes where they fall.
 #
 # Finally, the paper's own design, one month of 21 daily bars with no order
 # splitting, next to the paper's Table 2, Panel A. This is a consistency check of
@@ -216,8 +214,9 @@ check = paper_rows[paper_rows.estimator.isin(mx.TABLE2_ESTIMATORS)].pivot_table(
     index="estimator", columns="spread", values="mean"
 ).mul(100)
 check.columns = [f"ours, S={100 * s:g}%" for s in check.columns]
-for spread, values in mx.TABLE2_PANEL_A.items():
-    check[f"paper, S={spread:g}%"] = pd.Series({k: v[0] for k, v in values.items()})
+for spread in sorted(paper_rows.spread.unique()):
+    paper = mx.TABLE2_PANEL_A[spread]
+    check[f"paper, S={100 * spread:g}%"] = pd.Series({k: v[0] for k, v in paper.items()})
 check.round(2)
 
 # %%

@@ -39,8 +39,8 @@ Outputs (in ``_output/simulations/``)
 
 Run
 ---
-    python src/simulations/figure3.py           # TRIALS_DEFAULT = 2,000 (~30 s)
-    python src/simulations/figure3.py --full    # TRIALS_FULL   = 10,000 (~3-5 min)
+    python src/simulations/figure3.py           # TRIALS_DEFAULT = 2,000
+    python src/simulations/figure3.py --full    # TRIALS_FULL   = 10,000
 
 ``--full`` reproduces the paper's Figure 3 design exactly.
 """
@@ -69,6 +69,7 @@ from estimators import (
     gmm_identity,
     paper_spread,
 )
+from report_io import write_chart_html  # noqa: E402
 from settings import config
 from simulations.paper_values import (
     DAILY_VOLATILITY,
@@ -221,6 +222,7 @@ def make_figure(results: pd.DataFrame, output_path: Path) -> None:
     fig.tight_layout()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output_path, dpi=150, bbox_inches="tight")
+    write_chart_html(fig, output_path.with_suffix(".html"))
     plt.close(fig)
 
 
@@ -230,8 +232,8 @@ def main() -> None:
         "--full",
         action="store_true",
         help=(
-            f"Run the paper's design ({TRIALS_FULL:,} trials per spread; "
-            f"~3-5 minutes). Default is {TRIALS_DEFAULT:,} (~30 seconds)."
+            f"Run the paper's design ({TRIALS_FULL:,} trials per spread). "
+            f"Default is {TRIALS_DEFAULT:,}."
         ),
     )
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)

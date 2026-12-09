@@ -2,8 +2,8 @@
 
 ## Scope and sources
 
-`python -m doit table3_update` builds the existing four-estimator Table 3
-comparison (EDGE, AR, CS, Roll, plus HJ) for three windows:
+`python -m doit table3_update` builds the eight-estimator Table 3
+comparison (EDGE, OHLC, CHLO, OHL, CHL, AR, CS, Roll, plus HJ) for three windows:
 
 | Output under `OUTPUT_DIR/crsp_taq` | Matched sample |
 |---|---|
@@ -80,10 +80,12 @@ It does **not** require EDGE to win: the conclusion lists the observed leaders
 Existing zero-estimate exclusions from log errors and the appendix-methodology
 limitation remain as documented in TAQ_BENCHMARK.md.
 
-## Historical four-method real-data execution
+## Historical four-method real-data execution (December 7–8, 2026)
 
-The pipeline has now completed using the user's WRDS extraction in the
-separate directories above, on PR #27 base commit `3d024d3` plus the monthly
+This section records one run; a rerun's values are in
+`_output/crsp_taq/update_validation.json`, `update_caption.txt` and the
+`table3_*.csv` files. The pipeline completed using a teammate's WRDS extraction
+in the separate directories above, on PR #27 base commit `3d024d3` plus the monthly
 validation fix described below. The original run completed extraction,
 cleaning, monthly estimation and TAQ matching, then stopped because
 `validate_crsp_monthly.py` still required the old **344-month** paper window.
@@ -127,7 +129,7 @@ out-of-window or non-month-end date, and an empty window. The production
 validator entry point is also exercised using real synthetic Parquet partitions.
 Caption tests cover all/partial/no EDGE leads and ties, and a fresh-process
 import check blocks the WRDS pull module and database driver. Execution used
-the existing `finm` environment;
+a local environment, not the pinned one;
 the pinned project environment and optional live R-reference checks were not
 run. Raw data and generated artifacts remain in ignored local directories.
 

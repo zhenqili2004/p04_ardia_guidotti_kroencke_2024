@@ -135,8 +135,8 @@ exploration and before the final runs, which use new code and new seeds.
 doit extension_experiments extension_verdicts extension_exhibits run_notebooks
 ```
 
-This runs the Priority 1 experiments at the default scale (400 trials per cell; about 6 to 8 minutes on
-8 cores, roughly twice that on 4; it uses up to 8 worker processes), scores them against
+This runs the Priority 1 experiments at the default scale (400 trials per cell;
+it uses up to 8 worker processes), scores them against
 `src/extension/criteria.py`, draws the figures, tables and report macros, and executes the extension's
 notebook. Each step reruns only when its inputs change.
 Seeds are committed constants, so every run of the same commit gives the same numbers, whatever
@@ -206,13 +206,25 @@ You can do this by downloading and installing it from here ([windows](https://tu
 and [mac](https://tug.org/mactex/mactex-download.html) installers).
 
 
-First, you must have the `conda` package manager installed (e.g., via Anaconda). However, I recommend using `mamba`, via [miniforge](https://github.com/conda-forge/miniforge) as it is faster and more lightweight than `conda`.
+Next, install the software environment. Python (3.14.10) and every package are
+pinned to exact versions in `uv.lock`, so everyone who follows either route below
+gets the same versions:
 
-Create and activate the conda environment:
-```bash
-conda env create -f environment.yml
-conda activate p04_ardia_guidotti_kroencke_2024
-```
+- **Route A, uv (recommended).** Install [uv](https://docs.astral.sh/uv/getting-started/installation/)
+  (for example `pip install uv`), then from the repository root run:
+  ```bash
+  uv sync --locked   # installs Python 3.14.10 and exactly the uv.lock versions into .venv/
+  ```
+  Then run every command below through uv (for example `uv run doit`), or
+  activate `.venv` first (`source .venv/bin/activate`; on Windows
+  `.venv\Scripts\activate`).
+- **Route B, conda + pip.** With `conda` (or `mamba` via
+  [miniforge](https://github.com/conda-forge/miniforge)):
+  ```bash
+  conda env create -f environment.yml   # Python 3.14.10, then pip install -r requirements.txt
+  conda activate p04_ardia_guidotti_kroencke_2024
+  ```
+  `requirements.txt` is exported from `uv.lock`, so pip installs the same versions.
 
 Set up credentials. Copy `.env.example` to `.env` and fill in
 `WRDS_USERNAME`:
@@ -225,21 +237,26 @@ Then do the one-time WRDS password setup — the data-pulling tasks use
 password from `~/.pgpass` (Unix / macOS) or
 `%APPDATA%\postgresql\pgpass.conf` (Windows), which does not exist yet
 on a fresh machine. Run the `wrds` package's bootstrap once to create
-it:
+it. The project itself does not use the `wrds` package (it requires
+pandas < 2.3, which has no Python 3.14 build), so run the bootstrap in a
+throwaway environment:
 ```bash
-python -c "import wrds; wrds.Connection()"
+uv run --no-project --python 3.13 --with wrds python -c "import wrds; wrds.Connection()"
 # username: <enter your WRDS username, same as .env>
 # password: <enter your WRDS password>
 # "Create .pgpass file now?" -> y
 ```
-This writes the credential file with `chmod 600` permissions (plain
+Without uv, create the file by hand instead: one line,
+`wrds-pgdata.wharton.upenn.edu:9737:wrds:<username>:<password>`, in
+`~/.pgpass` (then `chmod 600 ~/.pgpass`) or `%APPDATA%\postgresql\pgpass.conf`.
+The bootstrap writes the credential file with `chmod 600` permissions (plain
 text, not encrypted) and is safe to re-run. After this, `doit pull`
 runs non-interactively; if it fails with a libpq "no password
 supplied" error, the `.pgpass` file is missing or unreadable.
 
 Finally, run the project tasks:
 ```bash
-doit
+doit          # Route A without an activated .venv: uv run doit
 ```
 And that's it!
 
@@ -332,25 +349,24 @@ loaded by importing `config`.
 
 ### Dependencies and Virtual Environments
 
-#### Working with `conda` environments
+The environment is defined once and locked:
 
-This project uses conda for environment management. The dependencies are stored in `environment.yml`.
+- `pyproject.toml` lists the direct dependencies (only what the code, tests,
+  doit tasks, notebooks and ChartBook site use) and the Python version.
+- `uv.lock` pins every package, direct and transitive, to an exact version with
+  checksums for macOS, Linux and Windows. `.python-version` names the exact Python.
+- `requirements.txt` is exported from `uv.lock` for the conda + pip route, and
+  `environment.yml` installs Python 3.14.10 plus that file.
 
-To create/update the environment:
+To add or upgrade a package, edit `pyproject.toml`, then run:
 ```bash
-conda env create -f environment.yml
-# or to update an existing environment:
-conda env update -f environment.yml
+uv lock
+uv export --frozen --no-hashes --no-emit-project --format requirements-txt > requirements.txt
 ```
+and commit `pyproject.toml`, `uv.lock` and `requirements.txt` together. CI
+installs with `uv sync --locked` and fails if `requirements.txt` no longer
+matches `uv.lock`.
 
-To activate the environment:
-```bash
-conda activate p04_ardia_guidotti_kroencke_2024
-```
-
-To export the current environment:
-```bash
-conda env export > environment.yml
-```
-
-**Tip:** Consider using `mamba` instead of `conda` for faster package resolution. Install via [miniforge](https://github.com/conda-forge/miniforge).
+`pandas` is capped below 3: pandas 3's copy-on-write breaks
+`src/estimators/edge_rolling.py`, and Python 3.15 has builds only for pandas 3,
+so Python 3.14 is the newest version the current code supports.

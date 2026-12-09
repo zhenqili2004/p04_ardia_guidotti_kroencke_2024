@@ -3,7 +3,8 @@
 Steps, following the paper's Section 5.1:
 
 1. Attach each TAQ symbol-day's CUSIP from the Daily TAQ master. On days the
-   master is missing (138 days of 2010), use the nearest master date.
+   master is missing (whole trading days, notably in 2010), use the nearest
+   master date.
 2. Match to CRSP: same date, same 8-digit CUSIP, and TAQ symbol root equal to
    the CRSP ticker, using Part B's dated identifier history. Ambiguous matches
    (one symbol to several PERMNOs, or one PERMNO to several symbols on a day)
@@ -49,7 +50,7 @@ def normalize_symbols(frame):
 def attach_cusip(iid, master, max_gap_days=MAX_MASTER_GAP_DAYS):
     """Add the master CUSIP to each symbol-day; flag symbols with none or several.
 
-    WRDS's master is missing whole trading days (138 days of 2010). On a day
+    WRDS's master is missing whole trading days (notably in 2010). On a day
     absent from the master, a symbol takes its CUSIP from the nearest master
     date within ``max_gap_days`` (status ``nearest_master_date``). The CRSP
     CUSIP + ticker check in ``match_crsp`` still has to pass afterwards.

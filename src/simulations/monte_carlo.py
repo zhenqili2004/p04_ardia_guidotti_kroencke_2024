@@ -14,8 +14,8 @@ each trial, and summarise with:
     — the regime where EDGE is designed to dominate)
   - a LaTeX summary table at representative probabilities
 
-Run `python src/simulations/monte_carlo.py` for a CI-friendly scale
-(~1 minute); add `--full` for a slow, higher-resolution run (~10+ minutes)
+Run `python src/simulations/monte_carlo.py` for a CI-friendly scale;
+add `--full` for a slow, higher-resolution run
 whose probability grid matches the paper's Figure 2 range (1/390 to 1).
 
 Scope note (Weijie Shen's follow-up on PR #13)

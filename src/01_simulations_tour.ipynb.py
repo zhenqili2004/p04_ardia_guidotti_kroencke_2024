@@ -62,12 +62,19 @@ table2 = pd.read_csv(SIM_DIR / "table2.csv")
 figure2 = pd.read_csv(SIM_DIR / "figure2.csv")
 figure3 = pd.read_csv(SIM_DIR / "figure3.csv")
 
+# The numbers quoted in the notes below are the report's own macros, built
+# from the CSVs just loaded, so the text follows the current run.
+from IPython.display import Markdown
+from simulations.make_macros import build_macros
+
+m = build_macros(table2, figure3, figure2)
+
 # %% [markdown]
 # ## 1. What the paper claims, in one paragraph
 #
 # Ardia, Guidotti and Kroencke (2024, JFE) propose **EDGE**, the Efficient
 # Discrete Generalized Estimator of the bid-ask spread from open, high, low and
-# close prices. Their Table 2 (p. 16) and Figure 3 (p. 8) are two faces of the
+# close prices. Their Table 2 and Figure 3 (both p. 8) are two faces of the
 # same Monte Carlo: simulate a month of trading under known parameters, apply
 # eight estimators, repeat. Table 2 pins down **bias and dispersion at five
 # spread levels under two trading frequencies**. Figure 3 pins down **dispersion
@@ -128,18 +135,22 @@ _format_panel("A")
 # %%
 _format_panel("B")
 
-# %% [markdown]
-# **What to see.**
-#
-# - EDGE tracks the true spread $S$ closely in both panels. In Panel A its mean
-#   runs from 0.43% at $S$=0.5% to 7.83% at $S$=8%, within one standard
-#   deviation of the truth at every row.
-# - CS is severely downward biased under infrequent trading: at $S$=0.5% in
-#   Panel B it reports 0.02%, two orders of magnitude off. The paper's zero-floor
-#   convention masks the negative covariance that CS would otherwise return.
-# - At small spreads EDGE is slightly biased *upward* in Panel A (0.43 at
-#   $S$=0.5%) and the direction flips for Roll (1.49 at $S$=0.5%); both are
-#   finite-sample artefacts predicted by the paper.
+# %%
+Markdown(
+    "**What to see.**\n\n"
+    f"- EDGE tracks the true spread $S$ closely in both panels. In Panel A its "
+    f"mean runs from {m['TableTwoEdgeMeanALow']}% at $S$={m['TableTwoSpreadMinPct']}% "
+    f"to {m['TableTwoEdgeMeanAHigh']}% at $S$={m['TableTwoSpreadMaxPct']}%, within one "
+    "standard deviation of the truth at every row.\n"
+    f"- CS is severely downward biased under infrequent trading: at "
+    f"$S$={m['TableTwoSpreadMinPct']}% in Panel B it reports {m['TableTwoCsMeanBLow']}%. "
+    "The paper's zero floor hides the negative squared-spread estimates CS "
+    "would otherwise return.\n"
+    f"- At $S$={m['TableTwoSpreadMinPct']}% in Panel A, finite-sample noise "
+    f"dominates: EDGE averages {m['TableTwoEdgeMeanALow']}% "
+    f"({m['TableTwoEdgeOffALowPct']} percentage points off the truth) and Roll "
+    f"{m['TableTwoRollMeanALow']}% ({m['TableTwoRollOffALowPct']} off)."
+)
 
 # %% [markdown]
 # ## 3. Figure 2: estimated spread vs. trading frequency, single-series design
@@ -149,8 +160,7 @@ _format_panel("B")
 # 1 to 390); the y-axis is the estimated spread. The horizontal dashed line
 # marks the true 1% spread. The paper's claim (p. 6) is that EDGE is
 # unbiased at *every* frequency, not that it converges only at the dense
-# end — and at the paper's 210,000-bar design, EDGE stays within about
-# 0.03 percentage points of the truth across all 12 points.
+# end; the notes after the table quote how close this run comes.
 #
 # Unlike Figure 3, which aggregates many months into mean/sd, each point here
 # comes from *one* whole 210,000-bar series per frequency. This single-series
@@ -171,26 +181,28 @@ figure2.pivot(index="trades_per_day", columns="estimator", values="estimate").re
     columns=list(FIGURE2_ESTIMATORS)
 ).mul(100).round(3)
 
-# %% [markdown]
-# **What to see.**
-#
-# - EDGE is on the true 1% spread at every frequency (within about 0.03
-#   percentage points across all 12 points), matching the paper's claim
-#   that EDGE ``produces unbiased estimates regardless of the number of
-#   trades'' (p. 6).
-# - CS is floored to 0% through roughly 15 trades per day: Eq. 26 zeros
-#   the estimate when the two-day high-low product becomes non-informative
-#   at low frequency. CS then rises and reaches the true 1% at the dense
-#   end of the grid.
-# - AR is around 0.31% at 1 trade per day in our run (the paper gives
-#   no exact figure here, only that AR ``is still significantly biased
-#   in the simulations that use only a few trades per day'', p. 6) and
-#   converges to the truth as trading thickens: in our run it is within
-#   0.05 percentage points of 1% from 50 trades per day on, and the
-#   paper says only that all three estimators are unbiased at 390
-#   trades per day. Roll (the extra comparison line) is scattered at
-#   the low-frequency endpoint and tightens around the truth once
-#   trading is moderately dense.
+# %%
+Markdown(
+    "**What to see.**\n\n"
+    f"- EDGE is within {m['FigureTwoEdgeMaxAbsErrPct']} percentage points of the "
+    f"true {m['FigureTwoFixedSpreadPct']}% at every one of the "
+    f"{m['FigureTwoNTradesPerDay']} frequencies, as the paper says: EDGE "
+    "\"produces unbiased estimates regardless of the number of trades\" (p. 6).\n"
+    f"- CS is floored to {m['FigureTwoCsEstimateAtOneTradePct']}% through "
+    f"{m['FigureTwoCsZeroThroughTradesPerDay']} trades per day (the paper reports "
+    f"zero below {m['FigureTwoCsPaperZeroBelowTradesPerDay']}): Eq. 26 zeros the "
+    "estimate when the two-day high-low product is non-informative. It is "
+    f"{m['FigureTwoCsEstimateAtHundredTradesPct']}% at "
+    f"{m['FigureTwoHundredTradesPerDay']} trades per day (the paper: "
+    f"{m['FigureTwoCsPaperEstimateAtHundredTradesPct']}%).\n"
+    f"- AR is {m['FigureTwoArEstimateAtOneTradePct']}% at "
+    f"{m['FigureTwoTradesMin']} trade per day; the paper gives no figure, only "
+    "that AR \"is still significantly biased in the simulations that use only a "
+    "few trades per day\" (p. 6). In this run it is within "
+    f"{m['FigureTwoArNearTruthThresholdPct']} percentage points of the truth from "
+    f"{m['FigureTwoArNearTruthFromTradesPerDay']} trades per day on. Roll is an "
+    "extra comparison, not in the paper's figure."
+)
 
 # %% [markdown]
 # ## 4. Figure 3: dispersion vs. the true spread, 16 spreads x 8 estimators
@@ -213,19 +225,25 @@ figure3.pivot(index="spread", columns="estimator", values="sd").reindex(
     columns=list(FIGURE3_ESTIMATORS)
 ).mul(1).round(3)
 
+# %%
+Markdown(
+    "**What to see.**\n\n"
+    f"- EDGE's sd is below every individual DGE (OHL, OHLC, CHL, CHLO) at all "
+    f"{m['FigureThreeNSpreads']} spreads.\n"
+    f"- Against the equal-weight GMM, GMM dips below EDGE from "
+    f"{m['FigureThreeGmmBelowEdgeStartPct']}% to {m['FigureThreeGmmBelowEdgeEndPct']}% "
+    f"(by up to {m['FigureThreeGmmMaxShortfallPct']}%) and sits above it at smaller "
+    "and larger spreads, consistent with the paper's remark that the two have "
+    "roughly the same variance between 2% and 5% (p. 7).\n"
+    f"- Equal weighting alone does not beat every DGE: at $S$="
+    f"{m['FigureThreeSpreadMinPct']}% the OHLC and CHLO sds "
+    f"({m['FigureThreeOhlcSdAtHalfPct']}% and {m['FigureThreeChloSdAtHalfPct']}%) "
+    f"are below GMM's {m['FigureThreeGmmSdAtHalfPct']}%. The variance-minimising "
+    "weights are what put EDGE below every DGE at every spread, the paper's main "
+    "message for Figure 3."
+)
+
 # %% [markdown]
-# **What to see.**
-#
-# - EDGE has the lowest sd at almost every spread, ahead of every individual
-#   DGE (OHL, OHLC, CHL, CHLO) and ahead of the equal-weight GMM combination.
-#   This is the paper's main message for Figure 3: the efficient weighting
-#   `w1 = Var[x2] / (Var[x1] + Var[x2])` beats both the individual building
-#   blocks and their simple average.
-# - GMM (identity weighting) sits between EDGE and the individual DGEs: it
-#   benefits from averaging but not from the variance-optimal weighting.
-# - CS is wide at small spreads and narrows as the spread grows, the opposite
-#   pattern from EDGE and the DGEs.
-#
 # The paper's Figure 3 is a near-continuous curve; we use a 16-point grid
 # (0.5% to 8% in 0.5% steps). The five Table 2 spreads (0.5, 1, 3, 5, 8) are a
 # subset, so one can read a sd column off the Panel A table and find the same
@@ -235,9 +253,11 @@ figure3.pivot(index="spread", columns="estimator", values="sd").reindex(
 # ## 5. Consistency check: Table 2 Panel A sd vs. Figure 3 sd
 #
 # At the five spreads Table 2 and Figure 3 both cover, under frequent trading,
-# the sd columns should agree **in design** (same simulator, same volatility,
-# same bars) but not **in realisation** (different RNG seeds and slightly
-# different trial counts). A loose "same order of magnitude" check is enough
+# the sd columns should agree **in design** (same simulator, volatility, bars,
+# seed and trial count). They agree exactly where both scripts draw the same
+# random numbers (the first spreads); after that Figure 3's extra grid points
+# shift the random stream, so the later shared spreads agree only in design.
+# A loose "same order of magnitude" check is enough
 # here; `test_figure3_spreads_are_a_superset_of_table2_spreads` pins the design.
 
 # %%
