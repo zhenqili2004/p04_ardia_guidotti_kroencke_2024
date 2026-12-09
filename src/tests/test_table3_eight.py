@@ -121,6 +121,10 @@ def test_monthly_loader_merge_and_report_use_components(tmp_path, monkeypatch, p
     monkeypatch.setattr(
         analysis, "config", lambda k: {"DATA_DIR": data, "OUTPUT_DIR": out}[k]
     )
+    (data / "crsp_daily/clean").mkdir(parents=True, exist_ok=True)
+    panel[["permno", "month", "market_cap"]].to_parquet(
+        data / "crsp_daily/clean/monthly_size.parquet"
+    )
     analysis.main()
     report = out / "crsp_taq"
     counts = pd.read_csv(report / "table3_sample_counts.csv").set_index("window")
@@ -152,7 +156,7 @@ def test_monthly_loader_merge_and_report_use_components(tmp_path, monkeypatch, p
     for name, sub in analysis.split_windows(shared).items():
         actual5 = pd.read_csv(report / f"fig5_size_decile_corr_{name}.csv", index_col=0)
         expected5 = analysis.decile_corr(sub.assign(
-            size_decile=analysis.size_deciles(sub, analysis.last_observed_size(sub))
+            size_decile=analysis.size_deciles(sub, analysis.last_observed_size(panel, *analysis.window_bounds(name)))
         ))
         assert list(actual5.columns) == list(analysis.METHODS.values())
         np.testing.assert_allclose(actual5.to_numpy(), expected5.to_numpy())
@@ -175,6 +179,10 @@ def test_figure4_minimum_stock_count_is_after_component_exclusion(
     (data / "crsp_taq").mkdir(parents=True)
     panel.to_parquet(data / "crsp_taq/panel.parquet")
     monkeypatch.setattr(analysis, "config", lambda k: {"DATA_DIR": data, "OUTPUT_DIR": out}[k])
+    (data / "crsp_daily/clean").mkdir(parents=True, exist_ok=True)
+    panel[["permno", "month", "market_cap"]].to_parquet(
+        data / "crsp_daily/clean/monthly_size.parquet"
+    )
     analysis.main()
     corr = pd.read_csv(out / "crsp_taq/fig4_cross_sectional_corr.csv")
     assert corr.month.tolist() == ["2022-01-31"]

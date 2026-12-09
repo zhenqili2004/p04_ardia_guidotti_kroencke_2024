@@ -53,10 +53,14 @@ across stocks (a fraction, not percent). Figure 4 plots it in percent.
 
 **`fig5_size_decile_corr_{window}.csv`.** Indexed by `size_decile` (1 = smallest):
 EDGE/AR/CS/ROLL pooled correlation with `hj` within the decile (a fraction). A
-stock's decile comes from its last market cap among the eligible observations
-inside the window and applies to all its eligible months. Figure 5 plots the paper window; `fig5_extended.pdf` the extended one.
+stock's decile uses its final CRSP monthly-size row inside the window, including
+months without TAQ matches, and applies to all its eligible months. This is the
+same rule as Table 4 Panel C: missing/nonpositive/nonfinite final caps are
+excluded without backfill, ties stay together, and empty deciles remain blank.
+Cutoffs use only stocks in the eight-method sample. The source is
+`DATA_DIR/crsp_daily/clean/monthly_size.parquet`. Figure 5 plots the paper window; `fig5_extended.pdf` the extended one.
 
 A window with no months gives a header-only CSV. `_output/crsp_taq/summary.json`
 records each window's stock-months, stocks, first and last month, and EDGE's
-correlation with `hj`; the `*_caption.txt` files are generated from the same
+correlation with `hj` and `figure5_excluded_for_size` stock-month count; the `*_caption.txt` files are generated from the same
 results.

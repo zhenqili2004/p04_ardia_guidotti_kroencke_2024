@@ -15,6 +15,7 @@ Then:
 python -m doit pull_taq          # WRDS: IID spreads, TAQ master, WRDS link
 python -m doit crsp_taq_report   # benchmark -> merged panel -> Table 3, Figs 4-5
 python -m doit taq_validation    # coverage, reconciliation, sanity checks
+python -m doit table4            # all eight estimators, panels A-E
 ```
 
 Credentials follow Part B (`WRDS_USERNAME` in `.env` plus `~/.pgpass`).
@@ -42,7 +43,7 @@ All spreads are proportions (`0.01 = 1%`), the same units as Part B.
 | Monthly HJ | Each month, cap the pooled daily spreads at the 99.5th percentile (one-sided), then root mean square per stock | Paper §5.1 ("for each month, we winsorize ... and compute the root mean squared spread for each stock") |
 | Sample | Inner join on `(permno, month)`. The saved panel retains the four-method `common_sample`; Table 3 and Figures 4-5 select `common_sample_8` and finite HJ, including zero estimates | JFE Table 3/Figure 4 captions (p. 10) and Figure 5 caption (p. 11) explicitly drop the stock-month for every estimator if any is missing; all eight rows have identical N |
 | MAPE / RMSE | On log spreads: MAPE = mean \|log Ŝ − log S\| / \|log S\|, RMSE = √mean(log Ŝ − log S)²; months with a zero estimate are excluded (log undefined) | Paper cites Internet Appendix I.4, which we do not have; FNPE reports the excluded share |
-| Size deciles (Fig. 5) | Within each window, rank stocks by market cap in their last month in that window's sample | Paper Table 4 note ("market capitalization at the last observed period for each individual stock"); per window, so the paper-window ranks don't use later market caps |
+| Size deciles (Fig. 5) | Shared with Table 4: final CRSP month within the window, including unmatched months; missing final size excluded without backfill; ties kept together | JFE Figure 5/Table 4 captions (pp. 11-12); per window, so the paper-window ranks don't use later market caps |
 
 Table 3 reports EDGE, OHLC, CHLO, OHL, CHL, AR, CS and ROLL in paper order,
 plus HJ. Component columns come directly from Part B's adjusted monthly
@@ -192,3 +193,11 @@ See [TABLE3_EIGHT_ESTIMATORS.md](TABLE3_EIGHT_ESTIMATORS.md) for the paper
 sample rule, reproduction steps, saved-data verification and new component
 results. This completes the eight rows on our available period; it does not
 restore unavailable 1993-2003 TAQ data or resolve methodological discrepancies.
+
+## 11. Table 4
+
+[Table 4 documentation](TABLE4.md) describes all five panels, the actual size/
+spread/trading-frequency quintiles, paper references, grouping choices and
+recorded execution. Run `python -m doit table4`. The script reads the existing
+eight-method matched panel and CRSP monthly-size data. Figure 5 now shares
+Table 4's final-CRSP-size grouping convention; Table 3 and Figure 4 are unchanged.
