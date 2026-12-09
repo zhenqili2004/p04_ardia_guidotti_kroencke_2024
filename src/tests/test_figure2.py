@@ -25,6 +25,7 @@ import pytest
 
 from estimators import edge
 from simulations.figure2 import (
+    ESTIMATOR_CONVENTIONS,
     FIGURE2_BARS_DEFAULT,
     FIGURE2_ESTIMATORS,
     FIGURE2_PROBS,
@@ -99,17 +100,27 @@ def test_estimate_series_edge_applies_paper_zero_floor():
 # ---------------------------------------------------------------------------
 def test_run_figure2_shape_and_schema_on_small_sample():
     """``run_figure2`` at small n_bars returns 8 x 4 = 32 rows with the
-    expected columns; bias_pct is a derived column matching the schema."""
+    expected columns; bias_pct is a derived column matching the schema.
+
+    Weijie's PR #13 review required the output to persist the sample length,
+    slots/day, probabilities, expected trades/day, seed, and estimator
+    convention; all six are column-level.
+    """
     df = run_figure2(n_bars=100, seed=2024)
     # 8 frequencies x 4 estimators.
     assert len(df) == 8 * 4
     assert set(df.columns) == {
-        "prob", "trades_per_day", "estimator", "estimate",
-        "true_spread", "bias_pct", "n_bars", "seed",
+        "prob", "trades_per_day", "slots_per_day", "estimator", "convention",
+        "estimate", "true_spread", "bias_pct", "n_bars", "seed",
     }
     assert (df.true_spread == FIGURE2_SPREAD).all()
     assert (df.n_bars == 100).all()
     assert (df.seed == 2024).all()
+    assert (df.slots_per_day == TICKS_PER_DAY).all()
+    # Convention column matches the per-estimator table and is never blank.
+    for name in FIGURE2_ESTIMATORS:
+        actual = df[df.estimator == name]["convention"].unique()
+        assert list(actual) == [ESTIMATOR_CONVENTIONS[name]]
     # bias_pct = (estimate - FIGURE2_SPREAD) * 100, modulo NaN rows.
     finite = df[np.isfinite(df.estimate)]
     np.testing.assert_allclose(

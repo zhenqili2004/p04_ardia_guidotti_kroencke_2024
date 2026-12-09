@@ -116,6 +116,7 @@ def test_gmm_crossing_raises_when_gmm_is_never_below():
 def _figure2_rows() -> pd.DataFrame:
     """Hand-made Figure 2 frame covering the cells build_macros reads."""
     from simulations.figure2 import (  # noqa: PLC0415  (test-local)
+        ESTIMATOR_CONVENTIONS,
         FIGURE2_ESTIMATORS,
         FIGURE2_PROBS,
         FIGURE2_SPREAD,
@@ -135,7 +136,8 @@ def _figure2_rows() -> pd.DataFrame:
             elif name == "CS" and tpd == 1:
                 est = 0.0  # floored by Eq. 26 at low frequency
             rows.append({
-                "prob": prob, "trades_per_day": tpd, "estimator": name,
+                "prob": prob, "trades_per_day": tpd, "slots_per_day": 390,
+                "estimator": name, "convention": ESTIMATOR_CONVENTIONS[name],
                 "estimate": est, "true_spread": FIGURE2_SPREAD,
                 "bias_pct": (est - FIGURE2_SPREAD) * 100,
                 "n_bars": 2100, "seed": 2024,

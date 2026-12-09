@@ -121,6 +121,18 @@ def _estimate_series(df: pd.DataFrame) -> dict:
     }
 
 
+# Per-estimator convention string, persisted with the output so a reader of
+# figure2.csv can see exactly which paper convention produced each cell
+# without having to open the source (Weijie's PR #13 review asked for the
+# convention to be persisted alongside the other design columns).
+ESTIMATOR_CONVENTIONS = {
+    "EDGE": "paper_spread(edge(sign=True))",
+    "AR": "abdi_ranaldo(default)",
+    "CS": "paper_spread(corwin_schultz(overnight_adjust=True))",
+    "Roll": "roll(default)",
+}
+
+
 def run_cell(
     *, prob: float, n_bars: int, rng: np.random.Generator
 ) -> dict:
@@ -148,7 +160,9 @@ def run_figure2(*, n_bars: int, seed: int = DEFAULT_SEED) -> pd.DataFrame:
                 dict(
                     prob=prob,
                     trades_per_day=tpd,
+                    slots_per_day=TICKS_PER_DAY,
                     estimator=name,
+                    convention=ESTIMATOR_CONVENTIONS[name],
                     estimate=est,
                     true_spread=FIGURE2_SPREAD,
                     bias_pct=(est - FIGURE2_SPREAD) * 100,
