@@ -46,7 +46,9 @@ jobs:
       - name: Build Figure 2 CSV (fixture for make_macros.py and claim tests)
         # make_macros.py reads figure2.csv (for the FigureTwo* macros);
         # test_simulations_exhibits.py's Figure 2 claim tests also need it.
-        # ~5 s at FIGURE2_BARS_DEFAULT = 2,100.
+        # ~60 s at FIGURE2_BARS_DEFAULT = 210,000 (paper's exact design,
+        # per Jimmy's #32 review). Peak traced memory ~3.4 GB; well within
+        # ubuntu-latest limits.
         run: python src/simulations/figure2.py
 
       - name: Build simulations_macros.tex (fixture for the macro tests)

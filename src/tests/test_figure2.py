@@ -1,13 +1,13 @@
 """Tests for ``simulations.figure2``.
 
 Figure 2 (Ardia-Guidotti-Kroencke 2024, p. 7) plots the estimated spread
-against trading frequency for 4 estimators (EDGE, AR, CS + Roll as an extra
-comparison, per Weijie's PR #13 review). The paper uses a single-series
-design: one estimate per (frequency, estimator) from one whole 210,000-bar
-series. Unlike Figure 3 (many months, mean/sd aggregation), there is no
-per-trial dispersion to pin here; the tests cover:
+against trading frequency for 4 estimators (EDGE, AR, CS + Roll as an
+explicit extra comparison). The paper uses a single-series design: one
+estimate per (frequency, estimator) from one whole 210,000-bar series.
+Unlike Figure 3 (many months, mean/sd aggregation), there is no per-trial
+dispersion to pin here; the tests cover:
 
-- the design grid matches Weijie's requirements (8 trades-per-day points
+- the design grid matches the paper (12 log-spaced trades-per-day points
   with both endpoints 1 and 390; estimator set is exactly EDGE/AR/CS/Roll;
   fixed 1% true spread);
 - the per-series estimator wiring is sane on a small hand-made frame;
@@ -19,14 +19,20 @@ per-trial dispersion to pin here; the tests cover:
 
 from pathlib import Path
 
-import numpy as np
-import pandas as pd
-import pytest
+import matplotlib
 
-from estimators import edge
-from simulations.figure2 import (
+# A headless backend before pyplot is imported anywhere else in the suite;
+# needed when this file runs on its own (e.g. `pytest src/tests/test_figure2.py`)
+# on a Windows machine without a display, where Tk is the default.
+matplotlib.use("Agg")
+
+import numpy as np  # noqa: E402  (must come after matplotlib.use)
+import pandas as pd  # noqa: E402
+import pytest  # noqa: E402
+
+from estimators import edge  # noqa: E402
+from simulations.figure2 import (  # noqa: E402
     ESTIMATOR_CONVENTIONS,
-    FIGURE2_BARS_DEFAULT,
     FIGURE2_ESTIMATORS,
     FIGURE2_PROBS,
     FIGURE2_SPREAD,
@@ -36,7 +42,7 @@ from simulations.figure2 import (
     make_figure,
     run_figure2,
 )
-from simulations.paper_values import TICKS_PER_DAY
+from simulations.paper_values import TICKS_PER_DAY  # noqa: E402
 
 # Hand-worked 4-bar example re-used from edge_moments docstring, same shape
 # ``test_figure3`` uses -- just enough for the estimators to run.
@@ -51,10 +57,8 @@ _HAND_DF = pd.DataFrame({"Open": _O, "High": _H, "Low": _L, "Close": _C})
 # Design pins: grid shape matches the paper and Weijie's PR #13 review
 # ---------------------------------------------------------------------------
 def test_figure2_trades_per_day_grid_covers_1_to_390():
-    """Weijie: 'include both required endpoints [1 and 390 trades/day]'.
-
-    The intermediate grid density matches the paper's Figure 2 markers
-    (12 log-spaced points visible in Ardia et al. 2024, p. 7).
+    """Grid matches the paper's Figure 2 markers: 12 log-spaced points
+    from 1 to 390 trades/day inclusive (Ardia et al. 2024, p. 7).
     """
     assert FIGURE2_TRADES_PER_DAY[0] == 1
     assert FIGURE2_TRADES_PER_DAY[-1] == 390
@@ -65,8 +69,8 @@ def test_figure2_trades_per_day_grid_covers_1_to_390():
     assert FIGURE2_PROBS[-1] == pytest.approx(1.0)
 
 
-def test_figure2_estimator_set_matches_weijie_review():
-    """Weijie: 'the paper plots EDGE, AR and CS. Roll can be an explicit extra.'"""
+def test_figure2_estimator_set_is_paper_three_plus_roll():
+    """Paper plots EDGE, AR and CS; Roll is kept as an explicit extra."""
     assert FIGURE2_ESTIMATORS == ("EDGE", "AR", "CS", "Roll")
     assert len(FIGURE2_ESTIMATORS) == 4
 
@@ -106,9 +110,9 @@ def test_run_figure2_shape_and_schema_on_small_sample():
     """``run_figure2`` at small n_bars returns 12 x 4 = 48 rows with the
     expected columns; bias_pct is a derived column matching the schema.
 
-    Weijie's PR #13 review required the output to persist the sample length,
-    slots/day, probabilities, expected trades/day, seed, and estimator
-    convention; all six are column-level.
+    The output persists the sample length, slots/day, probabilities,
+    expected trades/day, seed and estimator convention per-row so the
+    reader can audit each cell from the CSV alone.
     """
     df = run_figure2(n_bars=100, seed=2024)
     # 12 frequencies x 4 estimators.
@@ -132,14 +136,6 @@ def test_run_figure2_shape_and_schema_on_small_sample():
         (finite["estimate"] - FIGURE2_SPREAD) * 100,
         rtol=0,
         atol=1e-12,
-    )
-
-
-def test_run_figure2_default_series_length_is_short_enough_for_ci():
-    """CI-friendly default stays under the finite-sample ceiling we promised."""
-    assert FIGURE2_BARS_DEFAULT <= 5_000, (
-        "default should stay small enough that a CI pytest run finishes in "
-        "seconds, not minutes"
     )
 
 

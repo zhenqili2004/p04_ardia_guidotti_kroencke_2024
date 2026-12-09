@@ -34,7 +34,7 @@ import pandas as pd
 
 from settings import config
 from simulations.figure2 import (
-    FIGURE2_BARS_FULL,
+    FIGURE2_BARS_DEFAULT,
     FIGURE2_ESTIMATORS,
     FIGURE2_SPREAD,
     FIGURE2_TRADES_PER_DAY,
@@ -90,6 +90,32 @@ def _figure2_estimate(
     return float(sub["estimate"].iloc[0])
 
 
+def _figure2_edge_max_abs_err_pct(figure2: pd.DataFrame) -> float:
+    """Max |EDGE - true| across the 12 frequencies, in percentage points.
+
+    Pins the paper's claim (p. 6) that EDGE ``produces unbiased estimates
+    regardless of the number of trades'': at the paper's 210,000-bar
+    design, EDGE is within a tenth of a percentage point of the true
+    spread at every frequency.
+    """
+    edge = figure2[figure2.estimator == "EDGE"]
+    return float((edge["estimate"] - FIGURE2_SPREAD).abs().max() * 100)
+
+
+def _figure2_cs_zero_through_trades_per_day(figure2: pd.DataFrame) -> int:
+    """Largest trades/day at which CS is floored to exactly zero.
+
+    The paper (p. 6) observes that CS ``returns an estimate of zero in the
+    simulations that use less than ten trades per day''. In our run, the
+    floor extends slightly past that endpoint; the exact cutoff is pinned
+    here so prose and tests stay in sync on a rerun.
+    """
+    cs = figure2[figure2.estimator == "CS"].sort_values("trades_per_day")
+    zero = cs[cs["estimate"] == 0.0]
+    assert not zero.empty, "CS is not zero at any frequency in figure2.csv"
+    return int(zero["trades_per_day"].max())
+
+
 def _signed_pct(value: float, decimals: int = 2) -> str:
     """Format a percentage-point delta as a signed string ($-$0.07 / $+$0.07).
 
@@ -131,7 +157,6 @@ def build_macros(
     """Collect every macro the report cites, as ``{name: value_string}``."""
     n_trials = int(table2.n_trials.iloc[0])
     n_trials_fig3 = int(figure3.n_trials.iloc[0])
-    n_bars_fig2 = int(figure2.n_bars.iloc[0])
 
     # Headline cells the prose points at (percent, two decimals).
     edge_a_low = _mean(table2, "A", 0.005, "EDGE")
@@ -214,26 +239,36 @@ def build_macros(
         "FigureThreeOhlcSdAtHalfPct": f"{ohlc_sd_at_half:.3f}",
         "FigureThreeChloSdAtHalfPct": f"{chlo_sd_at_half:.3f}",
 
-        # Figure 2 design (Weijie-exact single-series).
+        # Figure 2 design (paper's single-series, Section 4.2).
         "FigureTwoNTradesPerDay": f"{len(FIGURE2_TRADES_PER_DAY)}",
         "FigureTwoTradesMin": f"{FIGURE2_TRADES_PER_DAY[0]}",
         "FigureTwoTradesMax": f"{FIGURE2_TRADES_PER_DAY[-1]}",
         "FigureTwoNEstimators": f"{len(FIGURE2_ESTIMATORS)}",
         "FigureTwoFixedSpreadPct": f"{100 * FIGURE2_SPREAD:.2f}",
-        "FigureTwoNBarsFull": f"{FIGURE2_BARS_FULL:,}",
-        "FigureTwoNMonthsFull": f"{FIGURE2_BARS_FULL // DAYS_PER_MONTH:,}",
-        "FigureTwoNBarsRun": f"{n_bars_fig2:,}",
+        "FigureTwoNBars": f"{FIGURE2_BARS_DEFAULT:,}",
+        "FigureTwoNMonths": f"{FIGURE2_BARS_DEFAULT // DAYS_PER_MONTH:,}",
 
-        # Figure 2 at the two endpoints: EDGE converges toward the truth;
-        # CS is dramatically biased downward at the low-frequency endpoint.
-        "FigureTwoEdgeEstimateAtOneTradePct": (
-            f"{100 * _figure2_estimate(figure2, 1, 'EDGE'):.2f}"
-        ),
-        "FigureTwoEdgeEstimateAtAllTradesPct": (
-            f"{100 * _figure2_estimate(figure2, 390, 'EDGE'):.2f}"
+        # Figure 2 paper-aligned claims (p. 6): EDGE is unbiased at every
+        # frequency; CS is floored to zero at low frequency and rises to
+        # 1% at the dense end; AR matches the paper's 0.31% at 1 trade/day.
+        "FigureTwoEdgeMaxAbsErrPct": (
+            f"{_figure2_edge_max_abs_err_pct(figure2):.2f}"
         ),
         "FigureTwoCsEstimateAtOneTradePct": (
             f"{100 * _figure2_estimate(figure2, 1, 'CS'):.2f}"
+        ),
+        "FigureTwoCsZeroThroughTradesPerDay": (
+            f"{_figure2_cs_zero_through_trades_per_day(figure2)}"
+        ),
+        "FigureTwoHundredTradesPerDay": "100",
+        "FigureTwoCsEstimateAtHundredTradesPct": (
+            f"{100 * _figure2_estimate(figure2, 100, 'CS'):.2f}"
+        ),
+        "FigureTwoCsEstimateAtMaxTradesPct": (
+            f"{100 * _figure2_estimate(figure2, 390, 'CS'):.2f}"
+        ),
+        "FigureTwoArEstimateAtOneTradePct": (
+            f"{100 * _figure2_estimate(figure2, 1, 'AR'):.2f}"
         ),
     }
 

@@ -296,12 +296,12 @@ def task_figure3():
 def task_figure2():
     """Reproduce Ardia-Guidotti-Kroencke (2024) Figure 2: estimated spread vs trading frequency.
 
-    Paper-faithful **single-series** design (Weijie's PR #13 review): for
-    each frequency, one estimate per estimator from one whole series.
-    Default scale is FIGURE2_BARS_DEFAULT = 2,100 bars (~5 s on the finm
-    env). To run the paper's exact design (210,000 bars = 10,000 months x
-    21 days per frequency, ~15-20 min), invoke the script directly with
-    ``python src/simulations/figure2.py --full``.
+    Paper-faithful **single-series** design: for each frequency, one
+    estimate per estimator from one whole 210,000-bar series (10,000
+    months x 21 days). Default scale is the paper's exact design
+    (FIGURE2_BARS_DEFAULT = 210,000 bars, ~60 s on the finm env). Unit
+    tests pass a small ``n_bars`` directly to ``run_figure2`` so they
+    stay fast; nothing else is parameterised.
 
     Estimators plotted: EDGE, AR, CS (the paper's three) plus Roll as an
     explicit extra comparison, labelled as such in the legend. This is a

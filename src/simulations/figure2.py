@@ -2,31 +2,28 @@
 Reproduction of Ardia-Guidotti-Kroencke (2024), Figure 2: estimated spread
 as a function of trading frequency.
 
-Paper design (Section 4.2, p. 7; caption p. 7)
-----------------------------------------------
-For each probability `prob` on an 8-point log-spaced grid of trades per day
-(1, 5, 10, 20, 50, 100, 200, 390), simulate **one** 210,000-day OHLC series
-(10,000 months x 21 days) with a fixed 1% true spread and 3% daily
-volatility, then compute one spread estimate per estimator from that whole
-series. The paper's Figure 2 plots the estimate against trades per day.
+Paper design (Section 4.2, p. 6; figure caption p. 7)
+-----------------------------------------------------
+For each probability ``prob`` on a 12-point log-spaced grid of trades per
+day (1, 2, 3, 5, 7, 10, 15, 25, 50, 100, 200, 390), simulate **one**
+210,000-day OHLC series (10,000 months x 21 days) with a fixed 1% true
+spread and 3% daily volatility, then compute one spread estimate per
+estimator from that whole series. The paper's Figure 2 plots the estimate
+against trades per day.
 
-Weijie's PR #13 follow-up review (and reaffirmed on PR #24) flagged why
-`monte_carlo.py`'s average-of-short-trials design is **not** a substitute
-for this single-series design:
+Single-series, not an average of short trials
+---------------------------------------------
+Estimating once from the whole series is **not** interchangeable with
+averaging estimates from many short samples: EDGE's finite-sample weights
+and the Eq. 26 final-truncation floor are nonlinear, so the two agendas
+produce different answers. ``monte_carlo.py``'s average-of-short-trials
+design is the finite-sample bias/RMSE course experiment and is kept as a
+separate pipeline; this file is the paper-faithful Figure 2.
 
-    "Averaging estimates from short samples is not equivalent to
-    estimating once from their combined observations: estimated weights,
-    finite-sample effects and final truncation are nonlinear. More trials
-    reduce simulation noise but do not remove that distinction."
-
-So this module is a *separate* pipeline from ``monte_carlo.py``.
-``monte_carlo.py`` is the finite-sample bias/RMSE course experiment; this
-file is the paper-faithful Figure 2.
-
-Estimators (paper + Weijie-exact)
----------------------------------
+Estimators
+----------
 The paper plots EDGE, AR and CS. Roll is an explicit extra comparison (not
-in the paper's Figure 2 but useful as a well-known baseline, labelled as
+in the paper's Figure 2 but kept as a well-known baseline, labelled as
 such in the legend). EDGE and CS apply the paper's Eq. 26 zero-floor via
 ``paper_spread``; CS uses the overnight adjustment.
 
@@ -40,16 +37,17 @@ The trades-per-day grid and the fixed 1% spread are specific to Figure 2.
 Outputs (in ``_output/simulations/``)
 -------------------------------------
 - ``figure2.csv``: one row per (prob, estimator), columns
-  ``(prob, trades_per_day, estimator, estimate, true_spread, bias_pct, n_bars, seed)``.
+  ``(prob, trades_per_day, slots_per_day, estimator, convention, estimate,
+  true_spread, bias_pct, n_bars, seed)``.
 - ``figure2.pdf``: the figure.
 
 Run
 ---
-    python src/simulations/figure2.py           # BARS_DEFAULT = 2,100  (~5 s)
-    python src/simulations/figure2.py --full    # BARS_FULL = 210,000   (~15-20 min)
+    python src/simulations/figure2.py           # paper design, ~60 s
 
-``--full`` reproduces the paper's Figure 2 design exactly (10,000 months x
-21 days per frequency).
+The default scale is the paper's 210,000-bar design (``FIGURE2_BARS_DEFAULT``).
+Unit tests pass a small ``n_bars`` directly to ``run_figure2`` so they stay
+fast; nothing else is parameterised.
 """
 
 # Shim so direct-script invocation (`python src/simulations/figure2.py`)
@@ -86,9 +84,9 @@ from simulations.simulator import simulate_ohlc
 DEFAULT_SEED = 2024
 
 # The paper's Figure 2 scans 12 log-spaced trades-per-day points from 1 to
-# 390 (both endpoints required by Weijie's PR #13 review). The intermediate
-# grid is chosen to match the marker density visible in the paper's Figure 2
-# (Ardia, Guidotti & Kroencke 2024, p. 7).
+# 390 (both endpoints present). The intermediate grid is chosen to match
+# the marker density visible in the paper's Figure 2 (Ardia, Guidotti &
+# Kroencke 2024, p. 7).
 FIGURE2_TRADES_PER_DAY = (1, 2, 3, 5, 7, 10, 15, 25, 50, 100, 200, 390)
 FIGURE2_PROBS = tuple(t / TICKS_PER_DAY for t in FIGURE2_TRADES_PER_DAY)
 
@@ -97,13 +95,13 @@ FIGURE2_PROBS = tuple(t / TICKS_PER_DAY for t in FIGURE2_TRADES_PER_DAY)
 FIGURE2_SPREAD = 0.01
 
 # Estimators plotted. Paper plots EDGE, AR and CS; Roll is an explicit
-# extra comparison, as Weijie's PR #13 review requested.
+# extra comparison, kept as a well-known baseline.
 FIGURE2_ESTIMATORS = ("EDGE", "AR", "CS", "Roll")
 
-# Series length. DEFAULT is a CI-friendly scale (~5 s end-to-end) that
-# still makes the pipeline exercisable; FULL is the paper's design.
-FIGURE2_BARS_DEFAULT = 100 * DAYS_PER_MONTH    # 2,100
-FIGURE2_BARS_FULL = 10_000 * DAYS_PER_MONTH    # 210,000
+# Series length. Default is the paper's exact design (10,000 months x 21
+# daily bars = 210,000 bars per frequency, ~60 s end-to-end). At this
+# scale one estimate is a clean draw, not noise.
+FIGURE2_BARS_DEFAULT = 10_000 * DAYS_PER_MONTH    # 210,000
 
 
 def _estimate_series(df: pd.DataFrame) -> dict:
@@ -125,8 +123,7 @@ def _estimate_series(df: pd.DataFrame) -> dict:
 
 # Per-estimator convention string, persisted with the output so a reader of
 # figure2.csv can see exactly which paper convention produced each cell
-# without having to open the source (Weijie's PR #13 review asked for the
-# convention to be persisted alongside the other design columns).
+# without having to open the source.
 ESTIMATOR_CONVENTIONS = {
     "EDGE": "paper_spread(edge(sign=True))",
     "AR": "abdi_ranaldo(default)",
@@ -195,7 +192,7 @@ def draw_figure2(ax, results: pd.DataFrame) -> None:
             sub.trades_per_day, sub.estimate * 100, label=label,
             markersize=5, **style,
         )
-    # Horizontal line at the true 1% so convergence is visible.
+    # Horizontal line at the true 1% so unbiasedness is visible at a glance.
     ax.axhline(
         FIGURE2_SPREAD * 100, color="black", linestyle=":", linewidth=1,
         label=f"True spread ({FIGURE2_SPREAD * 100:.1f}%)",
@@ -222,18 +219,9 @@ def make_figure(results: pd.DataFrame, output_path: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--full",
-        action="store_true",
-        help=(
-            f"Run the paper's design ({FIGURE2_BARS_FULL:,} bars per "
-            f"frequency; ~15-20 minutes). Default is "
-            f"{FIGURE2_BARS_DEFAULT:,} bars (~5 seconds)."
-        ),
-    )
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     args = parser.parse_args()
-    n_bars = FIGURE2_BARS_FULL if args.full else FIGURE2_BARS_DEFAULT
+    n_bars = FIGURE2_BARS_DEFAULT
 
     output_dir = Path(str(config("OUTPUT_DIR"))) / "simulations"
     output_dir.mkdir(parents=True, exist_ok=True)

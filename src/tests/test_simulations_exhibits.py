@@ -114,33 +114,45 @@ def test_gmm_crossing_raises_when_gmm_is_never_below():
 
 
 def _figure2_rows() -> pd.DataFrame:
-    """Hand-made Figure 2 frame covering the cells build_macros reads."""
+    """Hand-made Figure 2 frame covering the cells build_macros reads.
+
+    Shaped to match the paper-aligned claims the macros encode:
+    - EDGE is near the truth at every frequency (within 0.05pp);
+    - CS is floored to zero through 15 trades/day, then rises;
+    - AR matches the paper's ~0.31% at 1 trade/day.
+    """
     from simulations.figure2 import (  # noqa: PLC0415  (test-local)
         ESTIMATOR_CONVENTIONS,
+        FIGURE2_BARS_DEFAULT,
         FIGURE2_ESTIMATORS,
         FIGURE2_PROBS,
         FIGURE2_SPREAD,
         FIGURE2_TRADES_PER_DAY,
     )
+    # Hand-built CS pattern: zero through 15 trades/day, rising afterwards.
+    cs_by_tpd = {
+        1: 0.0, 2: 0.0, 3: 0.0, 5: 0.0, 7: 0.0, 10: 0.0, 15: 0.0,
+        25: 0.0019, 50: 0.0048, 100: 0.0070, 200: 0.0088, 390: 0.0101,
+    }
     rows = []
     for tpd, prob in zip(FIGURE2_TRADES_PER_DAY, FIGURE2_PROBS):
         for name in FIGURE2_ESTIMATORS:
-            # Baseline: estimators near the truth; override endpoints so the
-            # headline macros (EDGE at 1 and 390 trades/day, CS at 1
-            # trade/day) carry the signs the prose claims.
-            est = FIGURE2_SPREAD + 0.0005
-            if name == "EDGE" and tpd == 1:
-                est = 0.0124
-            elif name == "EDGE" and tpd == 390:
-                est = 0.0105
-            elif name == "CS" and tpd == 1:
-                est = 0.0  # floored by Eq. 26 at low frequency
+            if name == "EDGE":
+                # Near the truth at every frequency (max abs err ~ 0.03pp).
+                est = FIGURE2_SPREAD + 0.0003
+            elif name == "AR":
+                # Paper: ~0.31% at 1 trade/day, converges to 1% at the dense end.
+                est = 0.0031 if tpd == 1 else FIGURE2_SPREAD
+            elif name == "CS":
+                est = cs_by_tpd[tpd]
+            else:  # Roll: an unbiased baseline for the hand frame
+                est = FIGURE2_SPREAD
             rows.append({
                 "prob": prob, "trades_per_day": tpd, "slots_per_day": 390,
                 "estimator": name, "convention": ESTIMATOR_CONVENTIONS[name],
                 "estimate": est, "true_spread": FIGURE2_SPREAD,
                 "bias_pct": (est - FIGURE2_SPREAD) * 100,
-                "n_bars": 2100, "seed": 2024,
+                "n_bars": FIGURE2_BARS_DEFAULT, "seed": 2024,
             })
     return pd.DataFrame(rows)
 
@@ -195,7 +207,6 @@ _REFERENCES = [
     r"paper_values",        # module name with underscore and digit
     r"monte_carlo\.py",     # module reference
     r"src/simulations/[\w\.]+", # file path reference
-    r"PR~\\\#\d+",          # "PR~\#13" cite of a teammate's review
 ]
 _MATH = re.compile(r"\$[^$]*\$|\\\[.*?\\\]", re.DOTALL)
 
@@ -422,33 +433,83 @@ def test_report_claim_gmm_does_not_beat_every_dge_at_small_spreads():
 
 
 # ---------------------------------------------------------------------------
-# Figure 2 claim tests (Weijie-exact single-series design)
+# Figure 2 claim tests (paper's single-series design; p. 6 claims)
 # ---------------------------------------------------------------------------
-def test_report_claim_figure2_edge_converges_with_frequency():
-    """'At 390 trades/day EDGE estimates X%, essentially on target.' — the EDGE
-    estimate at the highest frequency must be closer to the true 1% spread
-    than the EDGE estimate at the lowest frequency."""
-    from simulations.figure2 import FIGURE2_SPREAD  # noqa: PLC0415  (test-local)
-    wide = _figure2().pivot(
-        index="trades_per_day", columns="estimator", values="estimate"
+def test_report_claim_figure2_edge_unbiased_at_every_frequency():
+    """'EDGE's estimate is within \\FigureTwoEdgeMaxAbsErrPct{} percentage
+    points of the true 1% at every frequency.' Paper (p. 6): EDGE
+    ``produces unbiased estimates regardless of the number of trades''.
+
+    At the paper's 210,000-bar design, EDGE's absolute error stays within
+    0.1pp of 1% across all 12 frequencies (Jimmy's measurement over 3
+    seeds). A wider tolerance here would admit the 2,100-bar noise-driven
+    reading the previous prose contained.
+    """
+    from simulations.figure2 import (  # noqa: PLC0415
+        FIGURE2_SPREAD,
+        FIGURE2_TRADES_PER_DAY,
     )
-    gap_min = abs(wide.loc[1, "EDGE"] - FIGURE2_SPREAD)
-    gap_max = abs(wide.loc[390, "EDGE"] - FIGURE2_SPREAD)
-    assert gap_max < gap_min, (
-        f"EDGE at 390 trades/day ({wide.loc[390, 'EDGE']:.4f}) is not closer "
-        f"to the true spread than at 1 trade/day ({wide.loc[1, 'EDGE']:.4f})"
+    edge_estimates = _figure2()[_figure2().estimator == "EDGE"].set_index(
+        "trades_per_day"
+    )["estimate"]
+    assert set(edge_estimates.index) == set(FIGURE2_TRADES_PER_DAY)
+    max_err_pct = (edge_estimates - FIGURE2_SPREAD).abs().max() * 100
+    assert max_err_pct < 0.1, (
+        f"EDGE max |estimate - 1%| across {len(FIGURE2_TRADES_PER_DAY)} "
+        f"frequencies = {max_err_pct:.3f}pp, above the 0.1pp tolerance "
+        f"the prose's 'unbiased at every frequency' claim relies on"
     )
 
 
 def test_report_claim_figure2_cs_floored_at_low_frequency():
-    """'CS collapses to \\FigureTwoCsEstimateAtOneTradePct\\% (floored by Eq. 26).'
-    CS's single-series estimate at 1 trade/day must be well below the 1% truth
-    (floored to 0 at the committed default scale)."""
+    """'CS is floored to \\FigureTwoCsEstimateAtOneTradePct\\% through
+    \\FigureTwoCsZeroThroughTradesPerDay{} trades per day (Eq. 26).'
+    Paper (p. 6): CS ``returns an estimate of zero in the simulations
+    that use less than ten trades per day''.
+
+    At the paper's design, CS is exactly zero at every trades-per-day
+    point at or below 10 (Jimmy's three-seed check extends the floor
+    through 15). Pinned here as ``<= 10'' to keep the claim verifiable
+    across small rerun variations above that cutoff.
+    """
+    cs = _figure2()[_figure2().estimator == "CS"].set_index("trades_per_day")
+    for tpd in (1, 2, 3, 5, 7, 10):
+        assert cs.loc[tpd, "estimate"] == 0.0, (
+            f"CS at {tpd} trade/day is {cs.loc[tpd, 'estimate']:.4f}, "
+            f"not the Eq. 26 zero the paper reports on p. 6"
+        )
+
+
+def test_report_claim_figure2_cs_rises_to_truth_at_dense_trading():
+    """'CS... reaches \\FigureTwoCsEstimateAtMaxTradesPct\\% at the dense
+    end.' Paper (p. 6) has CS at 1.0% at 390 trades/day.
+
+    A loose 0.05pp window around 1% is enough: CS is the dense-trading
+    best case for the Corwin-Schultz estimator and the single-series
+    draw at 210,000 bars is tight.
+    """
     from simulations.figure2 import FIGURE2_SPREAD  # noqa: PLC0415
-    cs_at_one = _figure2()[
-        (_figure2().estimator == "CS") & (_figure2().trades_per_day == 1)
+    cs_at_max = _figure2()[
+        (_figure2().estimator == "CS") & (_figure2().trades_per_day == 390)
     ]["estimate"].iloc[0]
-    assert cs_at_one < 0.5 * FIGURE2_SPREAD, (
-        f"CS at 1 trade/day is {cs_at_one:.4f}, not clearly downward-biased "
-        f"below half the true spread {FIGURE2_SPREAD}"
+    assert abs(cs_at_max - FIGURE2_SPREAD) < 0.0005, (
+        f"CS at 390 trades/day is {cs_at_max:.4f}, not within 0.05pp of "
+        f"the true spread {FIGURE2_SPREAD}"
+    )
+
+
+def test_report_claim_figure2_ar_matches_paper_at_one_trade_per_day():
+    """'AR is \\FigureTwoArEstimateAtOneTradePct\\% at 1 trade per day.'
+    Paper (p. 6) and Jimmy's three-seed measurement both report ~0.31%.
+
+    A 0.05pp window here rejects the previous 2,100-bar draws (~0.34%
+    on this seed, 0% to 1% over 40 seeds) that motivated Jimmy's
+    requested tolerance tightening.
+    """
+    ar_at_one = _figure2()[
+        (_figure2().estimator == "AR") & (_figure2().trades_per_day == 1)
+    ]["estimate"].iloc[0]
+    assert abs(ar_at_one - 0.0031) < 0.0005, (
+        f"AR at 1 trade/day is {ar_at_one:.4f}, outside 0.31% +/- 0.05pp "
+        f"(the paper's value and Jimmy's three-seed range)"
     )
