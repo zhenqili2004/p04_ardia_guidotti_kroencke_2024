@@ -39,7 +39,6 @@ from simulations.paper_values import (
     PANEL_A_PROB,
     PANEL_B_PROB,
     SPREADS,
-    TABLE2_ESTIMATORS,
     TICKS_PER_DAY,
     TRIALS_FULL,
 )
@@ -73,6 +72,40 @@ def _figure3_sd(figure3: pd.DataFrame, spread: float, estimator: str) -> float:
     return float(sub["sd"].iloc[0])
 
 
+def _signed_pct(value: float, decimals: int = 2) -> str:
+    """Format a percentage-point delta as a signed string ($-$0.07 / $+$0.07).
+
+    Matches ``extension.make_exhibits.signed_pct``'s LaTeX minus-sign
+    convention so direction in the prose is unambiguous.
+    """
+    rounded = round(value, decimals)
+    if rounded == 0:
+        return f"0.{'0' * decimals}"
+    if rounded < 0:
+        return f"$-${abs(rounded):.{decimals}f}"
+    return f"$+${rounded:.{decimals}f}"
+
+
+def _gmm_crossing(figure3: pd.DataFrame) -> tuple[float, float, float]:
+    """Spread range (first, last) over which GMM sd < EDGE sd, and the
+    largest percentage shortfall of GMM vs EDGE over that range.
+
+    "GMM dips below EDGE in the middle range" is the paper's own phrasing
+    (Ardia et al. 2024, p. 8); we compute the range and the depth from
+    ``figure3.csv`` so the report prose stays accurate on a rerun.
+    """
+    wide = figure3.pivot(index="spread", columns="estimator", values="sd")
+    below = wide["GMM"] < wide["EDGE"]
+    assert below.any(), "GMM never dips below EDGE in the current figure3.csv"
+    spreads_below = wide.index[below]
+    shortfall_pct = 100 * (wide["EDGE"] - wide["GMM"]) / wide["EDGE"]
+    return (
+        float(spreads_below.min()),
+        float(spreads_below.max()),
+        float(shortfall_pct[below].max()),
+    )
+
+
 def build_macros(table2: pd.DataFrame, figure3: pd.DataFrame) -> dict[str, str]:
     """Collect every macro the report cites, as ``{name: value_string}``."""
     n_trials = int(table2.n_trials.iloc[0])
@@ -84,6 +117,12 @@ def build_macros(table2: pd.DataFrame, figure3: pd.DataFrame) -> dict[str, str]:
     roll_a_low = _mean(table2, "A", 0.005, "Roll")
     cs_b_low = _mean(table2, "B", 0.005, "CS")
 
+    # Signed deltas from the true spread at Panel A S=0.5% (percentage
+    # points): these replace the hand-written "biased upward / downward"
+    # claim in the prose, so the direction stays correct on a rerun.
+    edge_off_a_low = edge_a_low - 100 * 0.005
+    roll_off_a_low = roll_a_low - 100 * 0.005
+
     # EDGE sd under frequent trading at the five Table 2 spreads, to show the
     # near-flat sd that Figure 3 also displays.
     edge_sd_a = {s: _sd(table2, "A", s, "EDGE") for s in SPREADS}
@@ -92,6 +131,14 @@ def build_macros(table2: pd.DataFrame, figure3: pd.DataFrame) -> dict[str, str]:
     fig3_sd_at_1pct = {
         name: _figure3_sd(figure3, 0.01, name) for name in FIGURE3_ESTIMATORS
     }
+
+    # Ratios to EDGE at S=1% (two decimals) so the prose can say "x1.42"
+    # rather than the less specific "roughly double".
+    ohl_over_edge_1pct = fig3_sd_at_1pct["OHL"] / fig3_sd_at_1pct["EDGE"]
+    gmm_over_edge_1pct = fig3_sd_at_1pct["GMM"] / fig3_sd_at_1pct["EDGE"]
+
+    # Spread range over which GMM sits below EDGE, and the depth of that dip.
+    gmm_low_pct, gmm_high_pct, gmm_max_shortfall_pct = _gmm_crossing(figure3)
 
     macros: dict[str, str] = {
         # Design constants (also live in paper_values.py; written here too so
@@ -106,10 +153,8 @@ def build_macros(table2: pd.DataFrame, figure3: pd.DataFrame) -> dict[str, str]:
         "SimTrialsFull": f"{TRIALS_FULL:,}",
 
         # Table 2 design.
-        "TableTwoNSpreads": f"{len(SPREADS)}",
         "TableTwoSpreadMinPct": f"{100 * SPREADS[0]:.2f}",
         "TableTwoSpreadMaxPct": f"{100 * SPREADS[-1]:.2f}",
-        "TableTwoNEstimators": f"{len(TABLE2_ESTIMATORS)}",
         "TableTwoTrials": f"{n_trials:,}",
 
         # Table 2 headline cells (percent, two decimals).
@@ -117,6 +162,8 @@ def build_macros(table2: pd.DataFrame, figure3: pd.DataFrame) -> dict[str, str]:
         "TableTwoEdgeMeanAHigh": f"{edge_a_high:.2f}",
         "TableTwoRollMeanALow": f"{roll_a_low:.2f}",
         "TableTwoCsMeanBLow": f"{cs_b_low:.2f}",
+        "TableTwoEdgeOffALowPct": _signed_pct(edge_off_a_low),
+        "TableTwoRollOffALowPct": _signed_pct(roll_off_a_low),
 
         # Figure 3 design.
         "FigureThreeNSpreads": f"{len(FIGURE3_SPREADS)}",
@@ -125,18 +172,20 @@ def build_macros(table2: pd.DataFrame, figure3: pd.DataFrame) -> dict[str, str]:
         "FigureThreeNEstimators": f"{len(FIGURE3_ESTIMATORS)}",
         "FigureThreeTrials": f"{n_trials_fig3:,}",
 
-        # Figure 3 at S=1%: EDGE's and GMM's sd, to pin EDGE's efficient-
-        # weighting gain relative to the equal-weight GMM baseline.
+        # Figure 3 at S=1%: EDGE's and GMM's sd and their ratios to EDGE.
         "FigureThreeEdgeSdAtOnePct": f"{fig3_sd_at_1pct['EDGE']:.3f}",
         "FigureThreeGmmSdAtOnePct": f"{fig3_sd_at_1pct['GMM']:.3f}",
         "FigureThreeOhlSdAtOnePct": f"{fig3_sd_at_1pct['OHL']:.3f}",
+        "FigureThreeOhlOverEdgeAtOnePct": f"{ohl_over_edge_1pct:.2f}",
+        "FigureThreeGmmOverEdgeAtOnePct": f"{gmm_over_edge_1pct:.2f}",
+
+        # GMM-crosses-below-EDGE middle range (paper, p. 8).
+        "FigureThreeGmmBelowEdgeStartPct": f"{100 * gmm_low_pct:.1f}",
+        "FigureThreeGmmBelowEdgeEndPct": f"{100 * gmm_high_pct:.1f}",
+        "FigureThreeGmmMaxShortfallPct": f"{gmm_max_shortfall_pct:.1f}",
     }
 
-    # EDGE sd at every Table 2 spread (percent, three decimals): a fine-grained
-    # pin so the report can quote the near-flat sd curve.
-    for s, sd in edge_sd_a.items():
-        key = f"TableTwoEdgeSdAPctS{int(100 * s * 100):03d}"  # e.g. S050 for 0.5%
-        macros[key] = f"{sd:.3f}"
+    del edge_sd_a  # the EDGE-sd curve is quoted only in the figure, not the prose
 
     return macros
 

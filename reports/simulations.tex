@@ -44,10 +44,11 @@ EDGE tracks the true spread $S$ closely in both panels. In Panel A its mean
 runs from \TableTwoEdgeMeanALow\% at $S = \TableTwoSpreadMinPct\%$ to
 \TableTwoEdgeMeanAHigh\% at $S = \TableTwoSpreadMaxPct\%$, within one standard
 deviation of the truth at every row. Two patterns stand out at small
-spreads. In Panel A with $S = \TableTwoSpreadMinPct\%$ Roll is biased
-upward (\TableTwoRollMeanALow\%, more than twice the truth) and EDGE is
-mildly biased upward (\TableTwoEdgeMeanALow\%): finite-sample noise
-dominates the signal. In Panel B at the same spread CS collapses to
+spreads. In Panel A with $S = \TableTwoSpreadMinPct\%$ finite-sample noise
+dominates: EDGE averages \TableTwoEdgeMeanALow\% (\TableTwoEdgeOffALowPct{}
+percentage points off the true \TableTwoSpreadMinPct\%) while Roll
+overshoots to \TableTwoRollMeanALow\% (\TableTwoRollOffALowPct{} off, more
+than twice the truth). In Panel B at the same spread CS collapses to
 \TableTwoCsMeanBLow\%: its negative squared-spread estimates get floored to
 zero so often that the mean effectively reports the zero floor rather than
 the spread.
@@ -65,12 +66,19 @@ $\hat S^2_{\mathrm{GMM}} = (\overline{x_1} + \overline{x_2})/2$, and EDGE is
 the same moment conditions with the variance-minimising weighting
 $w_1 = \mathrm{Var}[x_2] / (\mathrm{Var}[x_1] + \mathrm{Var}[x_2])$.
 
-EDGE's line lies below GMM's, and below every individual DGE line, at
-almost every spread. At $S = 1\%$, for example, EDGE's sd is
-\FigureThreeEdgeSdAtOnePct\% while GMM's is \FigureThreeGmmSdAtOnePct\% and
-OHL's is \FigureThreeOhlSdAtOnePct\% (both roughly double). This is the
-paper's main message for Figure 3: averaging the four DGEs helps, but
-variance-weighting them helps more.
+EDGE's line lies below every individual DGE line at all
+\FigureThreeNSpreads{} spreads. Against the equal-weight GMM baseline the
+picture is finer, matching the paper's own observation (Ardia et al. 2024,
+p. 8): GMM dips below EDGE in the middle range (from
+\FigureThreeGmmBelowEdgeStartPct\% to \FigureThreeGmmBelowEdgeEndPct\%, by
+up to \FigureThreeGmmMaxShortfallPct\%), and sits above EDGE at smaller
+and larger spreads. At $S = 1\%$, for example, EDGE's sd is
+\FigureThreeEdgeSdAtOnePct\% while OHL's is \FigureThreeOhlSdAtOnePct\%
+(\FigureThreeOhlOverEdgeAtOnePct$\times$ EDGE) and GMM's is
+\FigureThreeGmmSdAtOnePct\% (\FigureThreeGmmOverEdgeAtOnePct$\times$). This
+illustrates the paper's main message for Figure 3: averaging the four DGEs
+helps, and at small and large spreads variance-weighting them helps more
+still.
 
 % ---------------------------------------------------------------------------
 % Figures
@@ -83,9 +91,12 @@ variance-weighting them helps more.
   \FigureThreeNSpreads{} spreads from \FigureThreeSpreadMinPct\% to
   \FigureThreeSpreadMaxPct\%, \SimDaysPerMonth{} daily bars built from
   \SimTicksPerDay{} minute slots that always trade, daily volatility
-  \SimDailyVolatilityPct\%, \FigureThreeTrials{} months per spread. EDGE lies
-  below the equal-weight GMM baseline and below every individual DGE at
-  almost every spread, the paper's main message for Figure 3.}
+  \SimDailyVolatilityPct\%, \FigureThreeTrials{} months per spread. EDGE
+  lies below every individual DGE at all \FigureThreeNSpreads{} spreads.
+  Against the equal-weight GMM baseline, EDGE is below at smaller and
+  larger spreads and GMM dips below EDGE in the middle range
+  (\FigureThreeGmmBelowEdgeStartPct\% to \FigureThreeGmmBelowEdgeEndPct\%),
+  matching the paper's own observation.}
   \label{fig:simulations-figure3}
 \end{figure}
 
