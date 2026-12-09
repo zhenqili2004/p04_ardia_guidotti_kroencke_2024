@@ -56,8 +56,11 @@ so a stale or truncated run is visible in the file itself.
 | `extended` | Oct 2003 – the latest month with both CRSP and TAQ | Does the result hold on all data available today? |
 | `post_paper` | After Dec 2021 only | Does EDGE still rank first on data the paper never saw? |
 
-`post_paper` is empty (a header-only table with an explanatory caption) until
-Part B's `CRSP_CORE_END` moves past 2021. Figure 4 covers the whole span, with
+The committed Part B and TAQ windows now both end in December 2024, so
+`post_paper` covers January 2022–December 2024. Run `python -m doit table3_update`
+to build and validate all 36 months; see [TABLE3_UPDATE.md](TABLE3_UPDATE.md)
+for migration from a 2021 cache. `post_paper` denotes data after the paper's
+sample, including years before its 2024 publication. Figure 4 covers the whole span, with
 a dashed line at the end of the paper's sample when later months exist.
 
 ## 5. Outputs
@@ -94,6 +97,12 @@ disagreement. The first coded version divided by all our matches, which
 mismeasured agreement; the denominator was corrected after the first full run,
 with the threshold unchanged.
 
+In the completed October 2003–December 2024 run, the WRDS link covers **71.44%**
+of our matched symbol-days. The **99.9863%** PERMNO agreement is conditional on
+that covered subset; it is not independent verification of every match. CRSP
+common-sample stock-month coverage is **98.8033%**, and median HJ/quoted spread
+is **0.71346**. All three pre-specified validation checks pass.
+
 `src/tests/test_taq_benchmark.py` covers matching, HJ, merging and metrics on
 hand-built data (runs in CI) and asserts `validation.json` when data exist.
 
@@ -118,10 +127,16 @@ for 2003–07 / 2008–11 / 2012–15 / 2016–21 versus the paper's
 
 ## 8. Results, extended and post-publication windows (recorded run, December 6, 2026)
 
-This run used Part B's pipeline with `CRSP_CORE_END` moved to December 2024
-locally, in a separate `DATA_DIR`. That change belongs to Part B's own
-follow-up and is not part of this repository yet. Re-pulling CRSP left every
+This historical run used Part B's pipeline with `CRSP_CORE_END` moved to December 2024
+locally, in a separate `DATA_DIR`. That endpoint is now committed, with a
+`table3_update` completion task; the figures below remain the teammate's
+recorded run, not a new run of that task. Re-pulling CRSP left every
 2003–2021 number unchanged: the paper-window table is identical to §7.
+
+A subsequent real-data execution of PR #27's `table3_update` task now also
+passes and reproduces the counts and rounded Table 3 results below. See
+[TABLE3_UPDATE.md](TABLE3_UPDATE.md#verified-real-data-execution) for its
+validation evidence and the corrected monthly-window check.
 
 | Check / result | Extended (Oct 2003 – Dec 2024) |
 |---|---|
@@ -148,6 +163,6 @@ lowest fraction of zero estimates (32.4% vs EDGE's 33.8%).
 
 - No 1993–2003 benchmark (see Window), so Table 3 covers a shorter, more
   recent and more liquid sample than the paper's 1,637,621 stock-months.
-- The paper's component estimators (OHL, CHL, OHLC, CHLO) are not in Part B's
-  panel, so Table 3 has four estimator rows rather than eight.
+- Part B now supplies OHL, CHL, OHLC and CHLO, but Part C's merge/report still
+  selects four estimators. Adding the component rows remains separate work.
 - MAPE/RMSE follow our reading of the paper's text, not its appendix code.

@@ -15,7 +15,18 @@ import pandas as pd
 from estimate_crsp_monthly import ALL_METHODS, METHODS, VARIANTS
 from estimators.monthly_batch import COMPONENT_METHODS
 from pull_crsp_daily import write_json
-from settings import config
+from settings import CRSP_CORE_END, CRSP_CORE_START, config
+
+
+def month_coverage(months, start, end):
+    """Compare saved month-end keys with the configured analysis window."""
+    expected = pd.period_range(start, end, freq="M").to_timestamp("M")
+    observed = pd.DatetimeIndex(list(months)).unique()
+    return {
+        "expected_months": len(expected),
+        "missing_months": expected.difference(observed).strftime("%Y-%m-%d").tolist(),
+        "unexpected_months": observed.difference(expected).strftime("%Y-%m-%d").tolist(),
+    }
 
 
 def main():
@@ -162,10 +173,14 @@ def main():
                     )
                 )
             zero_factor.append(clean.loc[clean.price_factor.eq(0), ["permno", "date"]])
-    require(len(months) == 344, "344 core months")
+    window = month_coverage(months, CRSP_CORE_START, CRSP_CORE_END)
+    for label in ("missing_months", "unexpected_months"):
+        if window[label]:
+            failures.append(f"Core window {label}: {', '.join(window[label])}")
     result = dict(
         rows=count,
         months=len(months),
+        month_coverage=window,
         failures=failures,
         r_reference_run=False,
         source="local saved CRSP monthly partitions",
