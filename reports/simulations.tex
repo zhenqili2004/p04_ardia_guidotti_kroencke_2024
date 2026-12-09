@@ -1,0 +1,111 @@
+% Part A section of the report: simulation reproduction of the paper's
+% Table 2 and Figure 3.
+%
+% A section file with no preamble, for the main report to \input. It needs
+% amsmath, graphicx and booktabs, and paths are relative to reports/ (compile
+% with `latexmk -cd`). Every number in the text comes from the macros below,
+% and every table and figure is written by `doit table2 figure3
+% simulations_macros`; nothing here is typed by hand.
+\input{../_output/simulations/simulations_macros.tex}
+
+\section{Part A: Reproducing the paper's simulation exhibits}
+\label{sec:simulations}
+
+\subsection{Question, and the common design}
+
+Ardia, Guidotti and Kroencke (2024) support their proposed estimator EDGE
+with two simulation exhibits: Table 2 pins down bias and dispersion at five
+spread levels under two trading frequencies; Figure 3 pins down dispersion
+as a near-continuous function of the true spread, under frequent trading
+only, with a legend that swaps Roll for the equal-weight GMM baseline so
+that EDGE's variance-minimising weighting is visible. Both exhibits share
+the paper's simulator: each ``month'' is \SimDaysPerMonth{} daily bars built
+from \SimTicksPerDay{} one-minute slots at a daily volatility of
+\SimDailyVolatilityPct\%, with negative squared-spread estimates set to zero
+at the final step (paper Eq. 26). We reuse the paper's design constants
+(\texttt{src/simulations/paper\_values.py}), so Table 2 and Figure 3 cannot
+drift apart across the two scripts.
+
+Each exhibit is built from \SimTrialsDefault{} simulated months by default,
+or \SimTrialsFull{} with \texttt{{-}{-}full} (the paper's own count), from
+a committed NumPy \texttt{default\_rng} seed. Two runs of the same commit
+give the same CSV.
+
+\subsection{Table 2: bias and dispersion at five spreads $\times$ two panels}
+
+Table~\ref{tab:table2_reproduction} is our reproduction. Each cell is the
+mean (and in parentheses the standard deviation) of an estimator across
+\TableTwoTrials{} simulated months, in percent. The columns are in the
+paper's order; Panel A trades every minute (\texttt{prob} = \SimPanelAProb);
+Panel B trades in about \SimPanelBObservedTradesPerDay{} minute slots per
+day (\texttt{prob} = \SimPanelBProb).
+
+EDGE tracks the true spread $S$ closely in both panels. In Panel A its mean
+runs from \TableTwoEdgeMeanALow\% at $S = \TableTwoSpreadMinPct\%$ to
+\TableTwoEdgeMeanAHigh\% at $S = \TableTwoSpreadMaxPct\%$, within one standard
+deviation of the truth at every row. Two patterns stand out at small
+spreads. In Panel A with $S = \TableTwoSpreadMinPct\%$ finite-sample noise
+dominates: EDGE averages \TableTwoEdgeMeanALow\% (\TableTwoEdgeOffALowPct{}
+percentage points off the true \TableTwoSpreadMinPct\%) while Roll
+overshoots to \TableTwoRollMeanALow\% (\TableTwoRollOffALowPct{} off, more
+than twice the truth). In Panel B at the same spread CS collapses to
+\TableTwoCsMeanBLow\%: its negative squared-spread estimates get floored to
+zero so often that the mean effectively reports the zero floor rather than
+the spread.
+
+\subsection{Figure 3: dispersion as a function of the spread}
+
+Figure~\ref{fig:simulations-figure3} is our reproduction. Each line is one
+of \FigureThreeNEstimators{} estimators; the x-axis is the true spread $S$
+over \FigureThreeNSpreads{} values from \FigureThreeSpreadMinPct\% to
+\FigureThreeSpreadMaxPct\%; the y-axis is the standard deviation of the
+estimator across \FigureThreeTrials{} simulated months (lower is better).
+The legend swaps Roll (in Table 2) for GMM: the equal-weight GMM
+baseline is Eq. (22) with the identity weighting matrix,
+$\hat S^2_{\mathrm{GMM}} = (\overline{x_1} + \overline{x_2})/2$, and EDGE is
+the same moment conditions with the variance-minimising weighting
+$w_1 = \mathrm{Var}[x_2] / (\mathrm{Var}[x_1] + \mathrm{Var}[x_2])$.
+
+EDGE's line lies below every individual DGE line at all
+\FigureThreeNSpreads{} spreads. Against the equal-weight GMM baseline the
+picture is finer, consistent with the paper's observation (Ardia et al.
+2024, p. 7): GMM dips below EDGE in the middle range (from
+\FigureThreeGmmBelowEdgeStartPct\% to \FigureThreeGmmBelowEdgeEndPct\%, by
+up to \FigureThreeGmmMaxShortfallPct\%), and sits above EDGE at smaller
+and larger spreads. At $S = 1\%$, for example, EDGE's sd is
+\FigureThreeEdgeSdAtOnePct\% while OHL's is \FigureThreeOhlSdAtOnePct\%
+(\FigureThreeOhlOverEdgeAtOnePct$\times$ EDGE) and GMM's is
+\FigureThreeGmmSdAtOnePct\% (\FigureThreeGmmOverEdgeAtOnePct$\times$). Equal
+weighting alone does not beat every DGE: at
+$S = \FigureThreeSpreadMinPct\%$ the OHLC and CHLO standard deviations
+(\FigureThreeOhlcSdAtHalfPct\% and \FigureThreeChloSdAtHalfPct\%) are both
+below GMM's \FigureThreeGmmSdAtHalfPct\%. The variance-minimising weights
+are what put EDGE below every DGE at every spread, which is the paper's
+main message for Figure 3.
+
+% ---------------------------------------------------------------------------
+% Figures
+% ---------------------------------------------------------------------------
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../_output/simulations/figure3.pdf}
+  \caption{\textbf{Standard deviation of \FigureThreeNEstimators{} spread
+  estimators as a function of the true spread, under frequent trading.}
+  \FigureThreeNSpreads{} spreads from \FigureThreeSpreadMinPct\% to
+  \FigureThreeSpreadMaxPct\%, \SimDaysPerMonth{} daily bars built from
+  \SimTicksPerDay{} minute slots that always trade, daily volatility
+  \SimDailyVolatilityPct\%, \FigureThreeTrials{} months per spread. EDGE
+  lies below every individual DGE at all \FigureThreeNSpreads{} spreads.
+  Against the equal-weight GMM baseline, EDGE is below at smaller and
+  larger spreads and GMM dips below EDGE in the middle range
+  (\FigureThreeGmmBelowEdgeStartPct\% to \FigureThreeGmmBelowEdgeEndPct\%),
+  consistent with the paper's observation.}
+  \label{fig:simulations-figure3}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+% Tables
+% ---------------------------------------------------------------------------
+% table2.tex ships its own \begin{table}...\end{table} wrapper with the
+% caption and label already set, so \input it directly rather than nesting.
+\input{../_output/simulations/table2.tex}

@@ -199,9 +199,8 @@ _ESTIMATOR_STYLE = {
 }
 
 
-def make_figure(results: pd.DataFrame, output_path: Path) -> None:
-    """Plot sd vs spread for all eight estimators (paper's Figure 3 format)."""
-    fig, ax = plt.subplots(figsize=(9, 5))
+def draw_figure3(ax, results: pd.DataFrame) -> None:
+    """Plot sd vs spread for all eight estimators onto ``ax``."""
     for name in FIGURE3_ESTIMATORS:
         sub = results[results.estimator == name].sort_values("spread")
         style = _ESTIMATOR_STYLE[name]
@@ -213,6 +212,12 @@ def make_figure(results: pd.DataFrame, output_path: Path) -> None:
     )
     ax.grid(alpha=0.3)
     ax.legend(ncol=2, loc="upper left", fontsize=9)
+
+
+def make_figure(results: pd.DataFrame, output_path: Path) -> None:
+    """Draw the paper's Figure 3 and save it as a PDF to ``output_path``."""
+    fig, ax = plt.subplots(figsize=(9, 5))
+    draw_figure3(ax, results)
     fig.tight_layout()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output_path, dpi=150, bbox_inches="tight")

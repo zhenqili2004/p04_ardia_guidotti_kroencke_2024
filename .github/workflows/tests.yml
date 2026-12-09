@@ -36,6 +36,18 @@ jobs:
         # TRIALS_DEFAULT = 2,000.
         run: python src/simulations/table2.py
 
+      - name: Build Figure 3 CSV (fixture for the exhibits/claim tests)
+        # test_simulations_exhibits.py's built-exhibit fixture is required by
+        # several claim tests (GMM crossing range, S=1% ratios, GMM-vs-DGE
+        # at small spreads). Without figure3.csv those tests skip in CI
+        # (Jimmy's #30 follow-up review). ~30 s at TRIALS_DEFAULT = 2,000.
+        run: python src/simulations/figure3.py
+
+      - name: Build simulations_macros.tex (fixture for the macro tests)
+        # test_every_macro_the_report_uses_is_defined /
+        # test_every_generated_macro_is_used need the written macros file.
+        run: python src/simulations/make_macros.py
+
       - name: Run tests (skip WRDS/credential-dependent)
         # Tests that need WRDS or other credentials should be marked with
         # @pytest.mark.wrds and are excluded here.

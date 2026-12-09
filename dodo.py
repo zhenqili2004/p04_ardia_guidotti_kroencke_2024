@@ -293,6 +293,31 @@ def task_figure3():
     }
 
 
+# Part A LaTeX macros: every number the simulations report cites in prose, so
+# the report compiles with the current table2.csv and figure3.csv rather than
+# with hand-typed values that could drift.
+SIMULATIONS_DIR = OUTPUT_DIR / "simulations"
+SIMULATIONS_MACROS = SIMULATIONS_DIR / "simulations_macros.tex"
+
+
+def task_simulations_macros():
+    """Write the Part A LaTeX macros (`simulations_macros.tex`) from the CSVs."""
+    return {
+        "actions": ["python ./src/simulations/make_macros.py"],
+        "targets": [SIMULATIONS_MACROS],
+        "file_dep": [
+            SIMULATIONS_DIR / "table2.csv",
+            SIMULATIONS_DIR / "figure3.csv",
+            "./src/simulations/make_macros.py",
+            "./src/simulations/paper_values.py",
+            "./src/simulations/figure3.py",
+            "./src/settings.py",
+        ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
 # Extension (README "Extension"): one subtask per experiment, each with its
 # own outputs. Keys and file stems match `EXPERIMENTS` in
 # src/extension/experiments.py.
@@ -446,6 +471,27 @@ def move_file(from_path, to_dir):
 # One entry per notebook: its jupytext source, what it reads (it reruns when
 # these change) and any extra files it writes. Add yours here.
 notebook_tasks = {
+    "01_simulations_tour.ipynb.py": {
+        "path": "./src/01_simulations_tour.ipynb.py",
+        "file_dep": [
+            SIMULATIONS_DIR / "table2.csv",
+            SIMULATIONS_DIR / "figure3.csv",
+            SIMULATIONS_DIR / "figure3.pdf",
+            "./src/settings.py",
+            "./src/simulations/__init__.py",
+            "./src/simulations/figure3.py",
+            "./src/simulations/paper_values.py",
+            "./src/estimators/__init__.py",
+            "./src/estimators/edge.py",
+            "./src/estimators/edge_moments.py",
+            "./src/estimators/gmm_identity.py",
+            "./src/estimators/corwin_schultz.py",
+            "./src/estimators/abdi_ranaldo.py",
+            "./src/estimators/roll.py",
+            "./src/estimators/_fixtures/ohlc.csv",
+        ],
+        "targets": [],
+    },
     "05_extension_tour.ipynb.py": {
         "path": "./src/05_extension_tour.ipynb.py",
         "file_dep": [
@@ -505,6 +551,9 @@ def task_build_chartbook_site():
             "./README.md",
             "./chartbook.toml",
             *notebook_outputs,
+            SIMULATIONS_DIR / "table2.csv",
+            SIMULATIONS_DIR / "figure3.csv",
+            SIMULATIONS_DIR / "figure3.pdf",
             *EXTENSION_SUMMARIES,
             EXTENSION_VERDICTS,
             *(EXTENSION_DIR / f"fig_{name}.html" for name in EXTENSION_FIGURES),

@@ -29,8 +29,11 @@ set to 0, as edge_moments' two-pass variance gives. The weights, S^2 and
 the undefined cases are those of edge_moments (``_weights``,
 ``_is_defined``).
 
-The tests check every window against ``edge()`` on the same bars, and
-against the bidask package's ``edge_rolling`` (the oracle).
+The tests check every window against ``edge()`` on the same bars, which
+the bidask package's ``edge()`` (the oracle) checks in turn. They compare
+with bidask's own ``edge_rolling`` on complete data only: with missing
+prices, bidask's ``edge_rolling`` does not equal its ``edge()`` on the same
+window, and this module follows ``edge()`` (src/tests/test_edge_vs_bidask.py).
 
 Provenance: first ported from bidask (7817065, credited in 8fbdb9b), now
 written from the paper's equations as above. bidask is (c) 2024 Emanuele
