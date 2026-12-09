@@ -34,10 +34,10 @@ ROOT = Path(__file__).resolve().parents[2]
 REPORT = ROOT / "reports" / "simulations.tex"
 OUTPUT_DIR = Path(str(config("OUTPUT_DIR"))) / "simulations"
 
-# The report's three macro prefixes. Keep them in one place so the three
+# The report's four macro prefixes. Keep them in one place so the three
 # prose/macro tests below can share the same regex.
-_MACRO_PREFIXES = ("Sim", "TableTwo", "FigureThree")
-_MACRO_RE = re.compile(r"\\((?:Sim|TableTwo|FigureThree)[A-Za-z]+)")
+_MACRO_PREFIXES = ("Sim", "TableTwo", "FigureThree", "FigureTwo")
+_MACRO_RE = re.compile(r"\\((?:Sim|TableTwo|FigureThree|FigureTwo)[A-Za-z]+)")
 
 
 # ---------------------------------------------------------------------------
@@ -113,9 +113,39 @@ def test_gmm_crossing_raises_when_gmm_is_never_below():
         mm._gmm_crossing(_figure3_rows(gmm_crossing=False))
 
 
+def _figure2_rows() -> pd.DataFrame:
+    """Hand-made Figure 2 frame covering the cells build_macros reads."""
+    from simulations.figure2 import (  # noqa: PLC0415  (test-local)
+        FIGURE2_ESTIMATORS,
+        FIGURE2_PROBS,
+        FIGURE2_SPREAD,
+        FIGURE2_TRADES_PER_DAY,
+    )
+    rows = []
+    for tpd, prob in zip(FIGURE2_TRADES_PER_DAY, FIGURE2_PROBS):
+        for name in FIGURE2_ESTIMATORS:
+            # Baseline: estimators near the truth; override endpoints so the
+            # headline macros (EDGE at 1 and 390 trades/day, CS at 1
+            # trade/day) carry the signs the prose claims.
+            est = FIGURE2_SPREAD + 0.0005
+            if name == "EDGE" and tpd == 1:
+                est = 0.0124
+            elif name == "EDGE" and tpd == 390:
+                est = 0.0105
+            elif name == "CS" and tpd == 1:
+                est = 0.0  # floored by Eq. 26 at low frequency
+            rows.append({
+                "prob": prob, "trades_per_day": tpd, "estimator": name,
+                "estimate": est, "true_spread": FIGURE2_SPREAD,
+                "bias_pct": (est - FIGURE2_SPREAD) * 100,
+                "n_bars": 2100, "seed": 2024,
+            })
+    return pd.DataFrame(rows)
+
+
 def test_build_macros_covers_the_three_claims_jimmy_checked():
     """The three review-flagged macros exist and have signs matching the data."""
-    macros = mm.build_macros(_table2_rows(), _figure3_rows())
+    macros = mm.build_macros(_table2_rows(), _figure3_rows(), _figure2_rows())
     # Direction: EDGE at Panel A S=0.5% is 0.43, true is 0.50, so below.
     assert macros["TableTwoEdgeOffALowPct"] == "$-$0.07"
     # Direction: Roll at Panel A S=0.5% is 1.49, true is 0.50, so well above.
@@ -157,6 +187,9 @@ _REFERENCES = [
     r"p\. \d+",             # "p. 8" page reference
     r"20\d{2}",             # paper year "2024"
     r"paper_values",        # module name with underscore and digit
+    r"monte_carlo\.py",     # module reference
+    r"src/simulations/[\w\.]+", # file path reference
+    r"PR~\\\#\d+",          # "PR~\#13" cite of a teammate's review
 ]
 _MATH = re.compile(r"\$[^$]*\$|\\\[.*?\\\]", re.DOTALL)
 
@@ -188,7 +221,7 @@ def test_report_prose_has_no_hand_typed_numbers():
 def test_report_inputs_and_includes_the_expected_exhibits():
     tex = REPORT.read_text(encoding="utf-8")
     used = set(re.findall(r"_output/simulations/([\w.]+)", tex))
-    expected = {"simulations_macros.tex", "table2.tex", "figure3.pdf"}
+    expected = {"simulations_macros.tex", "table2.tex", "figure3.pdf", "figure2.pdf"}
     assert used == expected, f"report uses {used}, expected {expected}"
 
 
@@ -270,6 +303,13 @@ def _figure3() -> pd.DataFrame:
     return pd.read_csv(path)
 
 
+def _figure2() -> pd.DataFrame:
+    path = OUTPUT_DIR / "figure2.csv"
+    if not path.exists():
+        pytest.skip("figure2.csv not built; run `doit figure2`")
+    return pd.read_csv(path)
+
+
 def test_report_claim_edge_within_one_sd_of_truth_in_panel_a():
     """'within one standard deviation of the truth at every row' (Panel A)."""
     panel_a_edge = _table2()[
@@ -330,3 +370,36 @@ def test_report_claim_ohl_and_gmm_ratios_at_one_percent_match_the_data():
     at_1pct = wide.loc[0.01]
     assert at_1pct["OHL"] / at_1pct["EDGE"] > 1  # OHL worse than EDGE at S=1%
     assert at_1pct["GMM"] / at_1pct["EDGE"] > 1  # GMM worse than EDGE at S=1%
+
+
+# ---------------------------------------------------------------------------
+# Figure 2 claim tests (Weijie-exact single-series design)
+# ---------------------------------------------------------------------------
+def test_report_claim_figure2_edge_converges_with_frequency():
+    """'At 390 trades/day EDGE estimates X%, essentially on target.' — the EDGE
+    estimate at the highest frequency must be closer to the true 1% spread
+    than the EDGE estimate at the lowest frequency."""
+    from simulations.figure2 import FIGURE2_SPREAD  # noqa: PLC0415  (test-local)
+    wide = _figure2().pivot(
+        index="trades_per_day", columns="estimator", values="estimate"
+    )
+    gap_min = abs(wide.loc[1, "EDGE"] - FIGURE2_SPREAD)
+    gap_max = abs(wide.loc[390, "EDGE"] - FIGURE2_SPREAD)
+    assert gap_max < gap_min, (
+        f"EDGE at 390 trades/day ({wide.loc[390, 'EDGE']:.4f}) is not closer "
+        f"to the true spread than at 1 trade/day ({wide.loc[1, 'EDGE']:.4f})"
+    )
+
+
+def test_report_claim_figure2_cs_floored_at_low_frequency():
+    """'CS collapses to \\FigureTwoCsEstimateAtOneTradePct\\% (floored by Eq. 26).'
+    CS's single-series estimate at 1 trade/day must be well below the 1% truth
+    (floored to 0 at the committed default scale)."""
+    from simulations.figure2 import FIGURE2_SPREAD  # noqa: PLC0415
+    cs_at_one = _figure2()[
+        (_figure2().estimator == "CS") & (_figure2().trades_per_day == 1)
+    ]["estimate"].iloc[0]
+    assert cs_at_one < 0.5 * FIGURE2_SPREAD, (
+        f"CS at 1 trade/day is {cs_at_one:.4f}, not clearly downward-biased "
+        f"below half the true spread {FIGURE2_SPREAD}"
+    )

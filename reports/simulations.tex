@@ -80,6 +80,32 @@ illustrates the paper's main message for Figure 3: averaging the four DGEs
 helps, and at small and large spreads variance-weighting them helps more
 still.
 
+\subsection{Figure 2: estimated spread as a function of trading frequency}
+
+Figure~\ref{fig:simulations-figure2} is our reproduction. Each line is one
+of \FigureTwoNEstimators{} estimators (EDGE, AR, CS and Roll, with Roll
+labelled as an explicit extra comparison --- the paper's own Figure 2
+plots the first three); the x-axis is the number of trades per day
+(log-spaced, from \FigureTwoTradesMin{} to \FigureTwoTradesMax{}); the
+y-axis is the estimated spread. This is the paper's single-series
+design: one estimate per frequency from one whole
+\FigureTwoNBarsFull-bar series (\FigureTwoNMonthsFull{} months of
+\SimDaysPerMonth{} daily bars), so each curve is a single trajectory
+rather than a mean across trials. Weijie's follow-up review on PR~\#13
+flagged the distinction: averaging many short-sample estimates would blur
+EDGE's final-truncation convention and finite-sample weights, so the
+single-series design is not interchangeable with the
+\texttt{monte\_carlo.py} finite-sample experiment.
+
+At \FigureTwoTradesMin{} trade per day EDGE estimates
+\FigureTwoEdgeEstimateAtOneTradePct\% and CS collapses to
+\FigureTwoCsEstimateAtOneTradePct\% (floored by Eq. 26) against the true
+\FigureTwoFixedSpreadPct\%. At \FigureTwoTradesMax{} trades per day EDGE
+estimates \FigureTwoEdgeEstimateAtAllTradesPct\%, essentially on target.
+The default scale of the committed CSV is \FigureTwoNBarsRun{} bars
+(\texttt{BARS\_DEFAULT}); the full-design \FigureTwoNBarsFull-bar run is
+produced by invoking the Figure 2 script with the \texttt{{-}{-}full} flag.
+
 % ---------------------------------------------------------------------------
 % Figures
 % ---------------------------------------------------------------------------
@@ -98,6 +124,24 @@ still.
   (\FigureThreeGmmBelowEdgeStartPct\% to \FigureThreeGmmBelowEdgeEndPct\%),
   matching the paper's own observation.}
   \label{fig:simulations-figure3}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../_output/simulations/figure2.pdf}
+  \caption{\textbf{Estimated spread of \FigureTwoNEstimators{} estimators
+  as a function of trading frequency.} \FigureTwoNTradesPerDay{}
+  log-spaced trades-per-day points from \FigureTwoTradesMin{} to
+  \FigureTwoTradesMax, one single-series estimate per cell on a
+  \FigureTwoNBarsFull-bar series (\SimDaysPerMonth{} daily bars built
+  from \SimTicksPerDay{} minute slots, daily volatility
+  \SimDailyVolatilityPct\%, fixed true spread
+  \FigureTwoFixedSpreadPct\%). The horizontal dashed line marks the true
+  spread. EDGE approaches it as trading thickens; CS is severely biased
+  downward at the low-frequency endpoint (floored by paper Eq. 26); Roll
+  is included as an explicit extra comparison and is not in the paper's
+  own Figure 2.}
+  \label{fig:simulations-figure2}
 \end{figure}
 
 % ---------------------------------------------------------------------------

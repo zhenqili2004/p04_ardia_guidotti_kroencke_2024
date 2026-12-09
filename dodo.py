@@ -293,6 +293,44 @@ def task_figure3():
     }
 
 
+def task_figure2():
+    """Reproduce Ardia-Guidotti-Kroencke (2024) Figure 2: estimated spread vs trading frequency.
+
+    Paper-faithful **single-series** design (Weijie's PR #13 review): for
+    each frequency, one estimate per estimator from one whole series.
+    Default scale is FIGURE2_BARS_DEFAULT = 2,100 bars (~5 s on the finm
+    env). To run the paper's exact design (210,000 bars = 10,000 months x
+    21 days per frequency, ~15-20 min), invoke the script directly with
+    ``python src/simulations/figure2.py --full``.
+
+    Estimators plotted: EDGE, AR, CS (the paper's three) plus Roll as an
+    explicit extra comparison, labelled as such in the legend. This is a
+    separate pipeline from ``monte_carlo.py``; see the module docstring.
+    """
+    return {
+        "actions": ["python ./src/simulations/figure2.py"],
+        "targets": [
+            OUTPUT_DIR / "simulations" / "figure2.csv",
+            OUTPUT_DIR / "simulations" / "figure2.pdf",
+        ],
+        "file_dep": [
+            "./src/simulations/__init__.py",
+            "./src/simulations/figure2.py",
+            "./src/simulations/paper_values.py",
+            "./src/simulations/simulator.py",
+            "./src/settings.py",
+            "./src/estimators/__init__.py",
+            "./src/estimators/edge.py",
+            "./src/estimators/edge_moments.py",
+            "./src/estimators/corwin_schultz.py",
+            "./src/estimators/abdi_ranaldo.py",
+            "./src/estimators/roll.py",
+        ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
 # Part A LaTeX macros: every number the simulations report cites in prose, so
 # the report compiles with the current table2.csv and figure3.csv rather than
 # with hand-typed values that could drift.
@@ -308,9 +346,11 @@ def task_simulations_macros():
         "file_dep": [
             SIMULATIONS_DIR / "table2.csv",
             SIMULATIONS_DIR / "figure3.csv",
+            SIMULATIONS_DIR / "figure2.csv",
             "./src/simulations/make_macros.py",
             "./src/simulations/paper_values.py",
             "./src/simulations/figure3.py",
+            "./src/simulations/figure2.py",
             "./src/settings.py",
         ],
         "clean": True,
@@ -475,10 +515,13 @@ notebook_tasks = {
         "path": "./src/01_simulations_tour.ipynb.py",
         "file_dep": [
             SIMULATIONS_DIR / "table2.csv",
+            SIMULATIONS_DIR / "figure2.csv",
+            SIMULATIONS_DIR / "figure2.pdf",
             SIMULATIONS_DIR / "figure3.csv",
             SIMULATIONS_DIR / "figure3.pdf",
             "./src/settings.py",
             "./src/simulations/__init__.py",
+            "./src/simulations/figure2.py",
             "./src/simulations/figure3.py",
             "./src/simulations/paper_values.py",
             "./src/estimators/__init__.py",
@@ -552,6 +595,8 @@ def task_build_chartbook_site():
             "./chartbook.toml",
             *notebook_outputs,
             SIMULATIONS_DIR / "table2.csv",
+            SIMULATIONS_DIR / "figure2.csv",
+            SIMULATIONS_DIR / "figure2.pdf",
             SIMULATIONS_DIR / "figure3.csv",
             SIMULATIONS_DIR / "figure3.pdf",
             *EXTENSION_SUMMARIES,

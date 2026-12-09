@@ -13,6 +13,7 @@ Reads
 -----
 - ``_output/simulations/table2.csv``
 - ``_output/simulations/figure3.csv``
+- ``_output/simulations/figure2.csv``
 
 Writes
 ------
@@ -32,6 +33,12 @@ if _SRC not in sys.path:
 import pandas as pd
 
 from settings import config
+from simulations.figure2 import (
+    FIGURE2_BARS_FULL,
+    FIGURE2_ESTIMATORS,
+    FIGURE2_SPREAD,
+    FIGURE2_TRADES_PER_DAY,
+)
 from simulations.figure3 import FIGURE3_ESTIMATORS, FIGURE3_SPREADS
 from simulations.paper_values import (
     DAILY_VOLATILITY,
@@ -72,6 +79,17 @@ def _figure3_sd(figure3: pd.DataFrame, spread: float, estimator: str) -> float:
     return float(sub["sd"].iloc[0])
 
 
+def _figure2_estimate(
+    figure2: pd.DataFrame, trades_per_day: int, estimator: str
+) -> float:
+    """Figure 2 estimated spread at ``(trades_per_day, estimator)`` (proportion)."""
+    sub = figure2[
+        (figure2.estimator == estimator)
+        & (figure2.trades_per_day == trades_per_day)
+    ]
+    return float(sub["estimate"].iloc[0])
+
+
 def _signed_pct(value: float, decimals: int = 2) -> str:
     """Format a percentage-point delta as a signed string ($-$0.07 / $+$0.07).
 
@@ -106,10 +124,13 @@ def _gmm_crossing(figure3: pd.DataFrame) -> tuple[float, float, float]:
     )
 
 
-def build_macros(table2: pd.DataFrame, figure3: pd.DataFrame) -> dict[str, str]:
+def build_macros(
+    table2: pd.DataFrame, figure3: pd.DataFrame, figure2: pd.DataFrame
+) -> dict[str, str]:
     """Collect every macro the report cites, as ``{name: value_string}``."""
     n_trials = int(table2.n_trials.iloc[0])
     n_trials_fig3 = int(figure3.n_trials.iloc[0])
+    n_bars_fig2 = int(figure2.n_bars.iloc[0])
 
     # Headline cells the prose points at (percent, two decimals).
     edge_a_low = _mean(table2, "A", 0.005, "EDGE")
@@ -183,6 +204,28 @@ def build_macros(table2: pd.DataFrame, figure3: pd.DataFrame) -> dict[str, str]:
         "FigureThreeGmmBelowEdgeStartPct": f"{100 * gmm_low_pct:.1f}",
         "FigureThreeGmmBelowEdgeEndPct": f"{100 * gmm_high_pct:.1f}",
         "FigureThreeGmmMaxShortfallPct": f"{gmm_max_shortfall_pct:.1f}",
+
+        # Figure 2 design (Weijie-exact single-series).
+        "FigureTwoNTradesPerDay": f"{len(FIGURE2_TRADES_PER_DAY)}",
+        "FigureTwoTradesMin": f"{FIGURE2_TRADES_PER_DAY[0]}",
+        "FigureTwoTradesMax": f"{FIGURE2_TRADES_PER_DAY[-1]}",
+        "FigureTwoNEstimators": f"{len(FIGURE2_ESTIMATORS)}",
+        "FigureTwoFixedSpreadPct": f"{100 * FIGURE2_SPREAD:.2f}",
+        "FigureTwoNBarsFull": f"{FIGURE2_BARS_FULL:,}",
+        "FigureTwoNMonthsFull": f"{FIGURE2_BARS_FULL // DAYS_PER_MONTH:,}",
+        "FigureTwoNBarsRun": f"{n_bars_fig2:,}",
+
+        # Figure 2 at the two endpoints: EDGE converges toward the truth;
+        # CS is dramatically biased downward at the low-frequency endpoint.
+        "FigureTwoEdgeEstimateAtOneTradePct": (
+            f"{100 * _figure2_estimate(figure2, 1, 'EDGE'):.2f}"
+        ),
+        "FigureTwoEdgeEstimateAtAllTradesPct": (
+            f"{100 * _figure2_estimate(figure2, 390, 'EDGE'):.2f}"
+        ),
+        "FigureTwoCsEstimateAtOneTradePct": (
+            f"{100 * _figure2_estimate(figure2, 1, 'CS'):.2f}"
+        ),
     }
 
     del edge_sd_a  # the EDGE-sd curve is quoted only in the figure, not the prose
@@ -205,7 +248,8 @@ def main() -> None:
     output_dir = Path(str(config("OUTPUT_DIR"))) / "simulations"
     table2 = pd.read_csv(output_dir / "table2.csv")
     figure3 = pd.read_csv(output_dir / "figure3.csv")
-    macros = build_macros(table2, figure3)
+    figure2 = pd.read_csv(output_dir / "figure2.csv")
+    macros = build_macros(table2, figure3, figure2)
     write_macros(macros, output_dir / MACROS_FILE)
     print(f"Wrote {len(macros)} macros to {output_dir / MACROS_FILE}")
 
