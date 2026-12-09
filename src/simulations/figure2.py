@@ -85,9 +85,11 @@ from simulations.simulator import simulate_ohlc
 
 DEFAULT_SEED = 2024
 
-# The paper's Figure 2 scans these 8 log-spaced trades-per-day endpoints,
-# both inclusive (1 and 390 are explicitly required by Weijie's review).
-FIGURE2_TRADES_PER_DAY = (1, 5, 10, 20, 50, 100, 200, 390)
+# The paper's Figure 2 scans 12 log-spaced trades-per-day points from 1 to
+# 390 (both endpoints required by Weijie's PR #13 review). The intermediate
+# grid is chosen to match the marker density visible in the paper's Figure 2
+# (Ardia, Guidotti & Kroencke 2024, p. 7).
+FIGURE2_TRADES_PER_DAY = (1, 2, 3, 5, 7, 10, 15, 25, 50, 100, 200, 390)
 FIGURE2_PROBS = tuple(t / TICKS_PER_DAY for t in FIGURE2_TRADES_PER_DAY)
 
 # Fixed true spread for the whole figure (paper's representative level;

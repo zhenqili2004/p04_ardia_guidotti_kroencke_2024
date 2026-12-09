@@ -36,7 +36,7 @@ directly.
 | column | meaning |
 |---|---|
 | `prob` | probability that a one-minute slot trades (`trades_per_day / slots_per_day`) |
-| `trades_per_day` | one of 8 log-spaced points: `1, 5, 10, 20, 50, 100, 200, 390` (both endpoints required by Weijie's review) |
+| `trades_per_day` | one of 12 log-spaced points: `1, 2, 3, 5, 7, 10, 15, 25, 50, 100, 200, 390` (both endpoints required by Weijie's review; density matches the paper's Figure 2 markers) |
 | `slots_per_day` | one-minute slots per bar (constant 390; persisted per-row for audit, as Weijie's review required) |
 | `estimator` | one of `EDGE`, `AR`, `CS`, `Roll` (paper's three main + Roll as an explicit extra comparison) |
 | `convention` | exact call that produced `estimate`, e.g. `paper_spread(edge(sign=True))` or `paper_spread(corwin_schultz(overnight_adjust=True))`; persisted per-row so the reader can see which paper convention produced each cell without opening the source |

@@ -51,10 +51,14 @@ _HAND_DF = pd.DataFrame({"Open": _O, "High": _H, "Low": _L, "Close": _C})
 # Design pins: grid shape matches the paper and Weijie's PR #13 review
 # ---------------------------------------------------------------------------
 def test_figure2_trades_per_day_grid_covers_1_to_390():
-    """Weijie: 'include both required endpoints [1 and 390 trades/day]'."""
+    """Weijie: 'include both required endpoints [1 and 390 trades/day]'.
+
+    The intermediate grid density matches the paper's Figure 2 markers
+    (12 log-spaced points visible in Ardia et al. 2024, p. 7).
+    """
     assert FIGURE2_TRADES_PER_DAY[0] == 1
     assert FIGURE2_TRADES_PER_DAY[-1] == 390
-    assert len(FIGURE2_TRADES_PER_DAY) == 8
+    assert len(FIGURE2_TRADES_PER_DAY) == 12
     # Probability grid is the trades-per-day grid divided by the slot count.
     for tpd, prob in zip(FIGURE2_TRADES_PER_DAY, FIGURE2_PROBS):
         assert prob == pytest.approx(tpd / TICKS_PER_DAY)
@@ -99,7 +103,7 @@ def test_estimate_series_edge_applies_paper_zero_floor():
 # Run-shape: end-to-end smoke
 # ---------------------------------------------------------------------------
 def test_run_figure2_shape_and_schema_on_small_sample():
-    """``run_figure2`` at small n_bars returns 8 x 4 = 32 rows with the
+    """``run_figure2`` at small n_bars returns 12 x 4 = 48 rows with the
     expected columns; bias_pct is a derived column matching the schema.
 
     Weijie's PR #13 review required the output to persist the sample length,
@@ -107,8 +111,8 @@ def test_run_figure2_shape_and_schema_on_small_sample():
     convention; all six are column-level.
     """
     df = run_figure2(n_bars=100, seed=2024)
-    # 8 frequencies x 4 estimators.
-    assert len(df) == 8 * 4
+    # 12 frequencies x 4 estimators.
+    assert len(df) == 12 * 4
     assert set(df.columns) == {
         "prob", "trades_per_day", "slots_per_day", "estimator", "convention",
         "estimate", "true_spread", "bias_pct", "n_bars", "seed",

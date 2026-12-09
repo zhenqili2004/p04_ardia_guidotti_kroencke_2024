@@ -91,7 +91,7 @@ pd.Series(
         "PANEL_B_PROB (infrequent trading)": PANEL_B_PROB,
         "TABLE2_SPREADS": SPREADS,
         "FIGURE2_SPREAD (fixed)": FIGURE2_SPREAD,
-        "FIGURE2_TRADES_PER_DAY (1-390, 8 pts)": (
+        "FIGURE2_TRADES_PER_DAY (1-390, 12 pts)": (
             FIGURE2_TRADES_PER_DAY[0], FIGURE2_TRADES_PER_DAY[-1]
         ),
         "FIGURE3_SPREADS (0.5%-8%, 16 pts)": (FIGURE3_SPREADS[0], FIGURE3_SPREADS[-1]),
@@ -165,7 +165,7 @@ fig.tight_layout()
 plt.show()
 
 # %% [markdown]
-# The 4 estimators x 8 frequencies grid, as a table (spread in percent):
+# The 4 estimators x 12 frequencies grid, as a table (spread in percent):
 
 # %%
 figure2.pivot(index="trades_per_day", columns="estimator", values="estimate").reindex(
