@@ -34,6 +34,8 @@ import pandas as pd
 
 from settings import config
 from simulations.figure2 import (
+    AR_NEAR_TRUTH_FROM_TRADES_PER_DAY,
+    AR_NEAR_TRUTH_THRESHOLD_PCT,
     FIGURE2_BARS_DEFAULT,
     FIGURE2_ESTIMATORS,
     FIGURE2_SPREAD,
@@ -43,6 +45,8 @@ from simulations.figure3 import FIGURE3_ESTIMATORS, FIGURE3_SPREADS
 from simulations.paper_values import (
     DAILY_VOLATILITY,
     DAYS_PER_MONTH,
+    FIGURE2_CS_PAPER_ESTIMATE_AT_HUNDRED_TRADES_PCT,
+    FIGURE2_CS_PAPER_ZERO_BELOW_TRADES_PER_DAY,
     PANEL_A_PROB,
     PANEL_B_PROB,
     SPREADS,
@@ -267,24 +271,30 @@ def build_macros(
             f"{100 * _figure2_estimate(figure2, 100, 'CS'):.2f}"
         ),
         # Paper's own values for CS at the same two reference points, so
-        # the prose can compare our run against the paper directly
-        # (Jimmy's #32 follow-up): paper has CS zero below 10 trades/day
-        # and 0.75% at 100 trades/day (p. 6).
-        "FigureTwoCsPaperZeroBelowTradesPerDay": "10",
-        "FigureTwoCsPaperEstimateAtHundredTradesPct": "0.75",
+        # the prose can compare our run against the paper directly. The
+        # numbers live in ``paper_values.py`` (project convention for
+        # transcribed paper values); this block just surfaces them to
+        # the LaTeX layer.
+        "FigureTwoCsPaperZeroBelowTradesPerDay": (
+            f"{FIGURE2_CS_PAPER_ZERO_BELOW_TRADES_PER_DAY}"
+        ),
+        "FigureTwoCsPaperEstimateAtHundredTradesPct": (
+            f"{FIGURE2_CS_PAPER_ESTIMATE_AT_HUNDRED_TRADES_PCT:.2f}"
+        ),
         "FigureTwoCsEstimateAtMaxTradesPct": (
             f"{100 * _figure2_estimate(figure2, 390, 'CS'):.2f}"
         ),
         "FigureTwoArEstimateAtOneTradePct": (
             f"{100 * _figure2_estimate(figure2, 1, 'AR'):.2f}"
         ),
-        # Thresholds the paper (p. 6) uses to describe AR's convergence:
-        # ``within 0.05 points of 1% from 50 trades per day on''. Kept
-        # as macros so the prose and the corresponding claim test
-        # (test_report_claim_figure2_ar_near_truth_from_fifty_trades_per_day)
-        # read from the same numbers.
-        "FigureTwoArNearTruthThresholdPct": "0.05",
-        "FigureTwoArNearTruthFromTradesPerDay": "50",
+        # Our own convergence thresholds for AR (not from the paper;
+        # it says only that all three estimators are unbiased at 390
+        # trades per day, p. 6). Numbers live in ``figure2.py`` so the
+        # prose macro here and the claim test
+        # (``test_report_claim_figure2_ar_near_truth_from_fifty_trades_per_day``)
+        # read from one source.
+        "FigureTwoArNearTruthThresholdPct": f"{AR_NEAR_TRUTH_THRESHOLD_PCT:.2f}",
+        "FigureTwoArNearTruthFromTradesPerDay": f"{AR_NEAR_TRUTH_FROM_TRADES_PER_DAY}",
     }
 
     return macros

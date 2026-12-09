@@ -61,6 +61,14 @@ when the bug was fixed.
 # Column order as the paper prints them, left to right.
 TABLE2_ESTIMATORS = ("EDGE", "OHLC", "CHLO", "OHL", "CHL", "AR", "CS", "Roll")
 
+# Paper's own Figure 2 reference values for CS, transcribed from the JFE
+# text (p. 6): CS returns an estimate of zero in simulations that use
+# less than 10 trades per day; at 100 trades per day CS estimates about
+# 0.75% against the true 1%. Used by ``make_macros.py`` so the report's
+# paper-vs-ours comparison macros all live in one auditable place.
+FIGURE2_CS_PAPER_ZERO_BELOW_TRADES_PER_DAY = 10
+FIGURE2_CS_PAPER_ESTIMATE_AT_HUNDRED_TRADES_PCT = 0.75
+
 # Simulation design that reproduces Table 2.
 PANEL_A_PROB = 1.0        # Frequent Trading
 PANEL_B_PROB = 0.01       # Infrequent Trading

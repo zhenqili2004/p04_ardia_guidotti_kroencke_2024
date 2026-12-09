@@ -523,17 +523,29 @@ def test_report_claim_figure2_ar_significantly_biased_at_low_frequency():
 
 
 def test_report_claim_figure2_ar_near_truth_from_fifty_trades_per_day():
-    """'AR... converges to the truth as trading thickens.' Paper (p. 6):
-    AR is ``within 0.05 points of 1% from 50 trades per day on''.
-
-    Pins that threshold directly against the CSV. Holds for all three
-    seeds Jimmy checked at the paper's 210,000-bar design.
+    """'AR... converges to the truth as trading thickens.' Paper (p. 6)
+    says only that all three estimators are unbiased at 390 trades per
+    day, with no quantitative threshold for AR specifically. The 0.05pp
+    / 50-trades-per-day values below are *our* thresholds, kept as
+    ``AR_NEAR_TRUTH_THRESHOLD_PCT`` / ``AR_NEAR_TRUTH_FROM_TRADES_PER_DAY``
+    in ``simulations.figure2`` so this test and ``make_macros.py`` read
+    from one source. Both held in Jimmy's three-seed 210,000-bar check
+    on PR #32 (seeds 2024, 11, 12).
     """
-    from simulations.figure2 import FIGURE2_SPREAD  # noqa: PLC0415
+    from simulations.figure2 import (  # noqa: PLC0415
+        AR_NEAR_TRUTH_FROM_TRADES_PER_DAY,
+        AR_NEAR_TRUTH_THRESHOLD_PCT,
+        FIGURE2_SPREAD,
+        FIGURE2_TRADES_PER_DAY,
+    )
     ar = _figure2()[_figure2().estimator == "AR"].set_index("trades_per_day")
-    for tpd in (50, 100, 200, 390):
+    dense_tpds = tuple(
+        t for t in FIGURE2_TRADES_PER_DAY if t >= AR_NEAR_TRUTH_FROM_TRADES_PER_DAY
+    )
+    for tpd in dense_tpds:
         err_pct = abs(ar.loc[tpd, "estimate"] - FIGURE2_SPREAD) * 100
-        assert err_pct < 0.05, (
+        assert err_pct < AR_NEAR_TRUTH_THRESHOLD_PCT, (
             f"AR at {tpd} trade/day is {ar.loc[tpd, 'estimate']:.4f}, "
-            f"{err_pct:.3f}pp off the true spread (threshold 0.05pp)"
+            f"{err_pct:.3f}pp off the true spread (our threshold "
+            f"AR_NEAR_TRUTH_THRESHOLD_PCT = {AR_NEAR_TRUTH_THRESHOLD_PCT}pp)"
         )

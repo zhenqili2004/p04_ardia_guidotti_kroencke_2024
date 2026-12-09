@@ -185,11 +185,12 @@ figure2.pivot(index="trades_per_day", columns="estimator", values="estimate").re
 # - AR is around 0.31% at 1 trade per day in our run (the paper gives
 #   no exact figure here, only that AR ``is still significantly biased
 #   in the simulations that use only a few trades per day'', p. 6) and
-#   converges to the truth as trading thickens: within 0.05 percentage
-#   points of 1% from 50 trades per day on, matching the paper. Roll
-#   (the extra comparison line) is scattered at the low-frequency
-#   endpoint and tightens around the truth once trading is moderately
-#   dense.
+#   converges to the truth as trading thickens: in our run it is within
+#   0.05 percentage points of 1% from 50 trades per day on, and the
+#   paper says only that all three estimators are unbiased at 390
+#   trades per day. Roll (the extra comparison line) is scattered at
+#   the low-frequency endpoint and tightens around the truth once
+#   trading is moderately dense.
 
 # %% [markdown]
 # ## 4. Figure 3: dispersion vs. the true spread, 16 spreads x 8 estimators

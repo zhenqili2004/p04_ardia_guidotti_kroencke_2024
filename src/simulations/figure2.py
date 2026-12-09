@@ -103,6 +103,17 @@ FIGURE2_ESTIMATORS = ("EDGE", "AR", "CS", "Roll")
 # scale one estimate is a clean draw, not noise.
 FIGURE2_BARS_DEFAULT = 10_000 * DAYS_PER_MONTH    # 210,000
 
+# Our own convergence thresholds for AR (the paper gives no such numbers;
+# it says only that all three estimators are unbiased at
+# FIGURE2_TRADES_PER_DAY[-1] = 390 trades per day, Ardia et al. 2024,
+# p. 6). Jimmy's three-seed 210,000-bar check on PR #32 confirmed both
+# thresholds hold on this seed and his three alternates. Exposed as
+# module constants so the report-prose macros (``make_macros.py``) and
+# the claim test (``test_report_claim_figure2_ar_near_truth_from_fifty_trades_per_day``)
+# read from one source.
+AR_NEAR_TRUTH_THRESHOLD_PCT = 0.05
+AR_NEAR_TRUTH_FROM_TRADES_PER_DAY = 50
+
 
 def _estimate_series(df: pd.DataFrame) -> dict:
     """Apply the 4 Figure 2 estimators once to a (potentially long) OHLC frame.
