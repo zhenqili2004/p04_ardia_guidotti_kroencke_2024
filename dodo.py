@@ -601,6 +601,28 @@ def task_build_chartbook_site():
             *EXTENSION_SUMMARIES,
             EXTENSION_VERDICTS,
             *(EXTENSION_DIR / f"fig_{name}.html" for name in EXTENSION_FIGURES),
+            # Parts B and C (real WRDS data): the site documents these files,
+            # so it is built after them (without them, chartbook either stops
+            # or shows each as not built). To preview the site without WRDS
+            # data, run `chartbook docs build -f --no-strict` instead.
+            DATA_DIR / "crsp_daily" / "clean" / "complete.json",
+            CRSP_MONTHLY_DIR / "complete.json",
+            DATA_DIR / "taq" / "benchmark" / "hj_monthly.parquet",
+            DATA_DIR / "crsp_taq" / "panel.parquet",
+            *(OUTPUT_DIR / "crsp_taq" / f"table3_{w}.csv"
+              for w in ("paper_window", "extended", "post_paper")),
+            OUTPUT_DIR / "crsp_taq" / "fig4_cross_sectional_corr.csv",
+            OUTPUT_DIR / "crsp_taq" / "fig5_size_decile_corr_paper_window.csv",
+            OUTPUT_DIR / "crsp_taq" / "fig5_size_decile_corr_extended.csv",
+            OUTPUT_DIR / "crsp_taq" / "fig4.pdf",
+            OUTPUT_DIR / "crsp_taq" / "fig5.pdf",
+            OUTPUT_DIR / "crsp_taq" / "fig5_extended.pdf",
+            OUTPUT_DIR / "crsp_daily" / "monthly_coverage.csv",
+            OUTPUT_DIR / "crsp_daily" / "coverage.pdf",
+            OUTPUT_DIR / "crsp_monthly" / "monthly_coverage.csv",
+            OUTPUT_DIR / "crsp_monthly" / "estimator_coverage.pdf",
+            OUTPUT_DIR / "taq" / "coverage_by_month.csv",
+            OUTPUT_DIR / "taq" / "coverage.pdf",
             *sorted(Path("./docs_src").rglob("*.md")),
         ],
         "clean": True,
