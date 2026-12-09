@@ -17,49 +17,52 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
         with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: requirements.txt
+          enable-cache: true
 
-      - name: Install dependencies
+      - name: Install the locked environment
+        # Installs the Python in .python-version and exactly the versions in
+        # uv.lock; --locked fails if uv.lock is out of date with pyproject.toml.
+        run: uv sync --locked
+
+      - name: Check requirements.txt matches uv.lock
+        # requirements.txt (for the conda + pip route in the README) is
+        # exported from uv.lock; fail if someone edits one without the other.
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          uv export --frozen --no-hashes --no-emit-project --format requirements-txt > /tmp/requirements.txt
+          diff requirements.txt /tmp/requirements.txt
 
       - name: Build Table 2 CSV (fixture for test_table2.py)
         # test_table2.py reads _output/simulations/table2.csv instead of
         # running its own Monte Carlo, so the published numbers equal the
-        # tested numbers (Jimmy's PR #19 review, item 3). ~40 s at
-        # TRIALS_DEFAULT = 2,000.
-        run: python src/simulations/table2.py
+        # tested numbers (the PR #19 review, item 3). Runs at TRIALS_DEFAULT.
+        run: uv run python src/simulations/table2.py
 
       - name: Build Figure 3 CSV (fixture for the exhibits/claim tests)
         # test_simulations_exhibits.py's built-exhibit fixture is required by
         # several claim tests (GMM crossing range, S=1% ratios, GMM-vs-DGE
         # at small spreads). Without figure3.csv those tests skip in CI
-        # (Jimmy's #30 follow-up review). ~30 s at TRIALS_DEFAULT = 2,000.
-        run: python src/simulations/figure3.py
+        # (the #30 review). Runs at TRIALS_DEFAULT.
+        run: uv run python src/simulations/figure3.py
 
       - name: Build Figure 2 CSV (fixture for make_macros.py and claim tests)
         # make_macros.py reads figure2.csv (for the FigureTwo* macros);
         # test_simulations_exhibits.py's Figure 2 claim tests also need it.
-        # ~60 s at FIGURE2_BARS_DEFAULT = 210,000 (paper's exact design,
-        # per Jimmy's #32 review). Peak traced memory ~3.4 GB; well within
-        # ubuntu-latest limits.
-        run: python src/simulations/figure2.py
+        # Runs at FIGURE2_BARS_DEFAULT = 210,000 bars, the paper's design
+        # (the #32 review).
+        run: uv run python src/simulations/figure2.py
 
       - name: Build simulations_macros.tex (fixture for the macro tests)
         # test_every_macro_the_report_uses_is_defined /
         # test_every_generated_macro_is_used need the written macros file.
         # Depends on both table2.csv, figure3.csv AND figure2.csv above.
-        run: python src/simulations/make_macros.py
+        run: uv run python src/simulations/make_macros.py
 
       - name: Run tests (skip WRDS/credential-dependent)
         # Tests that need WRDS or other credentials should be marked with
         # @pytest.mark.wrds and are excluded here.
-        run: pytest -v -m "not wrds" src/
+        run: uv run pytest -v -m "not wrds" src/
         env:
           WRDS_USERNAME: ""

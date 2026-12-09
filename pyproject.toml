@@ -1,0 +1,36 @@
+[project]
+name = "p04-ardia-guidotti-kroencke-2024"
+version = "0.1.0"
+description = "Replication and extension of Ardia, Guidotti and Kroencke (2024), 'Efficient estimation of bid-ask spreads from open, high, low, and close prices'"
+readme = "README.md"
+# One exact Python for everyone; `.python-version` names the patch release.
+requires-python = "==3.14.*"
+# Only what the pipeline uses. uv.lock pins every package (direct and
+# transitive) to an exact version with checksums for macOS, Linux and
+# Windows; requirements.txt is exported from it.
+dependencies = [
+    # Analysis
+    "numpy",
+    "pandas<3",          # pandas 3's copy-on-write breaks estimators/edge_rolling.py
+    "matplotlib",
+    "pyarrow",           # Parquet files
+    "jinja2",            # pandas DataFrame.to_latex
+    "scipy",             # pandas Spearman correlation (Table 3)
+    "python-decouple",   # settings.py
+    "psycopg2-binary",   # WRDS pulls (pull_crsp_daily.py, pull_taq.py)
+    "bidask",            # reference implementation: test oracle and extension verdicts
+    # Pipeline, tests and lint
+    "doit",
+    "pytest",
+    "ruff",
+    # Notebooks and the ChartBook site
+    "jupytext",
+    "nbconvert",
+    "ipykernel",
+    "chartbook",
+]
+
+[tool.uv]
+# An analysis project, not a package: uv installs its dependencies but does
+# not build or install the project itself.
+package = false
