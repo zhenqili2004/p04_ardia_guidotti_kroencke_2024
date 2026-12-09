@@ -73,6 +73,7 @@ from estimators import (
     paper_spread,
     roll,
 )
+from report_io import write_chart_html  # noqa: E402
 from settings import config
 from simulations.paper_values import (
     DAILY_VOLATILITY,
@@ -226,6 +227,7 @@ def make_figure(results: pd.DataFrame, output_path: Path) -> None:
     fig.tight_layout()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output_path, dpi=150, bbox_inches="tight")
+    write_chart_html(fig, output_path.with_suffix(".html"))
     plt.close(fig)
 
 

@@ -289,7 +289,7 @@ description = "Dispersion of each of 8 estimators across simulated months, as a 
 dataframe = "sim_figure3_summary"
 tags = ["Part A", "Replication", "Figure 3", "EDGE", "GMM"]
 units = "Percent (sd of monthly estimates)"
-path = "./_output/simulations/figure3.pdf"
+path = "./_output/simulations/figure3.html"
 docs = "**What to see.** EDGE's sd sits below every individual DGE (OHL, OHLC, CHL, CHLO) at every spread. Against the equal-weight GMM the picture is finer: GMM dips below EDGE in a middle range of spreads and sits above it at smaller and larger spreads, and at the smallest spread OHLC and CHLO beat GMM. The variance-minimising weights are what put EDGE below every DGE, the paper's main message for Figure 3. The report's Figure 3 section quotes the current values."
 
 [charts.sim_figure2]
@@ -298,7 +298,7 @@ description = "One single-series estimate per (frequency, estimator), 12 log-spa
 dataframe = "sim_figure2_summary"
 tags = ["Part A", "Replication", "Figure 2", "EDGE", "Trading frequency"]
 units = "Percent (estimated spread; horizontal dashed line marks the true 1%)"
-path = "./_output/simulations/figure2.pdf"
+path = "./_output/simulations/figure2.html"
 docs = "**What to see.** EDGE stays on the true 1% spread at every frequency, as the paper says (it ``produces unbiased estimates regardless of the number of trades'', p. 6). CS is floored to 0% at low frequency (Eq. 26) and rises to the truth as trading thickens. AR is well below the truth with only a few trades per day and approaches it as trading thickens. Roll is an explicit extra comparison, not in the paper's own Figure 2. This is the paper's single-series design (one 210,000-bar series per frequency), distinct from `monte_carlo.py`'s finite-sample bias/RMSE experiment. The report's Figure 2 section quotes the current values."
 
 # Extension charts: the same figures as reports/extension.tex, drawn by
@@ -349,11 +349,11 @@ docs = "**What to see.** If sign persistence runs through time, the boundary cor
 # and the coverage reports; their captions (*_caption.txt) are generated with them.
 [charts.crsp_taq_fig4]
 name = "Figure 4: monthly cross-sectional correlation with the TAQ benchmark"
-description = "Each estimator's correlation with the TAQ benchmark across stocks, month by month, over the whole matched panel."
+description = "Each estimator's correlation with the TAQ benchmark across stocks, month by month, on the shared eight-method sample."
 dataframe = "crsp_taq_fig4_corr"
 tags = ["Part C", "Figure 4", "EDGE", "TAQ"]
 units = "Percent (correlation)"
-path = "./_output/crsp_taq/fig4.pdf"
+path = "./_output/crsp_taq/fig4.html"
 docs = "**What to see.** Compare EDGE's line with AR, CS and Roll month by month; when the panel runs past the paper's sample, a dashed line marks December 2021. The generated caption (_output/crsp_taq/fig4_caption.txt) states the current values."
 
 [charts.crsp_taq_fig5]
@@ -362,7 +362,7 @@ description = "Each estimator's pooled correlation with the TAQ benchmark within
 dataframe = "crsp_taq_fig5_paper_window"
 tags = ["Part C", "Figure 5", "EDGE", "TAQ", "Size"]
 units = "Percent (correlation)"
-path = "./_output/crsp_taq/fig5.pdf"
+path = "./_output/crsp_taq/fig5.html"
 docs = "**What to see.** How each estimator's agreement with the benchmark changes from small to large stocks. The generated caption (_output/crsp_taq/fig5_caption.txt) states the current values."
 
 [charts.crsp_taq_fig5_extended]
@@ -371,7 +371,7 @@ description = "As Figure 5, over every month the matched panel covers."
 dataframe = "crsp_taq_fig5_extended"
 tags = ["Part C", "Figure 5", "EDGE", "TAQ", "Size"]
 units = "Percent (correlation)"
-path = "./_output/crsp_taq/fig5_extended.pdf"
+path = "./_output/crsp_taq/fig5_extended.html"
 docs = "**What to see.** Whether the size pattern of the paper window holds once the later months are added. The generated caption (_output/crsp_taq/fig5_extended_caption.txt) states the current values."
 
 [charts.crsp_input_coverage]
@@ -380,7 +380,7 @@ description = "Eligible common stocks per month, and how many have at least one 
 dataframe = "crsp_input_coverage"
 tags = ["Part B", "CRSP", "Coverage", "Validation"]
 units = "Number of securities"
-path = "./_output/crsp_daily/coverage.pdf"
+path = "./_output/crsp_daily/coverage.html"
 docs = "**What to see.** How much of the CRSP universe the price checks keep, month by month; the gap between the HLC and OHLC lines is the stocks without a usable open. The generated caption (_output/crsp_daily/coverage_caption.txt) states the current values."
 
 [charts.crsp_estimator_availability]
@@ -389,7 +389,7 @@ description = "Share of eligible stock-months with all four estimators available
 dataframe = "crsp_estimator_availability"
 tags = ["Part B", "CRSP", "Coverage", "Validation"]
 units = "Fraction of eligible stock-months"
-path = "./_output/crsp_monthly/estimator_coverage.pdf"
+path = "./_output/crsp_monthly/estimator_coverage.html"
 docs = "**What to see.** How often all four estimators can be computed, and how the variants (raw prices, previous-month lags, adjacent sessions only) change that. The generated caption (_output/crsp_monthly/caption.txt) states the current values."
 
 [charts.taq_benchmark_coverage]
@@ -398,5 +398,5 @@ description = "Part B common-sample stock-months per month, how many have a TAQ 
 dataframe = "taq_benchmark_coverage"
 tags = ["Part C", "TAQ", "Coverage", "Validation"]
 units = "Stock-months per month; share in percent"
-path = "./_output/taq/coverage.pdf"
+path = "./_output/taq/coverage.html"
 docs = "**What to see.** How much of the CRSP sample the TAQ match covers over time; the pre-registered coverage check is in _output/taq/validation.json. The generated caption (_output/taq/coverage_caption.txt) states the current values."

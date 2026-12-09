@@ -154,8 +154,77 @@ Verification in the existing local environment:
 Environment: Python 3.12.15; numpy 2.5.3, pandas 2.2.3, scipy 1.18.1, pyarrow 23.0.1, pytest 9.1.1. This is **not** the
 new locked environment. An isolated `uv sync --locked` attempt could not find
 Python 3.14.10 in installed interpreters or the installed uv download catalog;
-the attempt to obtain a newer uv also failed. Therefore the Python 3.14.10
-locked-environment run and the full ChartBook build remain unverified locally.
-After syncing this branch, run `uv sync --locked` with current uv and rerun the
-three entry points above using the same cached inputs; record the result
-before treating the environment follow-up as complete.
+the attempt to obtain a newer uv also failed. At that point the Python 3.14.10 locked-environment run and site build
+were unverified. The subsequent validation record below supersedes that
+environment limitation.
+
+## Locked-environment validation (December 9, 2026, Chicago)
+
+After updating uv, `uv sync --locked` succeeded with Python 3.14.10, NumPy
+2.5.5, pandas 2.3.3, SciPy 1.18.1, PyArrow 26.0.1, matplotlib 3.11.2, pytest
+9.2.0, Ruff 0.17.6, ChartBook 0.6.0 and bidask 2.1.5. The requirements export
+matched `requirements.txt` exactly; Ruff passed. No lockfile, dependency,
+Python-version or CI change was needed relative to #35. The session used a
+writable temporary uv cache; the project environment and pins were unchanged.
+
+**Empirical verification.** Reran the merge, analysis and update-validation
+entry points on the existing cached monthly estimates and HJ benchmark. All
+14 Table 3/Figure 4-5 CSVs were byte-identical to the previous run; maximum
+absolute numerical difference was zero and `update_validation.json` passed.
+The input coverage, monthly estimator coverage and TAQ validation reports were
+also regenerated in the lock. TAQ matching counts and link reconciliation
+were reused from the completed cache. No WRDS extraction, cleaning or monthly
+estimation was repeated; this is not a fresh-data or clean-clone certification.
+
+**Tests and generated results.** Built Table 2, Figures 2-3, simulation macros,
+Monte Carlo results, all four extension experiments, verdicts and exhibits at
+the configured default sizes. The full non-WRDS suite returned **642 passed,
+9 skipped, 1 deselected** while the extension outputs were being built. After
+they completed, reran `test_extension_exhibits.py` and
+`test_extension_verdicts.py`: **50 passed, no skips**, including all nine
+previously skipped checks. Thus all 651 distinct non-WRDS tests were exercised
+successfully across these runs. Scientific extension verdicts still record
+their observed failures; passing tests do not mean every hypothesis passed.
+
+**#37 integration.** The seven Table 3-related catalog entries (three current
+tables, three preserved four-method tables and sample counts) have existing
+output files, data dictionaries and site-build dependencies. Dated run
+records point to regenerated outputs; source/table/figure captions derive
+statistics from the data. The documentation describes the eight-method
+eligibility rule separately from the four plotted figure series.
+
+**Notebook validation limitation.** Standard `nbconvert --execute` could not
+start a Jupyter kernel because this session blocks binding its local socket.
+Instead, all 13 Part A and 16 extension code cells executed in-process with
+IPython in the locked environment. Rich outputs (generated Markdown, tables
+and plots) were captured in the local notebooks, annotated with this mode,
+and converted to HTML successfully. The standard notebook task still needs
+to run outside the restricted session; its implementation was not changed.
+
+**Site build.** After the user granted render-only trust for this worktree,
+`uv run --locked chartbook docs build -f --strict` passed. All seven Table
+3-related HTML catalog pages were generated and checked for the updated
+eight-method and four-method audit documentation. The site used the locally
+executed notebook outputs described above. Generated documentation and
+licensed data remain untracked; no site was published.
+
+
+**Chart asset correction found during site inspection.** The strict build
+initially accepted eight PDF chart registrations but copied their bytes to
+`.html` assets. This affected Figures 2-5 and the three coverage charts. Added
+standalone HTML/SVG exports alongside the existing PDFs, switched the eight
+ChartBook paths, and registered the HTML targets and dependencies in doit.
+The strict site build passed again; all 13 served chart assets now contain
+actual HTML/SVG, and all seven Table 3 catalog pages contain the updated
+sample documentation. No dependencies or estimators changed. The empirical
+CSV outputs remain byte-identical after regenerating the reports. A catalog
+regression test checks every registered chart's extension and built content.
+
+
+After this chart correction, the full non-WRDS suite passed **661 tests**,
+with **3 chart-asset checks skipped** while their outputs were being generated
+and **1 WRDS test deselected**. Once generation completed, all **13 chart-asset
+tests passed**, covering those three skips: all **664 distinct non-WRDS tests**
+passed across the final full run and follow-up. Ruff and `git diff --check`
+also passed. The final strict site build and served-asset checks used the
+corrected exports.

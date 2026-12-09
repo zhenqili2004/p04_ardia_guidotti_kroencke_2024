@@ -98,6 +98,7 @@ def task_crsp_coverage():
     return {
         "actions": [[sys.executable, "src/report_crsp_coverage.py"]],
         "file_dep": [
+            "src/report_io.py",
             "src/report_crsp_coverage.py",
             "src/settings.py",
             DATA_DIR / "crsp_daily" / "clean" / "complete.json",
@@ -105,7 +106,7 @@ def task_crsp_coverage():
         ],
         "targets": [
             OUTPUT_DIR / "crsp_daily" / name
-            for name in ["monthly_coverage.csv", "coverage.pdf", "coverage_caption.txt"]
+            for name in ["monthly_coverage.csv", "coverage.pdf", "coverage.html", "coverage_caption.txt"]
         ],
         "clean": True,
     }
@@ -146,6 +147,7 @@ def task_crsp_monthly_report():
     return {
         "actions": [[sys.executable, "src/report_crsp_monthly.py"]],
         "file_dep": [
+            "src/report_io.py",
             "src/report_crsp_monthly.py",
             "src/estimate_crsp_monthly.py",
             "src/settings.py",
@@ -166,6 +168,7 @@ def task_crsp_monthly_report():
                 "monthly_coverage.csv",
                 "sensitivity_comparison.csv",
                 "estimator_coverage.pdf",
+                "estimator_coverage.html",
                 "caption.txt",
             ]
         ],
@@ -272,8 +275,10 @@ def task_figure3():
         "targets": [
             OUTPUT_DIR / "simulations" / "figure3.csv",
             OUTPUT_DIR / "simulations" / "figure3.pdf",
+            OUTPUT_DIR / "simulations" / "figure3.html",
         ],
         "file_dep": [
+            "src/report_io.py",
             "./src/simulations/__init__.py",
             "./src/simulations/figure3.py",
             "./src/simulations/paper_values.py",
@@ -310,8 +315,10 @@ def task_figure2():
         "targets": [
             OUTPUT_DIR / "simulations" / "figure2.csv",
             OUTPUT_DIR / "simulations" / "figure2.pdf",
+            OUTPUT_DIR / "simulations" / "figure2.html",
         ],
         "file_dep": [
+            "src/report_io.py",
             "./src/simulations/__init__.py",
             "./src/simulations/figure2.py",
             "./src/simulations/paper_values.py",
@@ -515,8 +522,10 @@ notebook_tasks = {
             SIMULATIONS_DIR / "table2.csv",
             SIMULATIONS_DIR / "figure2.csv",
             SIMULATIONS_DIR / "figure2.pdf",
+            SIMULATIONS_DIR / "figure2.html",
             SIMULATIONS_DIR / "figure3.csv",
             SIMULATIONS_DIR / "figure3.pdf",
+            SIMULATIONS_DIR / "figure3.html",
             "./src/settings.py",
             "./src/simulations/__init__.py",
             "./src/simulations/figure2.py",
@@ -596,8 +605,10 @@ def task_build_chartbook_site():
             SIMULATIONS_DIR / "table2.csv",
             SIMULATIONS_DIR / "figure2.csv",
             SIMULATIONS_DIR / "figure2.pdf",
+            SIMULATIONS_DIR / "figure2.html",
             SIMULATIONS_DIR / "figure3.csv",
             SIMULATIONS_DIR / "figure3.pdf",
+            SIMULATIONS_DIR / "figure3.html",
             *EXTENSION_SUMMARIES,
             EXTENSION_VERDICTS,
             *(EXTENSION_DIR / f"fig_{name}.html" for name in EXTENSION_FIGURES),
@@ -618,14 +629,20 @@ def task_build_chartbook_site():
             OUTPUT_DIR / "crsp_taq" / "fig5_size_decile_corr_paper_window.csv",
             OUTPUT_DIR / "crsp_taq" / "fig5_size_decile_corr_extended.csv",
             OUTPUT_DIR / "crsp_taq" / "fig4.pdf",
+            OUTPUT_DIR / "crsp_taq" / "fig4.html",
             OUTPUT_DIR / "crsp_taq" / "fig5.pdf",
+            OUTPUT_DIR / "crsp_taq" / "fig5.html",
             OUTPUT_DIR / "crsp_taq" / "fig5_extended.pdf",
+            OUTPUT_DIR / "crsp_taq" / "fig5_extended.html",
             OUTPUT_DIR / "crsp_daily" / "monthly_coverage.csv",
             OUTPUT_DIR / "crsp_daily" / "coverage.pdf",
+            OUTPUT_DIR / "crsp_daily" / "coverage.html",
             OUTPUT_DIR / "crsp_monthly" / "monthly_coverage.csv",
             OUTPUT_DIR / "crsp_monthly" / "estimator_coverage.pdf",
+            OUTPUT_DIR / "crsp_monthly" / "estimator_coverage.html",
             OUTPUT_DIR / "taq" / "coverage_by_month.csv",
             OUTPUT_DIR / "taq" / "coverage.pdf",
+            OUTPUT_DIR / "taq" / "coverage.html",
             *sorted(Path("./docs_src").rglob("*.md")),
         ],
         "clean": True,
@@ -742,6 +759,7 @@ def task_taq_validation():
     return {
         "actions": [[sys.executable, "src/report_taq_validation.py"]],
         "file_dep": [
+            "src/report_io.py",
             "src/report_taq_validation.py",
             "src/merge_crsp_taq.py",
             "src/empirical_sample.py",
@@ -759,6 +777,7 @@ def task_taq_validation():
                 "validation_table.csv",
                 "coverage_by_month.csv",
                 "coverage.pdf",
+                "coverage.html",
                 "coverage_caption.txt",
             ]
         ],
@@ -799,11 +818,14 @@ def task_crsp_taq_report():
                 *(f"table3_four_method_{w}.csv"
                   for w in ["paper_window", "extended", "post_paper"]),
                 "fig4.pdf",
+                "fig4.html",
                 "fig4_cross_sectional_corr.csv",
                 "fig4_caption.txt",
                 "fig5.pdf",
+                "fig5.html",
                 "fig5_caption.txt",
                 "fig5_extended.pdf",
+                "fig5_extended.html",
                 "fig5_extended_caption.txt",
                 "summary.json",
             ]

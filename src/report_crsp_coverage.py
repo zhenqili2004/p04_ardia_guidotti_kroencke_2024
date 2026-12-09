@@ -8,6 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
+from report_io import write_chart_html  # noqa: E402
 from settings import CRSP_CORE_END, CRSP_CORE_START, config
 
 
@@ -40,6 +41,7 @@ def main():
     ax.legend(frameon=False)
     fig.tight_layout()
     fig.savefig(out / "coverage.pdf")
+    write_chart_html(fig, out / "coverage.html")
     plt.close(fig)
     denominator = int(coverage["sample"].sum())
     numerator = int(coverage["ohlc"].sum())

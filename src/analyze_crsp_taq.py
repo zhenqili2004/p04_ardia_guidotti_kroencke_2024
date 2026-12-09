@@ -51,7 +51,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from empirical_sample import TABLE3_METHODS, table3_sample  # noqa: E402
-from report_io import write_json  # noqa: E402
+from report_io import write_chart_html, write_json  # noqa: E402
 from settings import PAPER_SAMPLE_END, config  # noqa: E402
 from simulations.paper_values_empirical import (  # noqa: E402
     TABLE3 as PAPER_TABLE3,
@@ -350,6 +350,7 @@ def plot_lines(frame, ylabel, path, xlabel=None, vline=None, vline_label=None):
     ax.legend(ncol=4, frameon=False)
     fig.tight_layout()
     fig.savefig(path)
+    write_chart_html(fig, path.with_suffix(".html"))
     plt.close(fig)
 
 
