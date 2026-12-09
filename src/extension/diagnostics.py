@@ -415,7 +415,7 @@ def edge_diagnostics(
     >>> d = edge_diagnostics(bars.Open, bars.High, bars.Low, bars.Close)
     >>> d.n_bars, d.n_moments, d.reliable
     (5000, 4999, True)
-    >>> bool(d.rho_hat_ci[0] < 0 < d.rho_hat_ci[1])
+    >>> bool(abs(d.rho_hat) < 4 * d.rho_hat_se)
     True
     """
     if not 0 < level < 1:

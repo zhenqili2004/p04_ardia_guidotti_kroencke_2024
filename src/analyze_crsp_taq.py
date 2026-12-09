@@ -14,8 +14,9 @@ Every exhibit is produced for three sample windows (``WINDOWS``):
 * ``extended``: every month the data cover, up to the earlier of
   ``TAQ_BENCHMARK_END`` and ``CRSP_CORE_END``.
 * ``post_paper``: months after ``PAPER_SAMPLE_END`` only, which asks whether
-  the paper's ranking holds out of sample. It is empty until Part B's CRSP
-  window extends past 2021.
+  the paper's ranking holds out of sample. It is empty whenever the earlier
+  of ``CRSP_CORE_END`` and ``TAQ_BENCHMARK_END`` is not after
+  ``PAPER_SAMPLE_END``.
 
 Each table carries ``window``, ``sample_start``, ``sample_end`` and
 ``n_stock_months`` columns, so a stale or truncated output is visible. ``N`` is
@@ -391,8 +392,8 @@ def main():
 
     # Figure 5: size deciles within each window, ranked by each stock's last
     # market cap inside that window. fig5.pdf is the paper window and
-    # fig5_extended.pdf the full span; the post-publication window (empty until
-    # CRSP is extended) gets its decile table only.
+    # fig5_extended.pdf the full span; the post-paper window (empty if the data
+    # end by PAPER_SAMPLE_END) gets its decile table only.
     for window, sub in windows.items():
         if sub.empty:
             dc = pd.DataFrame(columns=list(METHODS.values()))

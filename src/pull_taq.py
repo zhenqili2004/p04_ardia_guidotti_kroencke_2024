@@ -128,7 +128,7 @@ def extract(conn, sql, params, path, allow_empty=False):
 
     Zero rows is an error unless ``allow_empty``, in which case an empty file
     with the query's columns is written. That is used for WRDS's CRSP-TAQ link,
-    which lags TAQ (it ends in 2024 while TAQ runs into 2026) and only feeds the
+    which can lag TAQ, so its latest years may be empty; it only feeds the
     reconciliation check.
     """
     tmp = path.with_suffix(".parquet.tmp")

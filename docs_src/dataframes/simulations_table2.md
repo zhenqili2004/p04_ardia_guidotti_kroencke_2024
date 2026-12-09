@@ -1,5 +1,5 @@
 **What it is.** The Part A reproduction of Ardia, Guidotti & Kroencke (2024),
-Table 2 (p. 16): the mean and standard deviation of eight bid-ask spread
+Table 2 (p. 8): the mean and standard deviation of eight bid-ask spread
 estimators on simulated months, at five true spreads × two trading
 frequencies. One row per (panel, spread, estimator); every cell of the
 paper's Table 2 is a (mean, sd) pair from this frame.
@@ -11,10 +11,11 @@ daily bars × 390 one-minute slots at daily volatility 3%, calls every
 estimator with the paper's conventions (Eq. 26 zero-floor on negative
 squared-spread estimates for EDGE, CS and GMM; `sqrt(max(mean, 0))` for the
 four DGEs), and writes this summary. Built by `doit table2`. Two runs of the
-same commit give the same table (seed is pinned).
+same commit in the locked software environment give the same table
+(seed is pinned).
 
 **Grain.** One row per (panel, spread, estimator). Means and standard
-deviations are in **percent** (0.43 = 0.43 percentage points of spread), not
+deviations are in **percent** (0.50 = 0.50 percentage points of spread), not
 in basis points.
 
 **Columns.**

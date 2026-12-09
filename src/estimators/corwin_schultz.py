@@ -27,9 +27,8 @@ Ardia, Guidotti & Kroencke (2024, JFE §3.2 and Table 2 caption) apply the
 non-negativity transformation (Eq. 26) to the final estimate only; clipping
 each two-day S_t before averaging (the older CS 2012 footnote 10 variant,
 which bidask's reference `cs.R` exposes as ``method = "CS2"``) biases the
-mean upward when some windows are negative. The two orderings produce
-materially different numbers (on the paper's Table 2 Panel A design: ~1.03%
-vs ~1.75%). The caller — the Monte Carlo pipeline — is expected to apply
+mean upward when some windows are negative, so the two orderings produce
+materially different numbers on the paper's Table 2 design. The caller — the Monte Carlo pipeline — is expected to apply
 ``paper_spread`` (``max(0, ·)``) to the returned mean. ``clip_negative=True``
 restores the per-window behaviour; the default is now ``False``.
 

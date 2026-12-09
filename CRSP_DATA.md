@@ -2,9 +2,9 @@
 
 This is the main guide to the daily inputs and monthly spread panel. Production
 code is **Python**. The authors' R functions are used only for validation.
-Extraction, cleaning, estimation and coverage reporting have completed locally
-for the paper window. The committed pipeline now also covers the 2022–2024
-update; see [TABLE3_UPDATE.md](TABLE3_UPDATE.md) for its run and verification status.
+The pipeline covers the paper window and the 2022–2024 update. A run's status
+is in `_output/crsp_monthly/validation.json`; the dated runs are recorded in §7
+and in [TABLE3_UPDATE.md](TABLE3_UPDATE.md).
 **This is a CRSP-only panel, not yet the paper's CRSP–TAQ matched sample.**
 
 ## 1. Start here
@@ -12,10 +12,11 @@ update; see [TABLE3_UPDATE.md](TABLE3_UPDATE.md) for its run and verification st
 - Main analysis files: `DATA_DIR/crsp_daily/monthly/estimates_YYYY.parquet`.
 - One row per **PERMNO/calendar month-end**, May 1993–December 2024 under
   the current configuration. Paper comparisons stop at December 2021.
-- The recorded **1993–2021** run retains all **1,711,915 sample-eligible
-  stock-months**, including failures; counts below describe that run.
+- Every sample-eligible stock-month is kept, including failures; the current
+  counts are in `_output/crsp_monthly/summary.json` (the November 24, 2026
+  paper-window run is recorded in §7).
 - Baseline estimates: `edge`, `ar`, `cs`, `roll`; use `common_sample` for the
-  **1,688,307 months** with all four available. Zero is a valid estimate;
+  months with all four available. Zero is a valid estimate;
   missing is an estimation failure. Do not replace missing values with zero.
 - Schema version 3 also supplies `ohl`, `chl`, `ohlc`, `chlo` and
   `common_sample_8` for all eight methods. The existing `common_sample` keeps
@@ -38,7 +39,7 @@ credentials are configured separately.
 | Paper window | May 1, 1993–December 31, 2021; 344 months | JFE §5.1 |
 | Update window | January 2022–December 2024; 36 additional months | Agreed update using the accessible legacy CRSP and TAQ-link endpoint |
 | Lag buffer | Extract April 1993 too; exclude it from all reported coverage and monthly output | Project choice for boundary sensitivity |
-| Actual source | WRDS `crsp.dsf` and `crsp.dsenames` | Verified access and completed extraction |
+| Actual source | WRDS `crsp.dsf` and `crsp.dsenames` | Read by `pull_crsp_daily.py`; `--check` tests access |
 | Source selection | PyDoit explicitly selects legacy for this update; the standalone extractor still supports auto/CIZ; never mix source families within a cache | Preserve the replication's source family; CIZ endpoint queried, full adapter not validated live |
 | Universe | Historical share codes 10/11 and exchange codes 1/2/3 (NYSE, AMEX, NASDAQ) | JFE §5.1 |
 | Security key | PERMNO; preserve PERMCO but do not aggregate securities by company | Project panel definition |
@@ -227,8 +228,8 @@ Under `OUTPUT_DIR/`:
 | `crsp_monthly/sensitivity_comparison.csv`, `summary.json` | Convention comparisons and run totals |
 | `crsp_monthly/validation.json`, optional `r_validation.json` | Full-panel invariants and sampled R comparison |
 
-`crsp_daily/data_review.json` records the earlier local audit; the ordinary
-coverage task does not regenerate it. The optional R check also writes
+An earlier one-off audit (November 2026) wrote `crsp_daily/data_review.json`;
+no pipeline task produces it. The optional R check also writes
 `r_reference_inputs.csv`, `r_reference_outputs.csv`, `r_component_outputs.csv`
 and `zero_factor_securities.csv`.
 All figures here are CRSP-only; none measures CRSP–TAQ matched coverage.
@@ -274,10 +275,9 @@ CRSP inputs through TAQ before estimation is also unresolved. Do not tune
 filters to match aggregate table values. Part A simulations were not rerun.
 
 **Downstream update:** [Part C PR #4](https://github.com/zhenqili2004/p04_ardia_guidotti_kroencke_2024/pull/4)
-now implements matching and reports 874,583 common stock-months for October 2003–
-December 2021, 98.75% benchmark coverage and 99.98% PERMNO agreement among
-matches covered by WRDS's independent link. These are teammate-reported results,
-not a new local reproduction. PR #4 was merged into this branch on December 2;
+implements matching. Its current results are in `_output/taq/validation.json`
+and `_output/crsp_taq/sample_counts.csv`; its November 28, 2026 run is recorded
+in TAQ_BENCHMARK.md §7. PR #4 was merged into this branch on December 2;
 see [TAQ_BENCHMARK.md](TAQ_BENCHMARK.md) for its matching, benchmark, size-group
 choices and limitations. The yearly link-agreement table and cache fixes are
 tracked separately in [PR #11](https://github.com/zhenqili2004/p04_ardia_guidotti_kroencke_2024/pull/11).
@@ -297,8 +297,7 @@ From the repo root, use an environment with `environment.yml` dependencies.
 An existing cache bounded at 2021 requires a separate `DATA_DIR` for the
 2024 update; follow [TABLE3_UPDATE.md](TABLE3_UPDATE.md) before running these
 commands. Do not overwrite the old raw manifest to bypass its window check.
-The completed run used the existing `finm` environment; the separately named
-project environment has not been tested. `psycopg2-binary>=2.9,<2.10` is declared
+`psycopg2-binary>=2.9,<2.10` is declared
 explicitly because the daily extractor imports it directly (the same range as
 the installed `wrds` dependency).
 
@@ -357,7 +356,7 @@ is not evidence of bad credentials; capture the exact error before changing setu
   §3.2, Eq. (26) (final truncation), §5.1 (sample/cleaning), §5.4–5.5
   (size groups), Table 3 (matched sample). Unqualified section citations above
   use this published numbering.
-- Local SSRN working paper `../ssrn-3892335.pdf`: the corresponding sections
+- SSRN working paper 3892335: the corresponding sections
   are §2.2, §4.1 (PDF pp. 23–24), and §4.4–4.5. Its numbering differs from JFE.
 - [Authors' package](https://github.com/eguidotti/bidask): estimator reference,
   not confirmation of the paper's full empirical preprocessing.
@@ -365,7 +364,7 @@ is not evidence of bad credentials; capture the exact error before changing setu
   empirical scripts have not been inspected; implementation assumptions remain explicit.
 - [WRDS CIZ-to-SIZ mapping](https://wrds-www.wharton.upenn.edu/pages/wrds-research/macros/crsp-ciztosiz-macro/)
   and [CRSP cross-reference guide](https://www.crsp.org/wp-content/uploads/guides/CRSP_Cross_Reference_Guide_1.0_to_2.0.pdf).
-- Homework references: `../hw1-Weijie-Shen/src/pull_CRSP_stock.py` (dated history)
-  and `shared_portfolio_sorts.py` in the same directory (CIZ classification).
+- Homework references: the course homework's `pull_CRSP_stock.py` (dated history)
+  and `shared_portfolio_sorts.py` (CIZ classification).
   Homework blanket absolute prices, portfolio lags and company aggregation are
   not adopted as spread-cleaning rules.

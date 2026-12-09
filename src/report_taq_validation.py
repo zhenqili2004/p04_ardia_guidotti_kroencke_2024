@@ -73,7 +73,7 @@ def build_validation_table(
     same definition (``link_metrics`` above). An earlier version used
     ``our_matches`` as the denominator, which conflated agreement with the
     link's coverage of our matches and made the yearly table disagree with
-    the aggregate by ~28 points. ``link_coverage_%`` reports that coverage
+    the aggregate by tens of percentage points. ``link_coverage_%`` reports that coverage
     separately, as TAQ_BENCHMARK.md §5 promises.
     """
     table = (

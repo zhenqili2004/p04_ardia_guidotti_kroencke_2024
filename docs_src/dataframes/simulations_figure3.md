@@ -7,8 +7,8 @@ paper's eight curves comes from the `sd` column of this frame.
 **Legend swap vs. Table 2.** Figure 3 uses GMM (Eq. 22 with identity
 weighting matrix, i.e. the equal-weight average of EDGE's two moment
 conditions) in place of Roll. The swap makes EDGE's variance-minimising
-weighting visible: EDGE's line should sit below GMM's. Roll is in Table 2
-and absent here.
+weighting visible: EDGE sits below every individual DGE; against GMM, see
+the report's Figure 3 discussion. Roll is in Table 2 and absent here.
 
 **Provenance.** No external data. Prices are simulated by `simulate_ohlc`
 (`src/simulations/simulator.py`). For each spread, `src/simulations/figure3.py`
@@ -17,10 +17,11 @@ slots at daily volatility 3% with `prob = 1` (every slot trades), calls every
 estimator with the paper's conventions (Eq. 26 zero-floor applied to EDGE,
 CS and GMM via `paper_spread`; `sqrt(max(mean, 0))` applied to the four DGEs
 via `_dge_spread`), and writes this summary. Built by `doit figure3`. Two
-runs of the same commit give the same table (seed is pinned).
+runs of the same commit in the locked software environment give the same
+table (seed is pinned).
 
 **Grain.** One row per (spread, estimator). Means and standard deviations
-are in **percent** (0.43 = 0.43 percentage points of spread), not in basis
+are in **percent** (0.50 = 0.50 percentage points of spread), not in basis
 points.
 
 **Columns.**

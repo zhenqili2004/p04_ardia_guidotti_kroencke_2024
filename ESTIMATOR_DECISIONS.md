@@ -56,9 +56,11 @@ estimate is +1%. The sign option alone does not select the paper's final rule.
 
 **Decision:** use final zero truncation for the replication baseline and retain
 modulus estimates for comparison. Do not decide between them by which aggregate
-mean looks closer to the paper. On the baseline four-method common sample,
-modulus changes 25.88% of EDGE estimates and raises the mean by 33.66 bp; this
-is convention sensitivity, not evidence of better accuracy.
+mean looks closer to the paper. On the baseline four-method common sample of
+the November 24, 2026 paper-window run, modulus changed 25.88% of EDGE
+estimates and raised the mean by 33.66 bp (current values:
+`sensitivity_comparison.csv`); this is convention sensitivity, not evidence of
+better accuracy.
 
 ### Roll: defined negative squared estimates versus missing estimates
 
@@ -174,9 +176,11 @@ other lagged moments require their one link. Pool surviving moments rather than
 averaging separate segment estimates. Boundary estimates also reject unusable
 factors in supplied context rows. Neither sensitivity changes the baseline.
 
-These choices matter: prior-month lags change 76.12% of comparable EDGE
-estimates (median absolute difference 4.01 bp); excluding moments across missing
-sessions changes 14.23%. Neither result identifies the paper's convention.
+These choices matter: in the November 24, 2026 paper-window run, prior-month
+lags changed 76.12% of comparable EDGE estimates (median absolute difference
+4.01 bp) and excluding moments across missing sessions changed 14.23% (current
+values: `sensitivity_comparison.csv`). Neither result identifies the paper's
+convention.
 There is no additional blanket overnight-return subtraction applied to all
 methods; CS has its specific correction described above.
 
@@ -184,11 +188,11 @@ methods; CS has its specific correction described above.
 
 | Issue | Evidence in the repository | Consequence / next review |
 |---|---|---|
-| Independent EDGE implementation | Resolved: `edge_moments.py` (wrapped by `edge.py`), `edge_rolling.py` and `edge_expanding.py` were rewritten from the paper's equations without reference to the bidask source, which first supplied them (7817065); `bidask` is now the test oracle (1e-10) | The batch still follows its own algebra; its differential tests against scalar EDGE still pass. |
+| Independent EDGE implementation | Resolved: `edge_moments.py` (wrapped by `edge.py`), `edge_rolling.py` and `edge_expanding.py` were rewritten from the paper's equations without reference to the bidask source, which first supplied them (7817065); `bidask` is now the test oracle (1e-10) | The batch still follows its own algebra; it is tested differentially against scalar EDGE. |
 | Simulation defaults differ from Part B | `monte_carlo.py` calls scalar EDGE, Roll and CS with default arguments | EDGE uses modulus; Roll drops nonnegative covariance; CS lacks overnight correction and clips daily. Review and align definitions before claiming paper simulation replication. |
 | Simulation missingness affects metrics | `bias_rmse()` removes `NaN` estimates separately by method and reports `n_valid` | Roll's defined negative cases are excluded under current defaults. Review availability and metric samples, especially as trading frequency declines. |
 | Additional component estimators | Current empirical pipeline produces EDGE, AR, CS and Roll only | Full corresponding paper tables/columns also require CHL, OHL, CHLO and OHLC; four core methods do not reproduce every column. |
-| Original package tests | `test_estimators.py` uses module-level `pytest.importorskip("bidask", ...)`; Python `bidask` was absent in the environment used | A skipped module is not a passed comparison; it can skip other tests in that module too. |
+| Original package tests | `test_estimators.py` uses module-level `pytest.importorskip("bidask", ...)` | A skipped module is not a passed comparison; it can skip other tests in that module too. |
 | Original competitor snapshot tests | Expected values are local snapshots, explicitly not published reference numbers | They check stability, not alignment with the authors' formulas. Part B adds a separate author-R reference check. |
 
 These findings do not imply that all Part A work is wrong. They identify what
@@ -198,7 +202,8 @@ or original tests were changed during the Part B work.
 
 ## 5. What is verified, and what is not?
 
-**Already verified in the recorded run:** 24 focused tests passed; full-panel
+**Verified in the recorded November 24, 2026 paper-window run:** 24 focused
+tests passed; full-panel
 invariants passed for 1,711,915 eligible stock-months; 232 sampled baseline
 stock-months matched the pinned author R functions in signed outputs with
 maximum absolute differences below 1.24e-15. Signed comparison prevents final
