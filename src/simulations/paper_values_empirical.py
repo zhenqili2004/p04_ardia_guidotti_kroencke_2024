@@ -67,15 +67,16 @@ What this file ordinally pins (``test_edge_dominance`` scope):
 - **Scope of the historical pins.** Part B produces all eight estimators,
   and Table 3 now reports all eight on their shared finite sample (see
   empirical_sample.TABLE3_METHODS). The historical Table 4 pins below still
-  cover EDGE / AR / CS / ROLL; extending those tests is separate work.
+  cover EDGE / AR / CS / ROLL for numerical tolerances. The ordinal tests
+  use all eight estimators and actual Table 4 size quintiles.
   Figure 5 likewise retains its four-method decile comparison.
 
-Known expected failures (not replication bugs)
+Known numerical discrepancies (unresolved)
 ----------------------------------------------
 - **ROLL in Panel B pinned rows.** On Brendon's 2026-11-28 output,
   ROLL is above the paper by 5-12 pp in each pinned sub-period
   (2008-2011: 49.5 vs 43.70; 2012-2015: 41.1 vs 29.24; 2016-2021:
-  26.9 vs 22.11). All fail the pre-registered 3 pp tolerance. Open
+  26.9 vs 22.11). All fail the recorded 3 pp engineering tolerance. Open
   question tracked on PR #3 (CRSP panel construction); the gap is
   present in our pipeline before any of Jimmy's fixes land. We mark
   ROLL cells as expected-to-fail in the test (xfail, strict=False) so
@@ -159,7 +160,7 @@ TABLE4_PANEL_B = {
 TABLE4_PANEL_B_PIN_PERIODS = ("2008-2011", "2012-2015", "2016-2021")
 
 # Cells inside PIN_PERIODS that are expected to fail the tolerance for a
-# known, documented reason (not a replication bug). Format:
+# known, unresolved numerical discrepancy. Format:
 # {(period, estimator): "reason"}. The test can xfail these so the test
 # fails loudly on any OTHER cell regression while leaving the known gap
 # visible. Reason strings are surfaced in the failure message.
@@ -189,14 +190,14 @@ TABLE4_PANEL_C = {
 # ---------------------------------------------------------------------------
 # Ordinal claims — the paper's robust qualitative thesis.
 # ---------------------------------------------------------------------------
-# Scope restricted to TABLE3_AVAILABLE_ESTIMATORS (EDGE, AR, CS, ROLL).
+# Ordinal tests now cover TABLE3_ESTIMATORS (all eight); numeric pins stay four-method.
 # MAPE / RMSE / FNPE are NOT claimed — the paper itself notes CS wins
 # these in recent periods / large stocks, which is exactly our window.
 # ``test_edge_dominance.py`` turns each entry below into an assertion.
 
 ORDINAL_CLAIMS = {
     # Table 3 (full-sample). EDGE is argmax of Pearson / Spearman
-    # correlation with HJ among {EDGE, AR, CS, ROLL}. Verified by
+    # correlation with HJ among all eight estimators. Earlier evidence from
     # Brendon's 2026-11-28 output on the 2003-2021 subset — the
     # correlation ranking is sample-robust even though levels drop.
     "table3_edge_highest_cor_p_among_available": True,
@@ -212,6 +213,33 @@ ORDINAL_CLAIMS = {
     # stocks):
     #   table3_edge_lowest_mape, table3_edge_lowest_rmse,
     #   table3_edge_lowest_fnpe
-    # Table 3 now contains all eight methods. These historical four-method
-    # pins are kept distinct from the completed Table 3 reporting contract.
+    # Existing claim keys are retained for compatibility; the tests now
+    # require all eight estimator rows/columns and actual quintile groups.
+}
+
+
+# Remaining Table 4 panels, transcribed from published JFE Table 4, p. 12.
+# These are descriptive references, not additional tolerance commitments.
+TABLE4_PANEL_A = {
+    "NYSE": (64.94, 53.22, 61.84, 52.15, 58.43, 46.79, 45.87, 29.59),
+    "AMEX": (68.99, 57.77, 67.84, 59.26, 68.23, 61.05, 38.32, 48.15),
+    "NASDAQ": (78.16, 68.62, 73.24, 68.87, 72.99, 67.03, 41.09, 54.81),
+}
+TABLE4_PANEL_D = {
+    "Spread quintile 1": (17.84, 15.62, 16.56, 15.43, 15.21, 14.18, 12.64, 9.60),
+    "Spread quintile 2": (45.66, 39.59, 41.73, 34.67, 34.15, 30.35, 32.79, 15.06),
+    "Spread quintile 3": (61.98, 52.28, 57.80, 48.88, 52.46, 44.72, 40.82, 24.64),
+    "Spread quintile 4": (67.76, 55.55, 64.44, 55.32, 63.21, 55.22, 37.74, 38.98),
+    "Spread quintile 5": (71.38, 60.78, 66.08, 62.57, 67.24, 61.83, 33.15, 55.06),
+}
+TABLE4_PANEL_E = {
+    "Numtrd quintile 1": (74.77, 65.88, 69.12, 67.68, 70.37, 67.81, 40.02, 65.10),
+    "Numtrd quintile 2": (79.15, 69.32, 74.45, 69.55, 74.17, 69.58, 51.59, 52.00),
+    "Numtrd quintile 3": (75.41, 65.77, 70.94, 63.92, 67.92, 60.98, 50.42, 40.53),
+    "Numtrd quintile 4": (67.17, 58.53, 62.78, 56.00, 58.71, 52.54, 48.98, 32.41),
+    "Numtrd quintile 5": (55.48, 48.05, 50.02, 45.23, 45.78, 39.36, 43.91, 22.29),
+}
+TABLE4_PANELS = {
+    "a": TABLE4_PANEL_A, "b": TABLE4_PANEL_B, "c": TABLE4_PANEL_C,
+    "d": TABLE4_PANEL_D, "e": TABLE4_PANEL_E,
 }
