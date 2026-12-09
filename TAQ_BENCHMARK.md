@@ -15,6 +15,7 @@ Then:
 python -m doit pull_taq          # WRDS: IID spreads, TAQ master, WRDS link
 python -m doit crsp_taq_report   # benchmark -> merged panel -> Table 3, Figs 4-5
 python -m doit taq_validation    # coverage, reconciliation, sanity checks
+python -m doit table4            # all eight estimators, panels A-E
 ```
 
 Credentials follow Part B (`WRDS_USERNAME` in `.env` plus `~/.pgpass`).
@@ -188,3 +189,11 @@ See [TABLE3_EIGHT_ESTIMATORS.md](TABLE3_EIGHT_ESTIMATORS.md) for the paper
 sample rule, reproduction steps, saved-data verification and new component
 results. This completes the eight rows on our available period; it does not
 restore unavailable 1993-2003 TAQ data or resolve methodological discrepancies.
+
+## 10. Table 4
+
+[Table 4 documentation](TABLE4.md) describes all five panels, the actual size/
+spread/trading-frequency quintiles, paper references, grouping choices and
+recorded execution. Run `python -m doit table4`. The script reads the existing
+eight-method matched panel and CRSP monthly-size data; it does not change
+Table 3 or Figure 4/5 outputs.

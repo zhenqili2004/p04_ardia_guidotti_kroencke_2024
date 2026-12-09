@@ -811,3 +811,35 @@ def task_table3_update():
         "clean": True,
         "verbosity": 2,
     }
+
+
+def task_table4():
+    """Produce all five Table 4 panels for eight estimators and three windows."""
+    report = OUTPUT_DIR / "crsp_taq"
+    windows = ["paper_window", "extended", "post_paper"]
+    return {
+        "actions": [[sys.executable, "src/report_table4.py"]],
+        "file_dep": [
+            "src/report_table4.py", "src/analyze_crsp_taq.py",
+            "src/empirical_sample.py", "src/report_io.py", "src/settings.py",
+            "src/simulations/paper_values_empirical.py",
+            DATA_DIR / "crsp_taq/panel.parquet",
+            DATA_DIR / "crsp_daily/clean/monthly_size.parquet",
+        ],
+        "targets": [
+            report / f"table4_panel_{panel}_{window}{suffix}"
+            for panel in "abcde" for window in windows
+            for suffix in [".csv", ".tex", "_caption.txt"]
+        ] + [
+            report / f"table4_{window}{suffix}"
+            for window in windows for suffix in [".csv", ".tex", "_caption.txt"]
+        ] + [
+            report / f"table4_{kind}_{window}.csv"
+            for kind in ["diffs", "cutoffs", "sample_counts"] for window in windows
+        ] + [
+            DATA_DIR / f"crsp_taq/table4_memberships_{window}.parquet"
+            for window in windows
+        ] + [report / "table4_validation.json"],
+        "clean": True,
+        "verbosity": 2,
+    }
