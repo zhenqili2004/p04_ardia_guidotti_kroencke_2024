@@ -250,7 +250,9 @@ def build_macros(
 
         # Figure 2 paper-aligned claims (p. 6): EDGE is unbiased at every
         # frequency; CS is floored to zero at low frequency and rises to
-        # 1% at the dense end; AR matches the paper's 0.31% at 1 trade/day.
+        # 1% at the dense end; AR is ``significantly biased'' at low
+        # frequency (the paper gives no exact figure; the 0.31% below is
+        # our own value, drawn from the current CSV).
         "FigureTwoEdgeMaxAbsErrPct": (
             f"{_figure2_edge_max_abs_err_pct(figure2):.2f}"
         ),
@@ -264,12 +266,25 @@ def build_macros(
         "FigureTwoCsEstimateAtHundredTradesPct": (
             f"{100 * _figure2_estimate(figure2, 100, 'CS'):.2f}"
         ),
+        # Paper's own values for CS at the same two reference points, so
+        # the prose can compare our run against the paper directly
+        # (Jimmy's #32 follow-up): paper has CS zero below 10 trades/day
+        # and 0.75% at 100 trades/day (p. 6).
+        "FigureTwoCsPaperZeroBelowTradesPerDay": "10",
+        "FigureTwoCsPaperEstimateAtHundredTradesPct": "0.75",
         "FigureTwoCsEstimateAtMaxTradesPct": (
             f"{100 * _figure2_estimate(figure2, 390, 'CS'):.2f}"
         ),
         "FigureTwoArEstimateAtOneTradePct": (
             f"{100 * _figure2_estimate(figure2, 1, 'AR'):.2f}"
         ),
+        # Thresholds the paper (p. 6) uses to describe AR's convergence:
+        # ``within 0.05 points of 1% from 50 trades per day on''. Kept
+        # as macros so the prose and the corresponding claim test
+        # (test_report_claim_figure2_ar_near_truth_from_fifty_trades_per_day)
+        # read from the same numbers.
+        "FigureTwoArNearTruthThresholdPct": "0.05",
+        "FigureTwoArNearTruthFromTradesPerDay": "50",
     }
 
     return macros

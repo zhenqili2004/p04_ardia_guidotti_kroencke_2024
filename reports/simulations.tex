@@ -107,12 +107,21 @@ true \FigureTwoFixedSpreadPct\% at every one of the
 \FigureTwoNTradesPerDay{} frequencies. CS, in contrast, is floored to
 \FigureTwoCsEstimateAtOneTradePct\% through
 \FigureTwoCsZeroThroughTradesPerDay{} trades per day (Eq. 26's zero-floor
-on a non-informative two-day high-low product); at
-\FigureTwoHundredTradesPerDay{} trades per day it is
-\FigureTwoCsEstimateAtHundredTradesPct\%, and reaches
+on a non-informative two-day high-low product; the paper itself reports
+zero below \FigureTwoCsPaperZeroBelowTradesPerDay{} trades per day, so
+our floor extends a few points further); at
+\FigureTwoHundredTradesPerDay{} trades per day CS is
+\FigureTwoCsEstimateAtHundredTradesPct\% against the paper's
+\FigureTwoCsPaperEstimateAtHundredTradesPct\%, and reaches
 \FigureTwoCsEstimateAtMaxTradesPct\% at the dense end. AR is
 \FigureTwoArEstimateAtOneTradePct\% at \FigureTwoTradesMin{} trade per
-day and converges to the truth as trading thickens.
+day --- the paper reports no exact figure here, only that AR ``is still
+significantly biased in the simulations that use only a few trades per
+day'' (p. 6) --- and converges to within
+\FigureTwoArNearTruthThresholdPct{} percentage points of
+\FigureTwoFixedSpreadPct\% from
+\FigureTwoArNearTruthFromTradesPerDay{} trades per day on, matching the
+paper.
 
 % ---------------------------------------------------------------------------
 % Figures
