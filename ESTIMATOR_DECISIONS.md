@@ -184,7 +184,7 @@ methods; CS has its specific correction described above.
 
 | Issue | Evidence in the repository | Consequence / next review |
 |---|---|---|
-| Independent EDGE implementation | After merged #10, `edge.py` wraps the upstream-adapted `edge_moments.py`; the batch follows that algebra | Numerical agreement is not evidence of an independent derivation from the paper. Verify the course deliverable separately. |
+| Independent EDGE implementation | Resolved: `edge_moments.py` (wrapped by `edge.py`), `edge_rolling.py` and `edge_expanding.py` were rewritten from the paper's equations without reference to the bidask source, which first supplied them (7817065); `bidask` is now the test oracle (1e-10) | The batch still follows its own algebra; its differential tests against scalar EDGE still pass. |
 | Simulation defaults differ from Part B | `monte_carlo.py` calls scalar EDGE, Roll and CS with default arguments | EDGE uses modulus; Roll drops nonnegative covariance; CS lacks overnight correction and clips daily. Review and align definitions before claiming paper simulation replication. |
 | Simulation missingness affects metrics | `bias_rmse()` removes `NaN` estimates separately by method and reports `n_valid` | Roll's defined negative cases are excluded under current defaults. Review availability and metric samples, especially as trading frequency declines. |
 | Additional component estimators | Current empirical pipeline produces EDGE, AR, CS and Roll only | Full corresponding paper tables/columns also require CHL, OHL, CHLO and OHLC; four core methods do not reproduce every column. |
