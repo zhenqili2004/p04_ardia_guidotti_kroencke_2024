@@ -14,11 +14,12 @@ The file is organised in three sections:
    them over the network, so CI is self-contained.
 
 2. EDGE oracle differential tests
-   Our implementation (src/estimators) must match the installed `bidask`
-   package bit-for-bit on the reference fixture. Currently tautological
-   (we ported verbatim) but becomes the load-bearing comparison once we
-   re-derive EDGE from Ardia-Guidotti-Kroencke (2024) equations as
-   PROJECT_SPEC.md §2 requires.
+   Our implementation (src/estimators), written from the equations of
+   Ardia-Guidotti-Kroencke (2024) as PROJECT_SPEC.md §2 requires, must
+   match the installed `bidask` package within 1e-10 on the reference
+   fixture. (Until the rewrite this comparison was tautological: the
+   first version was a port of bidask.) More oracle comparisons are in
+   test_edge_vs_bidask.py and test_edge_moments.py.
 
 3. Competitor estimator tests
    Roll / CS / AR have no bidask-package oracle (the package ships only
@@ -144,9 +145,9 @@ def test_edge_expanding(min_periods: int, sign: bool):
 # ===========================================================================
 # 2. EDGE oracle differential tests (vs. installed `bidask` package)
 # ===========================================================================
-# Tautologically green while our code remains a verbatim port; becomes
-# load-bearing once we re-derive the estimator from the paper equations.
-# Tolerance (1e-10) is fixed here before any independent implementation.
+# Load-bearing since EDGE was rewritten from the paper's equations (before
+# that, the code was a port of bidask and these tests were tautological).
+# Tolerance (1e-10) was fixed here before the independent implementation.
 
 bidask_pkg = pytest.importorskip(
     "bidask",
