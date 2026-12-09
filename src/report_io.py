@@ -3,25 +3,30 @@
 import html
 import io
 import json
+import re
 from pathlib import Path
 
 
-# LaTeX special characters that need escaping in text-mode input. Order
-# matters: the backslash substitution has to run first so later escapes
-# don't double-escape it. Caret and tilde get the ``\char`` form so they
-# print as the literal character rather than acting as accents.
-_LATEX_ESCAPES: tuple[tuple[str, str], ...] = (
-    ("\\", r"\textbackslash{}"),
-    ("&", r"\&"),
-    ("%", r"\%"),
-    ("$", r"\$"),
-    ("#", r"\#"),
-    ("_", r"\_"),
-    ("{", r"\{"),
-    ("}", r"\}"),
-    ("~", r"\textasciitilde{}"),
-    ("^", r"\textasciicircum{}"),
-)
+# LaTeX special characters that need escaping in text-mode input. Caret
+# and tilde get the ``\char`` form so they print as the literal character
+# rather than acting as accents. Escaping runs in a single regex pass:
+# a sequential ``str.replace`` loop would re-escape the ``{}`` emitted by
+# the backslash/caret/tilde replacements on later iterations and print
+# ``\{}`` where LaTeX expects ``{}`` (PR #38 review).
+_LATEX_ESCAPES: dict[str, str] = {
+    "\\": r"\textbackslash{}",
+    "&": r"\&",
+    "%": r"\%",
+    "$": r"\$",
+    "#": r"\#",
+    "_": r"\_",
+    "{": r"\{",
+    "}": r"\}",
+    "~": r"\textasciitilde{}",
+    "^": r"\textasciicircum{}",
+}
+# Character class; ``^`` is kept last so it is not read as negation.
+_LATEX_RE = re.compile(r"[\\&%$#_{}~^]")
 
 
 def escape_latex(text: str) -> str:
@@ -33,9 +38,7 @@ def escape_latex(text: str) -> str:
     eating the rest of the line) or raise a compile error (``_`` outside
     math mode). This function returns a string safe for direct inclusion.
     """
-    for ch, repl in _LATEX_ESCAPES:
-        text = text.replace(ch, repl)
-    return text
+    return _LATEX_RE.sub(lambda m: _LATEX_ESCAPES[m.group()], text)
 
 
 def write_latex_caption(source_txt: Path, dest_tex: Path) -> None:

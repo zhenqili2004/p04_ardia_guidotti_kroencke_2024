@@ -19,9 +19,13 @@ PDF:
   The extension (`src/extension/`) derives `rho_hat`, an OHLC-only estimator of
   trade-sign autocorrelation, with pre-registered reliability bounds and a
   rho-robust spread. It is tested in simulation under autocorrelated order
-  flow, informed trading, auctions and tick grids. Historical intraday bar
-  data that lacks signed trades (older markets, non-US venues) is the natural
-  use case.
+  flow (order splitting), thinning when minutes without trades grow, the
+  paper's own simulation design, and a precision map over sample size and
+  spread/volatility. The simulator also supports opening/closing auctions,
+  a tick grid and permanent price impact; those regimes are documented as
+  Priority 2 in [Extension](#extension) and have not been run yet.
+  Historical intraday bar data that lacks signed trades (older markets,
+  non-US venues) is the natural use case.
 - **Instructors and students looking at a worked reproducible-pipeline
   project.** Everything grades against the UChicago FinM Data Pipeline final
   project rubric (see [`PROJECT_SPEC.md`](PROJECT_SPEC.md)): one-command
@@ -65,26 +69,39 @@ output to a printed table — you are comparing it to the thing itself.
    deliverable).
 2. **Replicate the Monte Carlo.** Bias and RMSE of EDGE against Roll,
    Corwin–Schultz, and Abdi–Ranaldo as trading frequency falls.
-3. **Replicate the empirical comparison.** Each estimator's correlation with
-   TAQ effective spreads (Table 3), sub-period Pearson correlations (Table 4
-   Panel B), size-quintile correlations (Table 4 Panel C) and the companion
-   time-series / decile figures (Figures 4–5).
+3. **Replicate the empirical comparison.** Each estimator's correlation
+   with TAQ effective spreads (Table 3), Pearson correlations by
+   exchange, sub-period and quintile along size, spread and trading
+   frequency (Table 4 Panels A–E), and the companion time-series /
+   decile figures (Figures 4–5).
 4. **Implement the estimator from the paper's equations**, then test your
    implementation against the `bidask` package output — the package is the
    oracle, your code is what is being tested.
-5. **Extension: EDGE when its assumptions fail.** Stress-test EDGE and its
-   competitors in simulation under autocorrelated trade signs, informed trading,
-   auctions and a tick grid, and estimate order-flow autocorrelation from OHLC
-   prices alone. See [Extension](#extension) below.
+5. **Extension: EDGE when its assumptions fail.** Stress-test EDGE and
+   its competitors in simulation under autocorrelated trade signs
+   (order splitting), thinning by minutes without trades, and the
+   paper's own simulation design, and estimate order-flow
+   autocorrelation from OHLC prices alone. Opening/closing auctions, a
+   tick grid and permanent price impact are Priority 2 and have not been
+   run yet. See [Extension](#extension) below.
 
 ### Data sources
 
-- **CRSP daily stock file** (WRDS) — daily OHLC inputs for EDGE
-- **Daily TAQ** (WRDS, `taqmsec`) — trades + NBBO quotes for the ground-truth
-  effective spread; October 2003 onwards in our subscription
-- **WRDS CRSP–TAQ link table** — matching PERMNOs to TAQ symbols
-- **Extension** — simulated prices only; no external data
-- **Reference implementation**: https://github.com/eguidotti/bidask
+- **CRSP daily stock file** (WRDS, `crsp`) — daily OHLC inputs for EDGE,
+  read via the legacy schema (`dsf` with `dsenames` / `stocknames`;
+  `src/pull_crsp_daily.py --source legacy`). The monthly file is not
+  pulled.
+- **WRDS Intraday Indicators** (WRDS, `taqmsec.wrds_iid_YYYY`) — the
+  precomputed Holden–Jacobsen daily effective spreads the paper uses as
+  its ground-truth benchmark. October 2003 onwards in our subscription.
+- **Daily TAQ master** (WRDS, `taqmsec.mastm_YYYY`) — symbol-to-CUSIP
+  mapping used to match TAQ symbols back to CRSP.
+- **WRDS CRSP–TAQ link** (WRDS, `wrdsapps_link_crsp_taqm.taqmclink`) —
+  used only to reconcile our own match; not consulted when forming it.
+- **Extension** — simulated prices only; no external data.
+- **Reference implementation**: https://github.com/eguidotti/bidask.
+
+The pipeline does **not** pull raw TAQ trades or NBBO quotes.
 
 ### Notes
 
@@ -153,9 +170,13 @@ CI fails if the two drift apart, so you can trust either route.
 The pipeline reads from WRDS directly via `psycopg2` and will not prompt, so
 you need:
 
-- A WRDS account with access to **CRSP** (daily stock file + monthly file + the
-  CRSP–TAQ link) and **Daily TAQ** (`taqmsec`). WRDS splits these into separate
-  subscriptions; check with your library that your institution has both.
+- A WRDS account with access to three libraries: **CRSP** (`crsp`; we read
+  the daily stock file via the legacy schema), **Daily TAQ** (`taqmsec`;
+  we read the WRDS Intraday Indicators and the TAQ master, not raw trades
+  or quotes), and the **WRDS CRSP–TAQ link** (`wrdsapps_link_crsp_taqm`;
+  used to reconcile our own match). WRDS splits these into separate
+  subscriptions; check with your library that your institution has all
+  three.
 - Credentials in two places:
 
   **`.env` (username for the project):**
@@ -214,18 +235,21 @@ site. On a cold cache the WRDS pulls dominate the wall time; a subsequent
 
 ### Preview the site without WRDS
 
-If you do not have WRDS access and just want to see the ChartBook pages, the
-site builder can be run in lax mode so that missing data files do not stop the
-build:
+If you do not have WRDS access and just want to see the ChartBook pages,
+first build the WRDS-free outputs (Part A simulations and the
+extension), then rebuild the site in lax mode so missing WRDS-fed pages
+do not stop it:
 
 ```bash
+doit table2 figure2 figure3 simulations_macros \
+     extension_experiments extension_verdicts extension_exhibits
 chartbook docs build -f --no-strict
 ```
 
-Open `docs/index.html` afterwards. Pages whose source data would be produced
-by the WRDS pipeline will show placeholders where the tables and charts would
-appear; the Part A simulation exhibits and the extension (both WRDS-free)
-render fully.
+Open `docs/index.html` afterwards. The Part A simulation exhibits and
+the extension pages now show the real tables and charts; pages whose
+source data would be produced by the WRDS pipeline show placeholders
+where the tables and charts would appear.
 
 ---
 
@@ -348,9 +372,11 @@ need one piece:
   coverage and reproduction commands. [CRSP_MONTHLY.md](CRSP_MONTHLY.md) records
   implementation and optional R validation. Run `doit crsp_coverage` for the
   daily inputs and `doit crsp_monthly_report` for the monthly estimates.
-- **Part C TAQ benchmark** (HJ effective spreads, the CRSP–TAQ panel, Tables
-  3–4 and Figures 4–5). See [TAQ_BENCHMARK.md](TAQ_BENCHMARK.md). After Part B's
-  monthly estimates exist, run `doit crsp_taq_report taq_validation`.
+- **Part C TAQ benchmark** (HJ effective spreads, the CRSP–TAQ panel,
+  Table 3 and Figures 4–5). See [TAQ_BENCHMARK.md](TAQ_BENCHMARK.md).
+  After Part B's monthly estimates exist, run
+  `doit crsp_taq_report taq_validation`. Table 4 has its own task; see
+  the bullet below.
 - **Table 3 update through December 2024.** See [TABLE3_UPDATE.md](TABLE3_UPDATE.md).
   After credential setup (above), run `doit table3_update`. This builds the CRSP
   and TAQ inputs, validates them, and produces separate paper-period,
@@ -359,11 +385,12 @@ need one piece:
   If you already have the 2021 CRSP cache, use the separate-directory commands
   in `TABLE3_UPDATE.md`; its immutable raw manifest cannot be reused under a
   different date window.
-- **Table 4** (Pearson correlation with HJ, five panels × eight estimators).
-  See [TABLE4.md](TABLE4.md). After `doit crsp_taq_report`, run `doit table4`
-  to produce `table4_panel_b_*.csv` and the Panel C quintile tables; the paper's
-  reference values and tolerances live in
-  `src/simulations/paper_values_empirical.py`.
+- **Table 4** (Pearson correlation with HJ, five panels × eight
+  estimators: A exchanges, B subperiods, C size quintiles, D spread
+  quintiles, E trading-frequency quintiles). See [TABLE4.md](TABLE4.md).
+  After `doit crsp_taq_report`, run `doit table4` to produce one CSV and
+  TEX table per panel; the paper's reference values and tolerances live
+  in `src/simulations/paper_values_empirical.py`.
 
 ### Setting environment variables
 
@@ -402,17 +429,20 @@ ruff format . && ruff check --select I --fix . && ruff check --fix .
 
 ## Repository layout
 
-- The **`_data`** folder holds raw / cached data pulled by the pipeline (CRSP,
-  TAQ). It is gitignored — everything in it can be recreated by re-running
-  `doit pull`.
-- The **`_output`** folder holds generated artifacts (tables, figures, rendered
-  notebooks, the ChartBook site). Also recreatable from code; gitignored.
-- The **`doit`** Python module is the task runner (`make`-like). Run `doit`
-  from the project root to rebuild anything out of date; see `dodo.py` for the
-  task graph.
+- The **`_data`** folder holds raw / cached data pulled by the pipeline
+  (CRSP, TAQ). It is gitignored — everything in it can be recreated by
+  re-running `doit pull` (CRSP daily inputs) and `doit pull_taq` (TAQ
+  intraday indicators and master).
+- The **`_output`** folder holds generated artifacts (CSVs, TEX tables,
+  PDF figures, rendered notebooks). Recreatable from code; gitignored.
+- The **`docs`** folder holds the rendered ChartBook site
+  (`docs/index.html`). Recreatable from code; also gitignored.
+- The **`doit`** Python module is the task runner (`make`-like). Run
+  `doit` from the project root to rebuild anything out of date; see
+  `dodo.py` for the task graph.
 - The **`.env`** file is a per-collaborator container for secrets (WRDS
-  credentials) and machine-specific paths. It is gitignored; see `.env.example`
-  for the required variables.
+  credentials) and machine-specific paths. It is gitignored; see
+  `.env.example` for the required variables.
 
 ### Data and output storage
 
@@ -438,13 +468,12 @@ definitions.
 
 ### Naming conventions
 
-- **`pull_` vs `load_`**: Files or functions that pull data from an external
-  data source are prepended with `pull_`, as in `pull_fred.py`. Functions that
-  load data that has been cached in the `_data` folder are prepended with
-  `load_`. For example, inside `pull_CRSP_Compustat.py` there is both a
-  `pull_compustat` function and a `load_compustat` function. The first pulls
-  from the web, whereas the other loads cached data from the `_data`
-  directory.
+- **`pull_*.py`** scripts fetch data from an external source (WRDS):
+  `src/pull_crsp_daily.py` and `src/pull_taq.py`. Each exposes a
+  `main()` CLI entry point invoked by `dodo.py`; outputs land in
+  `_data/` and are consumed by downstream `clean_*`, `merge_*` and
+  `analyze_*` scripts. There is no sibling `load_*.py` wrapper — the
+  cleaning scripts read the Parquet caches directly.
 
 ### Dependencies and virtual environments
 
