@@ -7,6 +7,10 @@ teammate guide. This appendix records implementation and test details.
 For confirmed differences in the original formula functions and the choices
 used in Part B, see [ESTIMATOR_DECISIONS.md](ESTIMATOR_DECISIONS.md).
 
+The latest saved-panel validation includes the **2022–2024 update**: all
+**1,862,554 stock-months across 380 months** passed. The 344-month results
+below are historical paper-window runs; see the final section for the update.
+
 ## Python production code and Part A integration
 
 | File | Responsibility |
@@ -177,3 +181,25 @@ pandas 2.2.3 and pytest 9.1.1; `bidask` 2.1.0 and Ruff 0.15.2 came from the
 existing temporary validation directory. This is not a reproduction of the
 pinned project environment (NumPy 1.26.4 / pytest 8.3.3); dependency files were
 not changed. Empirical Parquet/CSV/PDF outputs remain ignored and local.
+
+## Update through December 2024: PR #27
+
+The real-data `table3_update` run completed with **1,862,554 CRSP stock-months**
+over **380 months**, May 1993–December 2024. All saved-panel checks passed,
+including the eight methods under all four variants, with no missing or
+unexpected months. This is the CRSP universe; the final four-method CRSP–TAQ
+sample contains **1,023,119 stock-months**, including **148,536** in 2022–2024.
+
+The run caught a stale validation rule that required 344 months. The corrected
+validator derives the exact expected month-end keys from `CRSP_CORE_START` and
+`CRSP_CORE_END`, rather than hard-coding a count. These now alias the rubric's
+`START_DATE` and `END_DATE`; the effective dates remain May 1993–December 2024.
+`PAPER_SAMPLE_END` remains December 2021. Regression tests exercise both
+historical and update windows, substituted/wrong dates, missing months and the
+production entry point using saved synthetic partitions.
+
+The optional live author-R comparison was **not** rerun on the extended panel;
+the 232-stock-month R results above belong to the earlier paper-window checks.
+See [TABLE3_UPDATE.md](TABLE3_UPDATE.md#verified-real-data-execution) for the
+real-data run, current regression checks and Table 3 results. No estimator
+arithmetic, cleaning rules or sample definitions changed in this revision.

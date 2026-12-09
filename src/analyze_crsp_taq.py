@@ -45,7 +45,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from pull_crsp_daily import write_json  # noqa: E402
+from report_io import write_json  # noqa: E402
 from settings import PAPER_SAMPLE_END, config  # noqa: E402
 from simulations.paper_values_empirical import (  # noqa: E402
     TABLE3 as PAPER_TABLE3,

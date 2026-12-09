@@ -190,6 +190,15 @@ For **Part C's TAQ benchmark** (HJ effective spreads, the CRSP–TAQ panel,
 Table 3 and Figures 4–5), see [TAQ_BENCHMARK.md](TAQ_BENCHMARK.md). After Part B's
 monthly estimates exist, run `python -m doit crsp_taq_report taq_validation`.
 
+For the **Table 3 update through December 2024**, run
+`python -m doit table3_update` after credential setup below. This builds the
+CRSP and TAQ inputs, validates them, and produces separate paper-period,
+extended-period and **2022–2024** tables plus a generated conclusion. The task
+fails if any of the 36 update months is missing or the saved tables are stale.
+If you already have the 2021 CRSP cache, use the separate-directory commands in
+[TABLE3_UPDATE.md](TABLE3_UPDATE.md); its immutable raw manifest cannot be reused
+under a different date window. No source edits are needed to run the update.
+
 The quickest way to run code in this repo is to use the following steps.
 
 You must have TexLive (or another LaTeX distribution) installed on your computer and available in your path.

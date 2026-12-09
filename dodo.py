@@ -45,7 +45,7 @@ def task_pull():
     yield {
         "name": "crsp_daily",
         "doc": "Extract Part B daily OHLC and historical identifiers from WRDS",
-        "actions": [[sys.executable, "src/pull_crsp_daily.py"]],
+        "actions": [[sys.executable, "src/pull_crsp_daily.py", "--source", "legacy"]],
         "targets": [
             raw / "manifest.json",
             raw / "schema_inventory.json",
@@ -702,7 +702,7 @@ def task_crsp_taq_report():
         "actions": [[sys.executable, "src/analyze_crsp_taq.py"]],
         "file_dep": [
             "src/analyze_crsp_taq.py",
-            "src/pull_crsp_daily.py",
+            "src/report_io.py",
             "src/settings.py",
             "src/simulations/paper_values_empirical.py",
             DATA_DIR / "crsp_taq" / "panel.parquet",
@@ -733,6 +733,29 @@ def task_crsp_taq_report():
                 "summary.json",
             ]
         ],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
+def task_table3_update():
+    """Build and validate the complete 2022-2024 Table 3 update."""
+    report = OUTPUT_DIR / "crsp_taq"
+    return {
+        "actions": [[sys.executable, "src/validate_table3_update.py"]],
+        "file_dep": [
+            "src/validate_table3_update.py",
+            "src/analyze_crsp_taq.py",
+            "src/report_io.py",
+            "src/settings.py",
+            DATA_DIR / "crsp_taq/panel.parquet",
+            OUTPUT_DIR / "crsp_monthly/validation.json",
+            OUTPUT_DIR / "taq/validation.json",
+        ] + [
+            report / f"table3_{window}.csv"
+            for window in ["paper_window", "extended", "post_paper"]
+        ],
+        "targets": [report / "update_validation.json", report / "update_caption.txt"],
         "clean": True,
         "verbosity": 2,
     }
