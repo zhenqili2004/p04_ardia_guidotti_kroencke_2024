@@ -201,6 +201,8 @@ def test_merge_keeps_only_taq_covered_common_sample_months():
             "cs": 0.01,
             "roll": 0.01,
             "common_sample": [True, True, False, True],
+            "ohl": 0.01, "chl": 0.01, "ohlc": 0.01, "chlo": 0.01,
+            "common_sample_8": True,
         }
     )
     hj = pd.DataFrame(
@@ -217,8 +219,8 @@ def test_merge_keeps_only_taq_covered_common_sample_months():
     )
     panel, counts = merge_panel(crsp, hj)
     assert panel.permno.tolist() == [1]
-    assert counts.stock_months.tolist() == [4, 3, 2, 1]
-    assert counts.dropped.tolist() == [0, 1, 1, 1]
+    assert counts.stock_months.tolist() == [4, 3, 2, 1, 1]
+    assert counts.dropped.tolist() == [0, 1, 1, 1, 0]
 
 
 def test_table3_metrics_on_known_values():
@@ -229,6 +231,8 @@ def test_table3_metrics_on_known_values():
             "ar": [0.0, 0.02, 0.04],
             "cs": [0.02, 0.04, 0.08],
             "roll": [0.01, 0.02, 0.04],
+            "ohl": [0.01, 0.02, 0.04], "chl": [0.01, 0.02, 0.04],
+            "ohlc": [0.01, 0.02, 0.04], "chlo": [0.01, 0.02, 0.04],
         }
     )
     t = table3(panel).set_index("Estimator")
@@ -475,6 +479,7 @@ def window_panel():
                     ar=hj,
                     cs=hj / 2,
                     roll=hj * 2,
+                    ohl=hj, chl=hj, ohlc=hj, chlo=hj, common_sample_8=True,
                 )
             )
     return pd.DataFrame(rows)
@@ -494,7 +499,7 @@ def test_window_table3_records_realized_sample_and_handles_empty_window():
     assert (t.sample_start == pd.Timestamp("2021-11-30").date()).all()
     assert (t.sample_end == pd.Timestamp("2021-12-31").date()).all()
     assert (t.n_stock_months == 4).all()
-    assert list(t.Estimator) == ["EDGE", "AR", "CS", "ROLL", "HJ"]
+    assert list(t.Estimator) == ["EDGE", "OHLC", "CHLO", "OHL", "CHL", "AR", "CS", "ROLL", "HJ"]
 
     empty = window_table3(panel.iloc[0:0], "post_paper")
     assert empty.empty and {"window", "sample_end", "n_stock_months"} <= set(empty)
@@ -621,6 +626,8 @@ def test_load_crsp_months_stops_at_the_earlier_of_taq_and_crsp_end(
             "cs": 0.01,
             "roll": 0.01,
             "common_sample": True,
+            "ohl": 0.01, "chl": 0.01, "ohlc": 0.01, "chlo": 0.01,
+            "common_sample_8": True,
             "market_cap": 1.0,
         }
     ).to_parquet(tmp_path / "estimates_2021.parquet")

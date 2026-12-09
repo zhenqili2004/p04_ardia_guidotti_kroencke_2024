@@ -27,6 +27,7 @@ import pandas as pd  # noqa: E402
 
 from merge_crsp_taq import load_crsp_months  # noqa: E402
 from pull_crsp_daily import write_json  # noqa: E402
+from report_io import write_chart_html  # noqa: E402
 from settings import config  # noqa: E402
 
 MIN_COVERAGE = 0.95
@@ -132,6 +133,7 @@ def main():
     ax.legend(loc="lower left", frameon=False)
     fig.tight_layout()
     fig.savefig(report / "coverage.pdf")
+    write_chart_html(fig, report / "coverage.html")
     plt.close(fig)
     (report / "coverage_caption.txt").write_text(
         f"Part B stock-months with all four estimators and the subset matched to "

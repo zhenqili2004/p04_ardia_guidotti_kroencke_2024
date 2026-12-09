@@ -12,6 +12,7 @@ import pandas as pd
 
 from estimate_crsp_monthly import ALL_METHODS, METHODS, VARIANTS
 from pull_crsp_daily import write_json
+from report_io import write_chart_html  # noqa: E402
 from settings import config
 
 CHANGE_THRESHOLD = 1e-8  # proportion = 0.0001 basis points; fixed before full run
@@ -152,6 +153,7 @@ def main():
     ax.legend(frameon=False)
     fig.tight_layout()
     fig.savefig(out / "estimator_coverage.pdf")
+    write_chart_html(fig, out / "estimator_coverage.html")
     plt.close(fig)
     totals["change_threshold_proportion"] = CHANGE_THRESHOLD
     totals["paper_empirical_scripts_verified"] = False

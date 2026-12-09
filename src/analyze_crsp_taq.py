@@ -1,8 +1,8 @@
 """Empirical comparison against the HJ benchmark: Table 3 and Figures 4-5.
 
-* Table 3: summary statistics of each estimator and HJ, Pearson and Spearman
-  correlation with HJ, MAPE and RMSE on log spreads, and the fraction of
-  non-positive estimates (FNPE).
+* Table 3: all eight estimators on their shared finite sample, plus HJ;
+  Pearson and Spearman correlation with HJ, MAPE and RMSE on log spreads,
+  and the fraction of non-positive estimates (FNPE).
 * Figure 4: cross-sectional Pearson correlation with HJ, month by month.
 * Figure 5: time-series (pooled) Pearson correlation with HJ by size decile,
   where deciles sort stocks by market capitalization at their last observation.
@@ -25,6 +25,10 @@ the window's stock-months, ``n_valid`` the estimator's non-missing months
 there would show) and ``n_log`` the months with a positive estimate, on which
 MAPE and RMSE are computed.
 
+``table3_four_method_<window>.csv`` preserves the previous four-method
+comparison. ``table3_sample_counts.csv`` reports component-related sample loss.
+Figures 4-5 use the same eight-method sample as Table 3, plotting four lines.
+
 ``table3_diffs_<window>.csv`` sets each cell against the paper's Table 3
 (``simulations.paper_values_empirical``) with a difference and an i.i.d.
 standard error; see ``table3_diffs`` for what that SE can and cannot say.
@@ -46,7 +50,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from report_io import write_json  # noqa: E402
+from empirical_sample import TABLE3_METHODS, table3_sample  # noqa: E402
+from report_io import write_chart_html, write_json  # noqa: E402
 from settings import PAPER_SAMPLE_END, config  # noqa: E402
 from simulations.paper_values_empirical import (  # noqa: E402
     TABLE3 as PAPER_TABLE3,
@@ -60,7 +65,7 @@ WINDOWS = ("paper_window", "extended", "post_paper")
 WINDOW_LABELS = {
     "paper_window": "paper window",
     "extended": "extended window",
-    "post_paper": "post-publication window",
+    "post_paper": "post-paper-sample window",
 }
 TABLE3_COLUMNS = [
     "Estimator",
@@ -87,11 +92,14 @@ def log_errors(est, bench):
     return mape, rmse
 
 
-def table3(panel, bench=BENCHMARK):
+def table3(panel, bench=BENCHMARK, methods=None):
     """One row per estimator plus the benchmark, in the paper's column order."""
+    methods = TABLE3_METHODS if methods is None else methods
+    if not np.isfinite(panel[[*methods, bench]].to_numpy()).all():
+        raise ValueError("Table 3 requires a shared finite sample for every method")
     rows = []
     b = panel[bench]
-    for col, label in METHODS.items():
+    for col, label in methods.items():
         x = panel[col]
         mape, rmse = log_errors(x.to_numpy(), b.to_numpy())
         rows.append(
@@ -265,17 +273,17 @@ def split_windows(panel, paper_end=PAPER_SAMPLE_END):
     }
 
 
-def window_table3(sub, window):
+def window_table3(sub, window, methods=None):
     """Table 3 for one window, with the window and its realized sample attached.
 
-    An empty window (e.g. post-publication before CRSP is extended) gives a
+    An empty window (e.g. the update before CRSP is extended) gives a
     table with the identifying columns and no estimator rows.
     """
     if sub.empty:
         t3 = pd.DataFrame(columns=TABLE3_COLUMNS)
         start = end = None
     else:
-        t3 = table3(sub)
+        t3 = table3(sub, methods=methods)
         start, end = sub.month.min().date(), sub.month.max().date()
     t3.insert(0, "window", window)
     t3["sample_start"] = start
@@ -292,16 +300,15 @@ def table3_caption(sub, t3, window):
     label = WINDOW_LABELS[window]
     if sub.empty:
         return (
-            f"Table 3, {label}: no matched stock-months after "
-            f"{PAPER_SAMPLE_END:%B %Y} in this run, because Part B's CRSP "
-            f"estimates end there. The table fills in once CRSP_CORE_END moves "
-            f"past {PAPER_SAMPLE_END:%Y}."
+            f"Table 3, {label}: no matched stock-months with a finite HJ "
+            "benchmark and all eight finite estimator values in this window."
         )
     best = t3.sort_values("CorP (%)", ascending=False).iloc[0]
     return (
         f"Stock-month spread estimates from daily CRSP prices versus the HJ "
         f"benchmark, {label}, {period_text(sub)} ({len(sub):,} matched "
-        f"stock-months). {best.Estimator} has the highest Pearson correlation "
+        f"stock-months shared by all eight estimators; final zeros retained). "
+        f"{best.Estimator} has the highest Pearson correlation "
         f"with HJ ({best['CorP (%)']:.1f}%). FNPE is the share of zero "
         f"estimates. Deviation from the paper: its MAPE and RMSE are defined in "
         f"Internet Appendix I.4, which we do not have. We compute both on log "
@@ -343,6 +350,7 @@ def plot_lines(frame, ylabel, path, xlabel=None, vline=None, vline_label=None):
     ax.legend(ncol=4, frameon=False)
     fig.tight_layout()
     fig.savefig(path)
+    write_chart_html(fig, path.with_suffix(".html"))
     plt.close(fig)
 
 
@@ -354,8 +362,21 @@ def main():
     windows = split_windows(panel)
 
     summary = {}
+    sample_counts = []
+    shared_panel = table3_sample(panel)
+    table3_windows = split_windows(shared_panel)
     for window, sub in windows.items():
-        t3 = window_table3(sub, window)
+        eight = table3_windows[window]
+        # Keep the prior comparison explicitly, so a sample change is auditable.
+        window_table3(sub, window, methods=METHODS).to_csv(
+            out / f"table3_four_method_{window}.csv", index=False
+        )
+        sample_counts.append({
+            "window": window, "four_method_stock_months": len(sub),
+            "eight_method_stock_months": len(eight),
+            "dropped_for_components": len(sub) - len(eight),
+        })
+        t3 = window_table3(eight, window)
         t3.to_csv(out / f"table3_{window}.csv", index=False)
         t3.drop(columns=["window"]).to_latex(
             out / f"table3_{window}.tex", index=False, float_format="%.2f", na_rep="--"
@@ -363,24 +384,28 @@ def main():
         table3_diffs(t3, window).to_csv(out / f"table3_diffs_{window}.csv", index=False)
         rows = t3.loc[t3.Estimator != "HJ"]
         (out / f"table3_{window}_caption.txt").write_text(
-            table3_caption(sub, rows, window)
+            table3_caption(eight, rows, window)
         )
         summary[window] = {
-            "stock_months": len(sub),
-            "permnos": int(sub.permno.nunique()),
-            "first_month": str(sub.month.min().date()) if len(sub) else None,
-            "last_month": str(sub.month.max().date()) if len(sub) else None,
-            "edge_corr_hj": float(sub.edge.corr(sub.hj)) if len(sub) else None,
+            "stock_months": len(eight),
+            "four_method_stock_months": len(sub),
+            "dropped_for_components": len(sub) - len(eight),
+            "permnos": int(eight.permno.nunique()),
+            "first_month": str(eight.month.min().date()) if len(eight) else None,
+            "last_month": str(eight.month.max().date()) if len(eight) else None,
+            "edge_corr_hj": float(eight.edge.corr(eight.hj)) if len(eight) else None,
         }
         if not sub.empty:
             print(f"\n{WINDOW_LABELS[window]}, {period_text(sub)}")
             print(t3.drop(columns=["window"]).round(2).to_string(index=False))
 
+    pd.DataFrame(sample_counts).to_csv(out / "table3_sample_counts.csv", index=False)
+
     # Figure 4: one line per estimator over the whole span, marked at the
     # paper's sample end; EDGE's win rate is reported per window.
-    cs = cross_sectional_corr(panel)
+    cs = cross_sectional_corr(shared_panel)
     cs.to_csv(out / "fig4_cross_sectional_corr.csv")
-    has_post = not windows["post_paper"].empty
+    has_post = not table3_windows["post_paper"].empty
     plot_lines(
         cs * 100,
         "Cross-sectional correlation with HJ (%)",
@@ -388,13 +413,16 @@ def main():
         vline=pd.Timestamp(PAPER_SAMPLE_END) if has_post else None,
         vline_label="end of paper sample" if has_post else None,
     )
-    (out / "fig4_caption.txt").write_text(fig4_caption(cs, period_text(panel)))
+    (out / "fig4_caption.txt").write_text(
+        fig4_caption(cs, period_text(shared_panel))
+        + " All eight estimators share the eligible sample; four are plotted."
+    )
 
     # Figure 5: size deciles within each window, ranked by each stock's last
     # market cap inside that window. fig5.pdf is the paper window and
     # fig5_extended.pdf the full span; the post-paper window (empty if the data
     # end by PAPER_SAMPLE_END) gets its decile table only.
-    for window, sub in windows.items():
+    for window, sub in table3_windows.items():
         if sub.empty:
             dc = pd.DataFrame(columns=list(METHODS.values()))
             dc.index.name = "size_decile"
@@ -415,7 +443,8 @@ def main():
         (out / f"{name}_caption.txt").write_text(
             f"Pooled Pearson correlation between each estimator and HJ within "
             f"size deciles, {WINDOW_LABELS[window]}, {period_text(sub)}. EDGE "
-            f"has the highest correlation in {top} of {len(dc)} deciles."
+            f"has the highest correlation in {top} of {len(dc)} deciles. "
+            "All eight estimators share the eligible sample; four are plotted."
         )
     write_json(out / "summary.json", summary)
 

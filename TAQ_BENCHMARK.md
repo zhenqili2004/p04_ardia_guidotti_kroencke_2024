@@ -40,9 +40,22 @@ All spreads are proportions (`0.01 = 1%`), the same units as Part B.
 | Master gaps | In the November 2026 pull, WRDS's 2010 master lacked 138 trading days; on a day absent from the whole master, a symbol uses the nearest master date within 31 days (`nearest_master_date`, counted in `match_counts.csv`). The CRSP CUSIP + ticker check still applies | Keeps 2010 comparable to other years (without it, 2010 matched 0.74M vs ~1.6M symbol-days) |
 | Ambiguity | A symbol-day matching several PERMNOs, or a PERMNO-day matching several symbols, is dropped and counted | No guessing |
 | Monthly HJ | Each month, cap the pooled daily spreads at the 99.5th percentile (one-sided), then root mean square per stock | Paper §5.1 ("for each month, we winsorize ... and compute the root mean squared spread for each stock") |
-| Sample | Inner join with Part B on `(permno, month)`; keep finite HJ and Part B's `common_sample` | "Remove what TAQ does not have"; paper drops a stock-month for all estimators if any is missing |
+| Sample | Inner join on `(permno, month)`. The saved panel retains the four-method `common_sample`; Table 3 and Figures 4-5 select `common_sample_8` and finite HJ, including zero estimates | JFE Table 3/Figure 4 captions (p. 10) and Figure 5 caption (p. 11) explicitly drop the stock-month for every estimator if any is missing; all eight rows have identical N |
 | MAPE / RMSE | On log spreads: MAPE = mean \|log Ŝ − log S\| / \|log S\|, RMSE = √mean(log Ŝ − log S)²; months with a zero estimate are excluded (log undefined) | Paper cites Internet Appendix I.4, which we do not have; FNPE reports the excluded share |
 | Size deciles (Fig. 5) | Within each window, rank stocks by market cap in their last month in that window's sample | Paper Table 4 note ("market capitalization at the last observed period for each individual stock"); per window, so the paper-window ranks don't use later market caps |
+
+Table 3 reports EDGE, OHLC, CHLO, OHL, CHL, AR, CS and ROLL in paper order,
+plus HJ. Component columns come directly from Part B's adjusted monthly
+estimates; the reporting layer does not recalculate or average them. Missing
+component columns or an inconsistent `common_sample_8` flag fail with a clear
+error rather than silently reducing the comparison to four estimators.
+
+Figures 4-5 use the same eight-method sample and retain four plotted lines.
+TAQ coverage retains its established four-method denominator.
+`table3_four_method_<window>.csv` preserves the prior Table 3 comparison;
+`table3_sample_counts.csv` records four-method N, eight-method N and the
+component-related loss for each window. Method-specific positive subsets for
+log errors and the Appendix I.4 limitation are unchanged.
 
 ## 4. Sample windows
 
@@ -67,7 +80,8 @@ a dashed line at the end of the paper's sample when later months exist.
 
 Data (`DATA_DIR`): `taq/raw/*`, `taq/benchmark/hj_monthly.parquet`
 (`permno, month, hj, hj_dw, hj_sw, qs, n_taq_days, n_trades`), and
-`crsp_taq/panel.parquet` (the merged analysis panel).
+`crsp_taq/panel.parquet` (the four-method merged panel, now carrying
+all eight estimate columns and both common-sample flags).
 
 Reports (`OUTPUT_DIR`):
 
@@ -78,6 +92,8 @@ Reports (`OUTPUT_DIR`):
 | `taq/validation_table.csv`, `coverage.pdf`, `validation.json` | Data-validation table, figure and pass/fail results |
 | `crsp_taq/sample_counts.csv` | Step-by-step sample from Part B's universe to Table 3 |
 | `crsp_taq/table3_{paper_window,extended,post_paper}.{csv,tex}` | Table 3 per window, with `sample_start`, `sample_end`, `n_stock_months`; per estimator, `n_valid` (non-missing months) and `n_log` (positive months, the MAPE/RMSE base) |
+| `crsp_taq/table3_four_method_{window}.csv` | Prior four-method Table 3, retained for comparison |
+| `crsp_taq/table3_sample_counts.csv` | Four-method and eight-method counts and component-related losses, per window |
 | `crsp_taq/table3_diffs_{window}.csv` | Each cell vs the paper's Table 3: `ours`, `paper`, `diff`, `combined_se`, `diff_se`, `se_method`. The SEs are i.i.d. (mean: pooled; correlations: Fisher z; FNPE: binomial; none for Med, Sd, MAPE, RMSE, N), so they ignore within-stock and within-month dependence and are far too small; and the paper's values cover 1993–2021, so large `diff_se` mostly reflects the sample period. Table 4 Panel B (`simulations/paper_values_empirical.py`) is the like-for-like comparison |
 | `crsp_taq/fig4.pdf` | Monthly cross-sectional correlation over the whole span |
 | `crsp_taq/fig5.pdf`, `fig5_extended.pdf` | Size-decile correlation, paper window and extended window |
@@ -109,7 +125,7 @@ pre-specified validation checks passed. A rerun's values are in
 `src/tests/test_taq_benchmark.py` covers matching, HJ, merging and metrics on
 hand-built data (runs in CI) and asserts `validation.json` when data exist.
 
-## 7. Results, paper window (recorded run, November 28, 2026)
+## 7. Historical four-method results, paper window (November 28, 2026)
 
 | Check / result | Value |
 |---|---|
@@ -128,7 +144,7 @@ for 2003–07 / 2008–11 / 2012–15 / 2016–21 versus the paper's
 67.7 / 69.9 / 60.8 / 54.0%. Unlike the paper, CS (27.2%) rather than EDGE
 (30.3%) has the lowest fraction of zero estimates in this recent sample.
 
-## 8. Results, extended and post-publication windows (recorded run, December 6, 2026)
+## 8. Historical four-method results, extended and post-paper-sample windows (December 6, 2026)
 
 This historical run used Part B's pipeline with `CRSP_CORE_END` moved to December 2024
 locally, in a separate `DATA_DIR`. That endpoint is now committed, with a
@@ -166,6 +182,13 @@ lowest fraction of zero estimates (32.4% vs EDGE's 33.8%).
 
 - No 1993–2003 benchmark (see Window), so Table 3 covers a shorter, more
   recent and more liquid sample than the paper's 1,637,621 stock-months.
-- Part B now supplies OHL, CHL, OHLC and CHLO, but Part C's merge/report still
-  selects four estimators. Adding the component rows remains separate work.
+- Table 3 now includes all eight estimators; Figures 4-5 plot four of them on
+  that same common sample.
 - MAPE/RMSE follow our reading of the paper's text, not its appendix code.
+
+## 10. Eight-method Table 3 completion
+
+See [TABLE3_EIGHT_ESTIMATORS.md](TABLE3_EIGHT_ESTIMATORS.md) for the paper
+sample rule, reproduction steps, saved-data verification and new component
+results. This completes the eight rows on our available period; it does not
+restore unavailable 1993-2003 TAQ data or resolve methodological discrepancies.
