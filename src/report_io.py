@@ -4,6 +4,8 @@ import html
 import io
 import json
 
+import matplotlib
+
 
 def write_json(path, value):
     """Atomically replace a JSON report after writing its complete contents."""
@@ -16,7 +18,8 @@ def write_json(path, value):
 def write_chart_html(fig, path):
     """Export an inline SVG page for ChartBook, which expects HTML chart assets."""
     buffer = io.StringIO()
-    fig.savefig(buffer, format="svg", bbox_inches="tight", metadata={"Date": None})
+    with matplotlib.rc_context({"svg.hashsalt": path.stem}):
+        fig.savefig(buffer, format="svg", bbox_inches="tight", metadata={"Date": None})
     svg = buffer.getvalue()
     svg = svg[svg.index("<svg"):]
     title = html.escape(path.stem.replace("_", " "))

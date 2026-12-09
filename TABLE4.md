@@ -60,7 +60,7 @@ With credentials and the prescribed environment configured, the dependency-
 driven command is:
 
 ```bash
-uv run --locked doit table4
+python -m doit table4
 ```
 
 With a completed component-bearing matched panel and CRSP monthly-size cache,
@@ -68,7 +68,7 @@ set `DATA_DIR` and `OUTPUT_DIR` consistently, then regenerate without querying
 WRDS:
 
 ```bash
-uv run --locked python src/report_table4.py
+python src/report_table4.py
 ```
 
 An old four-method matched panel must first be rebuilt with
@@ -92,6 +92,12 @@ and `post_paper` gets:
 | `table4_cutoffs_<window>.csv` | Actual quintile boundaries and eligible stock counts. |
 | `table4_sample_counts_<window>.csv` | Eight-method input count, included count and exclusions per panel. |
 | `table4_validation.json` | Output schema/count accounting/readback success, sample sizes and existing numerical-pin failures. `passed` describes pipeline completion, not exact paper agreement. |
+
+The 27 CSV result/audit tables are registered in the ChartBook catalog with
+source provenance and a shared data dictionary. `python -m doit replication_report`
+includes all three Table 4 windows in `OUTPUT_DIR/report/replication_report.pdf`,
+alongside the existing simulation, empirical and extension exhibits. Report
+captions and rankings are computed from the generated outputs.
 
 Stock-level assignments and their inputs are saved only locally under
 `DATA_DIR/crsp_taq/table4_memberships_<window>.parquet`. These licensed-data
@@ -129,8 +135,7 @@ PR #33's tests are adapted with attribution:
 
 The writer completed on the existing eight-method panel and CRSP monthly-size
 cache in isolated ignored directories. It did not extract WRDS data or rerun
-monthly estimation. This historical run predates locked-environment verification; the review
-follow-up below records the subsequent locked run. Current rerun results live
+monthly estimation. The locked-environment rerun is noted below. Current rerun results live
 in `table4_sample_counts_*.csv`, `table4_diffs_*.csv` and
 `table4_validation.json` under `OUTPUT_DIR/crsp_taq`; the numbers below are a
 dated observation, not assertions about future runs.
@@ -158,64 +163,14 @@ The output preserves exceptions: for example, paper-window AMEX has CHLO
 57.68% versus EDGE 55.06%; update size quintile 4 has CS 30.38% versus EDGE
 28.62%. These are observed results, not corrected to match the paper.
 
-Verification:
-
-- Focused suite: **114 passed, 3 expected failures, 1 WRDS test deselected**.
-  The expected failures are the three existing Roll numerical discrepancies.
-  The only warning is an existing NumPy timedelta deprecation in the TAQ builder.
-- Saved-data PR #33 checks within that suite: **14 passed, 3 expected failures,
-  no skips**. Eight synthetic production tests run independently of licensed data.
-- All 200 paper reference cells agree with the supplied PDF.
-- All three combined LaTeX tables compile with booktabs and were visually
-  checked. A temporary refreshed TeX format was used because the installed
-  cached format predates its support files; the global TeX installation was
-  not modified.
-
-
-## Review follow-up and locked run (December 9, 2026, Chicago)
-
-Integrated PR #34 through `172216d`, including merged #35/#37 and its chart
-exports. The size-grouping discrepancy is resolved by sharing final CRSP
-size selection and quantile construction between Figure 5 and Table 4. The
-published captions use the same last-observed-period wording; the handling
-of unmatched months, missing final values and ties remains an explicit
-conservative implementation choice, not an asserted author convention.
-
-`uv sync --locked` passed with Python 3.14.10 and the unchanged #35 lock;
-the frozen requirements export matched `requirements.txt` exactly. Reused
-the existing locked virtual environment and a writable temporary uv cache.
-Ran `uv run --locked doit -s table4` and, separately,
-`uv run --locked doit -s crsp_taq_report` against cached inputs under
-`_data/review` / `_output/review`. The single-task flag deliberately skipped
-upstream extraction and estimation tasks. Table 4's schema, counts and saved
-output readback validation passed; all 67 task targets exist. No fresh WRDS
-pull, cleaning, or monthly estimation was performed.
-
-All **27 Table 4 CSVs are byte-identical** to the original dated run. Table 3
-and Figure 4 CSVs are also unchanged. Figure 5 now uses the same final-size
-exclusions as Table 4 Panel C; changes are recorded rather than adjusted to
-improve agreement:
+On December 9, 2026, a rerun in the locked environment left all 27 Table 4
+CSVs unchanged. Figure 5 adopted the same final-size definition; Table 3 and
+Figure 4 CSVs remained unchanged. Current size exclusions are recorded in
+`table4_sample_counts_*.csv` and `summary.json`; figure correlations are in
+`fig5_size_decile_corr_*.csv`.
 
 | Window | Excluded for final size (stock-months) | Largest Figure 5 correlation change (percentage points) |
 |---|---:|---:|
 | Paper | 115 | 0.229041 |
 | Extended | 0 | 1.262240 |
 | Post-paper | 0 | 0.285183 |
-
-The full non-WRDS suite returned **674 passed, 13 skipped, 3 expected failures,
-1 deselected**. The 13 skips were chart assets not yet exposed at the default
-catalog paths. Once those paths referenced this worktree's built reports,
-all **22 chart-asset and Table 4 production tests passed without skips**,
-including the 13 skipped tests. Across these runs, **687 distinct tests
-passed**, and the three existing Roll expected failures remain. The shared
-size regression checks unmatched final CRSP months, missing final cap,
-future data exclusion, ties, row-order invariance and empty deciles. Doit
-dependency checks cover the shared helper and monthly-size file for both
-Table 4 and Figure 5. Ruff and `git diff --check` pass.
-
-The cached simulation and extension artifacts were reused from #34; they
-were not rebuilt here. Chart HTML/SVG assets were checked, but a new strict
-site build and the standard Jupyter kernel task were not rerun in this
-worktree. Table 4's site registration and inclusion in the main report remain
-the reviewer's stated follow-ups. Keep #36 stacked on #34 until #34 merges;
-then retarget it to `main` before deleting its base branch.

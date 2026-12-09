@@ -190,6 +190,10 @@ For **Part C's TAQ benchmark** (HJ effective spreads, the CRSP–TAQ panel,
 Table 3 and Figures 4–5), see [TAQ_BENCHMARK.md](TAQ_BENCHMARK.md). After Part B's
 monthly estimates exist, run `python -m doit crsp_taq_report taq_validation`.
 
+For **Table 4**, run `python -m doit table4` to produce all five panels and
+eight estimators for the paper, extended and post-paper windows. See
+[TABLE4.md](TABLE4.md) for grouping conventions and output definitions.
+
 For the **Table 3 update through December 2024**, run
 `python -m doit table3_update` after credential setup below. This builds the
 CRSP and TAQ inputs, validates them, and produces separate paper-period,
@@ -258,7 +262,13 @@ Finally, run the project tasks:
 ```bash
 doit          # Route A without an activated .venv: uv run doit
 ```
-And that's it!
+Build the combined report with `python -m doit replication_report`; it
+includes the simulation, empirical Table 3/Table 4 and extension sections.
+
+To preview the ChartBook site without all WRDS outputs, run
+`chartbook docs build -f --no-strict` (Route A without activation:
+`uv run chartbook docs build -f --no-strict`). Missing exhibits remain
+unavailable; this preview does not validate a complete build.
 
 
 ### Other commands
