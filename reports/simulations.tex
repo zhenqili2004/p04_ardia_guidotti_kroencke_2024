@@ -83,6 +83,47 @@ below GMM's \FigureThreeGmmSdAtHalfPct\%. The variance-minimising weights
 are what put EDGE below every DGE at every spread, which is the paper's
 main message for Figure 3.
 
+\subsection{Figure 2: estimated spread as a function of trading frequency}
+
+Figure~\ref{fig:simulations-figure2} is our reproduction. Each line is one
+of \FigureTwoNEstimators{} estimators (EDGE, AR, CS and Roll, with Roll
+labelled as an explicit extra comparison --- the paper's own Figure 2
+plots the first three); the x-axis is the number of trades per day
+(log-spaced, from \FigureTwoTradesMin{} to \FigureTwoTradesMax{}); the
+y-axis is the estimated spread. This is the paper's single-series
+design: one estimate per frequency from one whole
+\FigureTwoNBars-bar series (\FigureTwoNMonths{} months of
+\SimDaysPerMonth{} daily bars), so each curve is a single trajectory.
+Estimating once from the whole series is not interchangeable with
+averaging estimates from many short samples, because EDGE's finite-sample
+weights and the Eq. 26 final-truncation floor are nonlinear; the
+\texttt{monte\_carlo.py} finite-sample experiment is kept as a separate
+pipeline for that reason.
+
+The paper's point (p. 6) is that EDGE ``produces unbiased estimates
+regardless of the number of trades''. Our reproduction matches: EDGE's
+estimate is within \FigureTwoEdgeMaxAbsErrPct{} percentage points of the
+true \FigureTwoFixedSpreadPct\% at every one of the
+\FigureTwoNTradesPerDay{} frequencies. CS, in contrast, is floored to
+\FigureTwoCsEstimateAtOneTradePct\% through
+\FigureTwoCsZeroThroughTradesPerDay{} trades per day (Eq. 26's zero-floor
+on a non-informative two-day high-low product; the paper itself reports
+zero below \FigureTwoCsPaperZeroBelowTradesPerDay{} trades per day, so
+our floor extends a few points further); at
+\FigureTwoHundredTradesPerDay{} trades per day CS is
+\FigureTwoCsEstimateAtHundredTradesPct\% against the paper's
+\FigureTwoCsPaperEstimateAtHundredTradesPct\%, and reaches
+\FigureTwoCsEstimateAtMaxTradesPct\% at the dense end. AR is
+\FigureTwoArEstimateAtOneTradePct\% at \FigureTwoTradesMin{} trade per
+day --- the paper reports no exact figure here, only that AR ``is still
+significantly biased in the simulations that use only a few trades per
+day'' (p. 6) --- and in our run is within
+\FigureTwoArNearTruthThresholdPct{} percentage points of
+\FigureTwoFixedSpreadPct\% from
+\FigureTwoArNearTruthFromTradesPerDay{} trades per day on; the paper
+says only that all three estimators are unbiased at
+\FigureTwoTradesMax{} trades per day.
+
 % ---------------------------------------------------------------------------
 % Figures
 % ---------------------------------------------------------------------------
@@ -101,6 +142,26 @@ main message for Figure 3.
   (\FigureThreeGmmBelowEdgeStartPct\% to \FigureThreeGmmBelowEdgeEndPct\%),
   consistent with the paper's observation.}
   \label{fig:simulations-figure3}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{../_output/simulations/figure2.pdf}
+  \caption{\textbf{Estimated spread of \FigureTwoNEstimators{} estimators
+  as a function of trading frequency.} \FigureTwoNTradesPerDay{}
+  log-spaced trades-per-day points from \FigureTwoTradesMin{} to
+  \FigureTwoTradesMax, one single-series estimate per cell on a
+  \FigureTwoNBars-bar series (\SimDaysPerMonth{} daily bars built from
+  \SimTicksPerDay{} minute slots, daily volatility
+  \SimDailyVolatilityPct\%, fixed true spread
+  \FigureTwoFixedSpreadPct\%). The horizontal dashed line marks the true
+  spread. EDGE stays within \FigureTwoEdgeMaxAbsErrPct{} percentage
+  points of it at every frequency, consistent with the paper's finding
+  that EDGE is unbiased regardless of the number of trades. CS is
+  floored to zero at low frequencies (Eq. 26) and catches up as trading
+  thickens. Roll is an explicit extra comparison and is not in the
+  paper's own Figure 2.}
+  \label{fig:simulations-figure2}
 \end{figure}
 
 % ---------------------------------------------------------------------------

@@ -34,10 +34,10 @@ ROOT = Path(__file__).resolve().parents[2]
 REPORT = ROOT / "reports" / "simulations.tex"
 OUTPUT_DIR = Path(str(config("OUTPUT_DIR"))) / "simulations"
 
-# The report's three macro prefixes. Keep them in one place so the three
+# The report's four macro prefixes. Keep them in one place so the three
 # prose/macro tests below can share the same regex.
-_MACRO_PREFIXES = ("Sim", "TableTwo", "FigureThree")
-_MACRO_RE = re.compile(r"\\((?:Sim|TableTwo|FigureThree)[A-Za-z]+)")
+_MACRO_PREFIXES = ("Sim", "TableTwo", "FigureThree", "FigureTwo")
+_MACRO_RE = re.compile(r"\\((?:Sim|TableTwo|FigureThree|FigureTwo)[A-Za-z]+)")
 
 
 # ---------------------------------------------------------------------------
@@ -113,9 +113,53 @@ def test_gmm_crossing_raises_when_gmm_is_never_below():
         mm._gmm_crossing(_figure3_rows(gmm_crossing=False))
 
 
+def _figure2_rows() -> pd.DataFrame:
+    """Hand-made Figure 2 frame covering the cells build_macros reads.
+
+    Shaped to match the paper-aligned claims the macros encode:
+    - EDGE is near the truth at every frequency (within 0.05pp);
+    - CS is floored to zero through 15 trades/day, then rises;
+    - AR matches the paper's ~0.31% at 1 trade/day.
+    """
+    from simulations.figure2 import (  # noqa: PLC0415  (test-local)
+        ESTIMATOR_CONVENTIONS,
+        FIGURE2_BARS_DEFAULT,
+        FIGURE2_ESTIMATORS,
+        FIGURE2_PROBS,
+        FIGURE2_SPREAD,
+        FIGURE2_TRADES_PER_DAY,
+    )
+    # Hand-built CS pattern: zero through 15 trades/day, rising afterwards.
+    cs_by_tpd = {
+        1: 0.0, 2: 0.0, 3: 0.0, 5: 0.0, 7: 0.0, 10: 0.0, 15: 0.0,
+        25: 0.0019, 50: 0.0048, 100: 0.0070, 200: 0.0088, 390: 0.0101,
+    }
+    rows = []
+    for tpd, prob in zip(FIGURE2_TRADES_PER_DAY, FIGURE2_PROBS):
+        for name in FIGURE2_ESTIMATORS:
+            if name == "EDGE":
+                # Near the truth at every frequency (max abs err ~ 0.03pp).
+                est = FIGURE2_SPREAD + 0.0003
+            elif name == "AR":
+                # Paper: ~0.31% at 1 trade/day, converges to 1% at the dense end.
+                est = 0.0031 if tpd == 1 else FIGURE2_SPREAD
+            elif name == "CS":
+                est = cs_by_tpd[tpd]
+            else:  # Roll: an unbiased baseline for the hand frame
+                est = FIGURE2_SPREAD
+            rows.append({
+                "prob": prob, "trades_per_day": tpd, "slots_per_day": 390,
+                "estimator": name, "convention": ESTIMATOR_CONVENTIONS[name],
+                "estimate": est, "true_spread": FIGURE2_SPREAD,
+                "bias_pct": (est - FIGURE2_SPREAD) * 100,
+                "n_bars": FIGURE2_BARS_DEFAULT, "seed": 2024,
+            })
+    return pd.DataFrame(rows)
+
+
 def test_build_macros_covers_the_three_claims_jimmy_checked():
     """The three review-flagged macros exist and have signs matching the data."""
-    macros = mm.build_macros(_table2_rows(), _figure3_rows())
+    macros = mm.build_macros(_table2_rows(), _figure3_rows(), _figure2_rows())
     # Direction: EDGE at Panel A S=0.5% is 0.43, true is 0.50, so below.
     assert macros["TableTwoEdgeOffALowPct"] == "$-$0.07"
     # Direction: Roll at Panel A S=0.5% is 1.49, true is 0.50, so well above.
@@ -161,6 +205,8 @@ _REFERENCES = [
     # subsequent-use "Ardia et al. 2024" form.
     r"(Ardia, Guidotti and Kroencke|Ardia et al\.)\s*\(?20\d{2}\)?",
     r"paper_values",        # module name with underscore and digit
+    r"monte_carlo\.py",     # module reference
+    r"src/simulations/[\w\.]+", # file path reference
 ]
 _MATH = re.compile(r"\$[^$]*\$|\\\[.*?\\\]", re.DOTALL)
 
@@ -192,7 +238,7 @@ def test_report_prose_has_no_hand_typed_numbers():
 def test_report_inputs_and_includes_the_expected_exhibits():
     tex = REPORT.read_text(encoding="utf-8")
     used = set(re.findall(r"_output/simulations/([\w.]+)", tex))
-    expected = {"simulations_macros.tex", "table2.tex", "figure3.pdf"}
+    expected = {"simulations_macros.tex", "table2.tex", "figure3.pdf", "figure2.pdf"}
     assert used == expected, f"report uses {used}, expected {expected}"
 
 
@@ -271,6 +317,13 @@ def _figure3() -> pd.DataFrame:
     path = OUTPUT_DIR / "figure3.csv"
     if not path.exists():
         pytest.skip("figure3.csv not built; run `doit figure3`")
+    return pd.read_csv(path)
+
+
+def _figure2() -> pd.DataFrame:
+    path = OUTPUT_DIR / "figure2.csv"
+    if not path.exists():
+        pytest.skip("figure2.csv not built; run `doit figure2`")
     return pd.read_csv(path)
 
 
@@ -377,3 +430,122 @@ def test_report_claim_gmm_does_not_beat_every_dge_at_small_spreads():
         f"({at_half['CHLO']:.3f}); the prose's 'GMM does not beat every DGE' "
         f"claim no longer holds"
     )
+
+
+# ---------------------------------------------------------------------------
+# Figure 2 claim tests (paper's single-series design; p. 6 claims)
+# ---------------------------------------------------------------------------
+def test_report_claim_figure2_edge_unbiased_at_every_frequency():
+    """'EDGE's estimate is within \\FigureTwoEdgeMaxAbsErrPct{} percentage
+    points of the true 1% at every frequency.' Paper (p. 6): EDGE
+    ``produces unbiased estimates regardless of the number of trades''.
+
+    At the paper's 210,000-bar design, EDGE's absolute error stays within
+    0.1pp of 1% across all 12 frequencies (Jimmy's measurement over 3
+    seeds). A wider tolerance here would admit the 2,100-bar noise-driven
+    reading the previous prose contained.
+    """
+    from simulations.figure2 import (  # noqa: PLC0415
+        FIGURE2_SPREAD,
+        FIGURE2_TRADES_PER_DAY,
+    )
+    edge_estimates = _figure2()[_figure2().estimator == "EDGE"].set_index(
+        "trades_per_day"
+    )["estimate"]
+    assert set(edge_estimates.index) == set(FIGURE2_TRADES_PER_DAY)
+    max_err_pct = (edge_estimates - FIGURE2_SPREAD).abs().max() * 100
+    assert max_err_pct < 0.1, (
+        f"EDGE max |estimate - 1%| across {len(FIGURE2_TRADES_PER_DAY)} "
+        f"frequencies = {max_err_pct:.3f}pp, above the 0.1pp tolerance "
+        f"the prose's 'unbiased at every frequency' claim relies on"
+    )
+
+
+def test_report_claim_figure2_cs_floored_at_low_frequency():
+    """'CS is floored to \\FigureTwoCsEstimateAtOneTradePct\\% through
+    \\FigureTwoCsZeroThroughTradesPerDay{} trades per day (Eq. 26).'
+    Paper (p. 6): CS ``returns an estimate of zero in the simulations
+    that use less than ten trades per day''.
+
+    At the paper's design, CS is exactly zero at every trades-per-day
+    point at or below 10 (Jimmy's three-seed check extends the floor
+    through 15). Pinned here as ``<= 10'' to keep the claim verifiable
+    across small rerun variations above that cutoff.
+    """
+    cs = _figure2()[_figure2().estimator == "CS"].set_index("trades_per_day")
+    for tpd in (1, 2, 3, 5, 7, 10):
+        assert cs.loc[tpd, "estimate"] == 0.0, (
+            f"CS at {tpd} trade/day is {cs.loc[tpd, 'estimate']:.4f}, "
+            f"not the Eq. 26 zero the paper reports on p. 6"
+        )
+
+
+def test_report_claim_figure2_cs_rises_to_truth_at_dense_trading():
+    """'CS... reaches \\FigureTwoCsEstimateAtMaxTradesPct\\% at the dense
+    end.' Paper (p. 6) has CS at 1.0% at 390 trades/day.
+
+    A loose 0.05pp window around 1% is enough: CS is the dense-trading
+    best case for the Corwin-Schultz estimator and the single-series
+    draw at 210,000 bars is tight.
+    """
+    from simulations.figure2 import FIGURE2_SPREAD  # noqa: PLC0415
+    cs_at_max = _figure2()[
+        (_figure2().estimator == "CS") & (_figure2().trades_per_day == 390)
+    ]["estimate"].iloc[0]
+    assert abs(cs_at_max - FIGURE2_SPREAD) < 0.0005, (
+        f"CS at 390 trades/day is {cs_at_max:.4f}, not within 0.05pp of "
+        f"the true spread {FIGURE2_SPREAD}"
+    )
+
+
+def test_report_claim_figure2_ar_significantly_biased_at_low_frequency():
+    """'AR is \\FigureTwoArEstimateAtOneTradePct\\% at
+    \\FigureTwoTradesMin{} trade per day.' Paper (p. 6): AR ``is still
+    significantly biased in the simulations that use only a few trades
+    per day''. The paper gives no exact figure; the 0.31% in our prose
+    is a macro drawn from the current CSV.
+
+    Pins the ``significantly biased'' claim without re-reading the
+    macro: AR at 1 trade per day must be below half the true spread.
+    Holds at the paper's 210,000-bar design for all three seeds Jimmy
+    checked (2024, 11, 12), and for every 2,100-bar draw in Jimmy's
+    40-seed sweep where AR ranged 0.00% to 0.52% at this frequency.
+    """
+    from simulations.figure2 import FIGURE2_SPREAD  # noqa: PLC0415
+    ar_at_one = _figure2()[
+        (_figure2().estimator == "AR") & (_figure2().trades_per_day == 1)
+    ]["estimate"].iloc[0]
+    assert ar_at_one < 0.5 * FIGURE2_SPREAD, (
+        f"AR at 1 trade/day is {ar_at_one:.4f}, not clearly below half "
+        f"the true spread {FIGURE2_SPREAD}; the paper's 'significantly "
+        f"biased' claim no longer visibly holds"
+    )
+
+
+def test_report_claim_figure2_ar_near_truth_from_fifty_trades_per_day():
+    """'AR... converges to the truth as trading thickens.' Paper (p. 6)
+    says only that all three estimators are unbiased at 390 trades per
+    day, with no quantitative threshold for AR specifically. The 0.05pp
+    / 50-trades-per-day values below are *our* thresholds, kept as
+    ``AR_NEAR_TRUTH_THRESHOLD_PCT`` / ``AR_NEAR_TRUTH_FROM_TRADES_PER_DAY``
+    in ``simulations.figure2`` so this test and ``make_macros.py`` read
+    from one source. Both held in Jimmy's three-seed 210,000-bar check
+    on PR #32 (seeds 2024, 11, 12).
+    """
+    from simulations.figure2 import (  # noqa: PLC0415
+        AR_NEAR_TRUTH_FROM_TRADES_PER_DAY,
+        AR_NEAR_TRUTH_THRESHOLD_PCT,
+        FIGURE2_SPREAD,
+        FIGURE2_TRADES_PER_DAY,
+    )
+    ar = _figure2()[_figure2().estimator == "AR"].set_index("trades_per_day")
+    dense_tpds = tuple(
+        t for t in FIGURE2_TRADES_PER_DAY if t >= AR_NEAR_TRUTH_FROM_TRADES_PER_DAY
+    )
+    for tpd in dense_tpds:
+        err_pct = abs(ar.loc[tpd, "estimate"] - FIGURE2_SPREAD) * 100
+        assert err_pct < AR_NEAR_TRUTH_THRESHOLD_PCT, (
+            f"AR at {tpd} trade/day is {ar.loc[tpd, 'estimate']:.4f}, "
+            f"{err_pct:.3f}pp off the true spread (our threshold "
+            f"AR_NEAR_TRUTH_THRESHOLD_PCT = {AR_NEAR_TRUTH_THRESHOLD_PCT}pp)"
+        )

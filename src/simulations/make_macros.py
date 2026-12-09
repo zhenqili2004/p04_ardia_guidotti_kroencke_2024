@@ -13,6 +13,7 @@ Reads
 -----
 - ``_output/simulations/table2.csv``
 - ``_output/simulations/figure3.csv``
+- ``_output/simulations/figure2.csv``
 
 Writes
 ------
@@ -32,10 +33,20 @@ if _SRC not in sys.path:
 import pandas as pd
 
 from settings import config
+from simulations.figure2 import (
+    AR_NEAR_TRUTH_FROM_TRADES_PER_DAY,
+    AR_NEAR_TRUTH_THRESHOLD_PCT,
+    FIGURE2_BARS_DEFAULT,
+    FIGURE2_ESTIMATORS,
+    FIGURE2_SPREAD,
+    FIGURE2_TRADES_PER_DAY,
+)
 from simulations.figure3 import FIGURE3_ESTIMATORS, FIGURE3_SPREADS
 from simulations.paper_values import (
     DAILY_VOLATILITY,
     DAYS_PER_MONTH,
+    FIGURE2_CS_PAPER_ESTIMATE_AT_HUNDRED_TRADES_PCT,
+    FIGURE2_CS_PAPER_ZERO_BELOW_TRADES_PER_DAY,
     PANEL_A_PROB,
     PANEL_B_PROB,
     SPREADS,
@@ -70,6 +81,43 @@ def _figure3_sd(figure3: pd.DataFrame, spread: float, estimator: str) -> float:
         (figure3.estimator == estimator) & (abs(figure3.spread - spread) < 1e-9)
     ]
     return float(sub["sd"].iloc[0])
+
+
+def _figure2_estimate(
+    figure2: pd.DataFrame, trades_per_day: int, estimator: str
+) -> float:
+    """Figure 2 estimated spread at ``(trades_per_day, estimator)`` (proportion)."""
+    sub = figure2[
+        (figure2.estimator == estimator)
+        & (figure2.trades_per_day == trades_per_day)
+    ]
+    return float(sub["estimate"].iloc[0])
+
+
+def _figure2_edge_max_abs_err_pct(figure2: pd.DataFrame) -> float:
+    """Max |EDGE - true| across the 12 frequencies, in percentage points.
+
+    Pins the paper's claim (p. 6) that EDGE ``produces unbiased estimates
+    regardless of the number of trades'': at the paper's 210,000-bar
+    design, EDGE is within a tenth of a percentage point of the true
+    spread at every frequency.
+    """
+    edge = figure2[figure2.estimator == "EDGE"]
+    return float((edge["estimate"] - FIGURE2_SPREAD).abs().max() * 100)
+
+
+def _figure2_cs_zero_through_trades_per_day(figure2: pd.DataFrame) -> int:
+    """Largest trades/day at which CS is floored to exactly zero.
+
+    The paper (p. 6) observes that CS ``returns an estimate of zero in the
+    simulations that use less than ten trades per day''. In our run, the
+    floor extends slightly past that endpoint; the exact cutoff is pinned
+    here so prose and tests stay in sync on a rerun.
+    """
+    cs = figure2[figure2.estimator == "CS"].sort_values("trades_per_day")
+    zero = cs[cs["estimate"] == 0.0]
+    assert not zero.empty, "CS is not zero at any frequency in figure2.csv"
+    return int(zero["trades_per_day"].max())
 
 
 def _signed_pct(value: float, decimals: int = 2) -> str:
@@ -107,7 +155,9 @@ def _gmm_crossing(figure3: pd.DataFrame) -> tuple[float, float, float]:
     )
 
 
-def build_macros(table2: pd.DataFrame, figure3: pd.DataFrame) -> dict[str, str]:
+def build_macros(
+    table2: pd.DataFrame, figure3: pd.DataFrame, figure2: pd.DataFrame
+) -> dict[str, str]:
     """Collect every macro the report cites, as ``{name: value_string}``."""
     n_trials = int(table2.n_trials.iloc[0])
     n_trials_fig3 = int(figure3.n_trials.iloc[0])
@@ -192,6 +242,59 @@ def build_macros(table2: pd.DataFrame, figure3: pd.DataFrame) -> dict[str, str]:
         "FigureThreeGmmSdAtHalfPct": f"{gmm_sd_at_half:.3f}",
         "FigureThreeOhlcSdAtHalfPct": f"{ohlc_sd_at_half:.3f}",
         "FigureThreeChloSdAtHalfPct": f"{chlo_sd_at_half:.3f}",
+
+        # Figure 2 design (paper's single-series, Section 4.2).
+        "FigureTwoNTradesPerDay": f"{len(FIGURE2_TRADES_PER_DAY)}",
+        "FigureTwoTradesMin": f"{FIGURE2_TRADES_PER_DAY[0]}",
+        "FigureTwoTradesMax": f"{FIGURE2_TRADES_PER_DAY[-1]}",
+        "FigureTwoNEstimators": f"{len(FIGURE2_ESTIMATORS)}",
+        "FigureTwoFixedSpreadPct": f"{100 * FIGURE2_SPREAD:.2f}",
+        "FigureTwoNBars": f"{FIGURE2_BARS_DEFAULT:,}",
+        "FigureTwoNMonths": f"{FIGURE2_BARS_DEFAULT // DAYS_PER_MONTH:,}",
+
+        # Figure 2 paper-aligned claims (p. 6): EDGE is unbiased at every
+        # frequency; CS is floored to zero at low frequency and rises to
+        # 1% at the dense end; AR is ``significantly biased'' at low
+        # frequency (the paper gives no exact figure; the 0.31% below is
+        # our own value, drawn from the current CSV).
+        "FigureTwoEdgeMaxAbsErrPct": (
+            f"{_figure2_edge_max_abs_err_pct(figure2):.2f}"
+        ),
+        "FigureTwoCsEstimateAtOneTradePct": (
+            f"{100 * _figure2_estimate(figure2, 1, 'CS'):.2f}"
+        ),
+        "FigureTwoCsZeroThroughTradesPerDay": (
+            f"{_figure2_cs_zero_through_trades_per_day(figure2)}"
+        ),
+        "FigureTwoHundredTradesPerDay": "100",
+        "FigureTwoCsEstimateAtHundredTradesPct": (
+            f"{100 * _figure2_estimate(figure2, 100, 'CS'):.2f}"
+        ),
+        # Paper's own values for CS at the same two reference points, so
+        # the prose can compare our run against the paper directly. The
+        # numbers live in ``paper_values.py`` (project convention for
+        # transcribed paper values); this block just surfaces them to
+        # the LaTeX layer.
+        "FigureTwoCsPaperZeroBelowTradesPerDay": (
+            f"{FIGURE2_CS_PAPER_ZERO_BELOW_TRADES_PER_DAY}"
+        ),
+        "FigureTwoCsPaperEstimateAtHundredTradesPct": (
+            f"{FIGURE2_CS_PAPER_ESTIMATE_AT_HUNDRED_TRADES_PCT:.2f}"
+        ),
+        "FigureTwoCsEstimateAtMaxTradesPct": (
+            f"{100 * _figure2_estimate(figure2, 390, 'CS'):.2f}"
+        ),
+        "FigureTwoArEstimateAtOneTradePct": (
+            f"{100 * _figure2_estimate(figure2, 1, 'AR'):.2f}"
+        ),
+        # Our own convergence thresholds for AR (not from the paper;
+        # it says only that all three estimators are unbiased at 390
+        # trades per day, p. 6). Numbers live in ``figure2.py`` so the
+        # prose macro here and the claim test
+        # (``test_report_claim_figure2_ar_near_truth_from_fifty_trades_per_day``)
+        # read from one source.
+        "FigureTwoArNearTruthThresholdPct": f"{AR_NEAR_TRUTH_THRESHOLD_PCT:.2f}",
+        "FigureTwoArNearTruthFromTradesPerDay": f"{AR_NEAR_TRUTH_FROM_TRADES_PER_DAY}",
     }
 
     return macros
@@ -212,7 +315,8 @@ def main() -> None:
     output_dir = Path(str(config("OUTPUT_DIR"))) / "simulations"
     table2 = pd.read_csv(output_dir / "table2.csv")
     figure3 = pd.read_csv(output_dir / "figure3.csv")
-    macros = build_macros(table2, figure3)
+    figure2 = pd.read_csv(output_dir / "figure2.csv")
+    macros = build_macros(table2, figure3, figure2)
     write_macros(macros, output_dir / MACROS_FILE)
     print(f"Wrote {len(macros)} macros to {output_dir / MACROS_FILE}")
 
