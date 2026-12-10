@@ -144,6 +144,11 @@ Download and install from [tug.org](https://tug.org/):
 [Windows](https://tug.org/texlive/windows.html#install) · [macOS](https://tug.org/mactex/mactex-download.html).
 Make sure `latexmk` is on your `PATH` (`latexmk --version` should succeed).
 
+If an existing TinyTeX installation reports a stale `pdflatex` format, rebuild
+it with `fmtutil-sys --byfmt pdflatex`. For a user-owned TinyTeX installation
+this needs no `sudo`. If `fmtutil-user` reports "path setup is -sys type",
+use `fmtutil-sys` instead. See the [validated setup notes](reports/CLEAN_CLONE_VALIDATION.md#setup-checks).
+
 ### 3. Install the Python environment
 
 Python 3.14.10 and every package are pinned to exact versions in `uv.lock`, so
@@ -216,15 +221,43 @@ If `doit pull` later fails with a libpq *"no password supplied"* error, the
 
 ### 5. Run the full pipeline
 
+Check CRSP access first. Granting ChartBook render trust is recommended:
+
 ```bash
-doit          # Route A without activated .venv: uv run doit
+uv run --locked python src/pull_crsp_daily.py --check
+uv run --locked chartbook trust --render  # recommended; see below
+uv run --locked doit
 ```
 
-`doit` builds, in order: CRSP pulls → cleaning → monthly estimates → TAQ pulls
-→ HJ benchmark → CRSP–TAQ merge → Part A simulations (Table 2, Figures 2–3) →
-Part C empirical analyses (Tables 3–4, Figures 4–5) → replication report PDF
-→ ChartBook site. On a cold cache the WRDS pulls dominate the wall time; a
-subsequent `doit` run after no source changes rebuilds nothing.
+With Route B's activated conda environment, omit `uv run --locked` from these
+commands. ChartBook trust applies to this checkout. In chartbook 0.6.0, the
+noninteractive site build inside `doit` can render files within an untrusted
+clone without prompting. Render trust avoids the interactive prompt when
+building the site directly and permits reading data/output paths outside the
+clone; grant it in each new checkout when using those external paths.
+The access check covers CRSP; the full run also requires the TAQ and link-table
+permissions listed above.
+
+`doit` schedules the CRSP pulls, cleaning and monthly estimates; TAQ pulls,
+HJ benchmark and CRSP–TAQ merge; Part A simulations and extension; Part C
+empirical analyses; notebooks, tests, the ChartBook site and report PDF
+according to their dependencies. After a successful run, repeat
+`uv run --locked doit` without editing or pulling: every task should show `--`
+(skipped), with no `.  ` execution lines.
+
+**Measured clean-clone run:** commit `a588753` completed in **44 min 5 sec**
+on an Apple silicon Mac (macOS 15.7.4, arm64), including WRDS downloads,
+with **703 tests passed and 3 expected failures**.
+The unchanged second run skipped **all 30 tasks** in **0.49 seconds**. The clone
+occupied **6.65 GiB**, including **5.73 GiB** of data and **0.88 GiB** for its
+Python environment. Allow **10–12 GiB of additional free space** for a new
+clone and working headroom; runtime depends on the machine and WRDS service.
+These measurements exclude environment installation and external package/TeX
+caches. They cover the recorded commit, before the notebook and site URL
+changes in PRs #41–42. Current `main` also executes the Part B/C tour notebook
+added after this validation; allow additional time for it, which has not been
+measured in this clean-clone record. See the [validation record and repeat procedure](reports/CLEAN_CLONE_VALIDATION.md)
+for evidence, timing scope and the unresolved ROLL comparisons.
 
 ### 6. Where the results live
 

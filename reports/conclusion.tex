@@ -36,6 +36,12 @@ samples of daily prices or to the untested auction and price-impact cases.
 All displayed estimates, numerical validation outcomes, empirical rankings
 and sample counts are read from generated outputs. Report compilation is a
 downstream pipeline task with explicit table, figure, caption and macro
-dependencies. Successful compilation from cached outputs is distinct from
-the pending clean-clone, end-to-end reproducibility test; this report does
-not claim that test has been completed.
+dependencies. A fresh-clone, end-to-end run at commit \texttt{a588753}
+completed successfully with newly downloaded WRDS inputs and produced the
+report and site. An unchanged second invocation skipped every pipeline task.
+The repository's \path{reports/CLEAN_CLONE_VALIDATION.md} records the tested
+revision, timings, storage and supporting evidence. This validation applies
+to that revision; later notebook and site changes are outside the recorded
+clean-clone run. Reproducing the pipeline does not resolve the empirical
+discrepancies retained in the appendix, including the known Roll comparisons
+marked as expected failures.
