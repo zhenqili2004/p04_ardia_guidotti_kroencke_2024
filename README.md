@@ -238,6 +238,13 @@ clone; grant it in each new checkout when using those external paths.
 The access check covers CRSP; the full run also requires the TAQ and link-table
 permissions listed above.
 
+WRDS occasionally cancels a long query or drops the connection (for example
+`canceling statement due to conflict with recovery` or `SSL connection has been
+closed unexpectedly`). The pull scripts then pull that file again on a new
+connection, up to three tries per file. If a pull still stops, run
+`uv run --locked doit` again: downloaded files are kept, and the pull resumes
+from the first missing one.
+
 `doit` schedules the CRSP pulls, cleaning and monthly estimates; TAQ pulls,
 HJ benchmark and CRSP–TAQ merge; Part A simulations and extension; Part C
 empirical analyses; notebooks, tests, the ChartBook site and report PDF

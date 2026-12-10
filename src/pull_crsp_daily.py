@@ -2,14 +2,18 @@
 
 Run --check first to inventory columns without retrieving price observations.
 Credentials use WRDS_USERNAME (project config) and libpq's ~/.pgpass. No prompts.
+A file whose query WRDS cancels or whose connection drops is pulled again on a
+new connection (``with_retries``, also used by ``pull_taq.py``).
 """
 
 import argparse
 from dataclasses import asdict
 from datetime import datetime, timezone
+import functools
 import hashlib
 import json
 from pathlib import Path
+import time
 
 import pandas as pd
 import psycopg2
@@ -46,6 +50,49 @@ def connect():
         connect_timeout=10,
         options="-c default_transaction_read_only=on -c statement_timeout=600000",
     )
+
+
+#: WRDS sometimes ends a long query for reasons on its side: a read replica
+#: cancels it while applying updates ("canceling statement due to conflict with
+#: recovery"), or the server drops the connection ("SSL connection has been
+#: closed unexpectedly"). Both stopped a full run on 2026-12-09. The file is
+#: then pulled again on a new connection after a pause; nothing partial is kept,
+#: because ``extract`` writes to a temporary file and renames it only when done.
+PULL_ATTEMPTS = 3
+RETRY_PAUSE_SECONDS = 30
+TRANSIENT_WRDS_ERRORS = (psycopg2.OperationalError, psycopg2.InterfaceError)
+
+
+def with_retries(job, conn, reconnect, label, attempts=None, pause=None, sleep=None):
+    """Run ``job(conn)``; after a transient WRDS error, run it again on a new connection.
+
+    Returns ``(result, conn)``. After a retry ``conn`` is the new connection, so
+    the caller must keep using, and finally close, the one returned. The last
+    error is raised once ``attempts`` tries have failed. ``reconnect`` is called
+    once per retry and is not itself retried, so a credential problem stops the
+    pull at once instead of repeating logins.
+    """
+    attempts = PULL_ATTEMPTS if attempts is None else attempts
+    pause = RETRY_PAUSE_SECONDS if pause is None else pause
+    sleep = time.sleep if sleep is None else sleep
+    for attempt in range(1, attempts + 1):
+        try:
+            return job(conn), conn
+        except TRANSIENT_WRDS_ERRORS as error:
+            if attempt == attempts:
+                raise
+            reason = (str(error).strip().splitlines() or [type(error).__name__])[0]
+            print(
+                f"WRDS interrupted {label}: {reason}. Pulling it again on a new "
+                f"connection in {pause} s (attempt {attempt + 1} of {attempts}).",
+                flush=True,
+            )
+            try:
+                conn.close()
+            except psycopg2.Error:
+                pass
+            sleep(pause)
+            conn = reconnect()
 
 
 def write_json(path, value):
@@ -236,7 +283,10 @@ def main():
                 ):
                     raise RuntimeError(f"Cached row count mismatch: {filename}")
                 continue
-            rows = extract(conn, sql, dict(start=start, end=end), path)
+            job = functools.partial(
+                extract, sql=sql, params=dict(start=start, end=end), path=path
+            )
+            rows, conn = with_retries(job, conn, connect, filename)
             manifest["files"][filename] = dict(
                 rows=rows, retrieved_utc=datetime.now(timezone.utc).isoformat()
             )
