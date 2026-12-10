@@ -32,8 +32,15 @@ PDF:
   run from a clean clone, every statistic auto-generated, CI on every push,
   a registered ChartBook site, and tests that keep each prose claim honest.
 
-The quickest tour is the [`Quick Start`](#quick-start) below. If you only want
-to look at the exhibits without WRDS, see
+The quickest tour is the **live ChartBook site**:
+**https://zhenqili2004.github.io/p04_ardia_guidotti_kroencke_2024/** —
+no install, no WRDS; every table, chart and tour notebook from the full
+pipeline is already rendered. The site is a snapshot rebuilt manually
+from `main` when Parts A–C outputs change, not auto-deployed.
+
+If you want to reproduce the numbers, the [`Quick Start`](#quick-start)
+below walks a clean clone to the compiled report. To browse the site
+locally without WRDS access, see
 [Preview the site without WRDS](#preview-the-site-without-wrds).
 
 ## About this project
@@ -225,8 +232,12 @@ subsequent `doit` run after no source changes rebuilds nothing.
   single LaTeX document (source: `reports/replication_report.tex`,
   task `replication_report`) containing every table and figure the
   pipeline produces, with captions that state what each exhibit shows.
-- **The ChartBook site:** `docs/index.html` — opens locally; every registered
-  dataframe and chart links back to the script that writes it.
+- **The ChartBook site:** `docs/index.html` — opens locally; every
+  registered dataframe and chart links back to the script that writes
+  it. The same site is published at
+  https://zhenqili2004.github.io/p04_ardia_guidotti_kroencke_2024/
+  (snapshot rebuilt manually from `main` when outputs change; not
+  auto-deployed).
 - **Underlying CSVs, TEX tables and PDFs:** `_output/simulations/`,
   `_output/crsp_taq/`, `_output/crsp_daily/`, `_output/crsp_monthly/`,
   `_output/extension/` — the raw artifacts that feed the PDF and the site.
@@ -237,6 +248,12 @@ subsequent `doit` run after no source changes rebuilds nothing.
   `.html` copy in `_output/`.
 
 ### Preview the site without WRDS
+
+If you just want to *browse* the site, use the live version at
+https://zhenqili2004.github.io/p04_ardia_guidotti_kroencke_2024/ —
+it has the full WRDS-backed build already rendered. The instructions
+below are only for when you want to build the site locally from a
+clone, without a WRDS subscription.
 
 Without WRDS access you can still see the site's structure and the
 WRDS-free results, in two separate steps.
