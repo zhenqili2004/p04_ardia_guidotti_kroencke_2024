@@ -33,8 +33,8 @@ PDF:
   a registered ChartBook site, and tests that keep each prose claim honest.
 
 The quickest tour is the [`Quick Start`](#quick-start) below. If you only want
-to look at the exhibits, skip the WRDS setup and build the site locally with
-`--no-strict`; see [Preview the site without WRDS](#preview-the-site-without-wrds).
+to look at the exhibits without WRDS, see
+[Preview the site without WRDS](#preview-the-site-without-wrds).
 
 ## About this project
 
@@ -230,30 +230,45 @@ subsequent `doit` run after no source changes rebuilds nothing.
 - **Underlying CSVs, TEX tables and PDFs:** `_output/simulations/`,
   `_output/crsp_taq/`, `_output/crsp_daily/`, `_output/crsp_monthly/`,
   `_output/extension/` — the raw artifacts that feed the PDF and the site.
-- **Rendered notebooks:** `_output/01_simulations_tour.ipynb` and
-  `_output/05_extension_tour.ipynb` — executed tours of the Part A simulation
-  exhibits and the extension.
+- **Rendered notebooks:** `_output/01_simulations_tour.ipynb`,
+  `_output/02_crsp_taq_tour.ipynb` and `_output/05_extension_tour.ipynb` —
+  executed tours of the Part A simulation exhibits, the cleaned CRSP/TAQ data
+  and its results (aggregates only), and the extension. Each also has an
+  `.html` copy in `_output/`.
 
 ### Preview the site without WRDS
 
-If you do not have WRDS access and just want to see the ChartBook pages,
-first build the WRDS-free outputs (Part A simulations and the
-extension), then rebuild the site in lax mode so missing WRDS-fed pages
-do not stop it:
+Without WRDS access you can still see the site's structure and the
+WRDS-free results, in two separate steps.
+
+**The site.** On a fresh clone, before running `doit`, render it in lax mode:
+
+```bash
+chartbook docs build -f --no-strict
+```
+
+Open `docs/index.html`: every page, write-up and data description is there,
+with each table, chart and notebook marked "not built". Run this *before*
+building anything. With chartbook 0.6.0, `--no-strict` renders placeholders
+only while a project has built nothing; once some registered outputs exist
+(Part A) but the WRDS-fed ones do not, the build stops and lists the missing
+files instead.
+
+**The WRDS-free results.** Part A, the extension and their two tour notebooks
+need no WRDS data:
 
 ```bash
 doit table2 figure2 figure3 simulations_macros \
      extension_experiments extension_verdicts extension_exhibits \
-     run_notebooks
-chartbook docs build -f --no-strict
+     run_notebooks:01_simulations_tour.ipynb.py \
+     run_notebooks:05_extension_tour.ipynb.py
 ```
 
-Open `docs/index.html` afterwards. The Part A simulation exhibits, the
-extension pages, and the two tour notebooks
-(`01_simulations_tour`, `05_extension_tour`) now show the real tables,
-charts and executed cells; pages whose source data would be produced by
-the WRDS pipeline show placeholders where the tables and charts would
-appear.
+The tables, figures and executed notebooks are then in `_output/simulations/`,
+`_output/extension/` and `_output/0{1,5}_*.html`. Name the two notebook
+subtasks: a bare `run_notebooks` also runs `02_crsp_taq_tour`, which reads the
+WRDS-built panel and cannot run without it. The full site, with every page
+filled in, needs the complete `doit` run.
 
 ---
 
