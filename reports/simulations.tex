@@ -14,8 +14,8 @@
 \subsection{Question, and the common design}
 
 Ardia, Guidotti and Kroencke (2024) support their proposed estimator EDGE
-with two simulation exhibits: Table 2 pins down bias and dispersion at five
-spread levels under two trading frequencies; Figure 3 pins down dispersion
+with the paper's simulation exhibits: its Table 2 pins down bias and dispersion at five
+spread levels under two trading frequencies; its Figure 3 pins down dispersion
 as a near-continuous function of the true spread, under frequent trading
 only, with a legend that swaps Roll for the equal-weight GMM baseline so
 that EDGE's variance-minimising weighting is visible. Both exhibits share
@@ -23,7 +23,7 @@ the paper's simulator: each ``month'' is \SimDaysPerMonth{} daily bars built
 from \SimTicksPerDay{} one-minute slots at a daily volatility of
 \SimDailyVolatilityPct\%, with negative squared-spread estimates set to zero
 at the final step (paper Eq. 26). We reuse the paper's design constants
-(\texttt{src/simulations/paper\_values.py}), so Table 2 and Figure 3 cannot
+(\texttt{src/simulations/paper\_values.py}), so Table~\ref{tab:table2_reproduction} and Figure~\ref{fig:simulations-figure3} cannot
 drift apart across the two scripts.
 
 Each exhibit is built from \SimTrialsDefault{} simulated months by default,
@@ -31,7 +31,7 @@ or \SimTrialsFull{} with \texttt{{-}{-}full} (the paper's own count), from
 a committed NumPy \texttt{default\_rng} seed. Two runs of the same commit
 in the locked software environment give the same CSV.
 
-\subsection{Table 2: bias and dispersion across spread levels and trading frequencies}
+\subsection{The paper's Table 2: bias and dispersion across spread levels and trading frequencies}
 
 Table~\ref{tab:table2_reproduction} is our reproduction. Each cell is the
 mean (and in parentheses the standard deviation) of an estimator across
@@ -53,14 +53,14 @@ than twice the truth). In Panel B at the same spread CS collapses to
 zero so often that the mean effectively reports the zero floor rather than
 the spread.
 
-\subsection{Figure 3: dispersion as a function of the spread}
+\subsection{The paper's Figure 3: dispersion as a function of the spread}
 
 Figure~\ref{fig:simulations-figure3} is our reproduction. Each line is one
 of \FigureThreeNEstimators{} estimators; the x-axis is the true spread $S$
 over \FigureThreeNSpreads{} values from \FigureThreeSpreadMinPct\% to
 \FigureThreeSpreadMaxPct\%; the y-axis is the standard deviation of the
 estimator across \FigureThreeTrials{} simulated months (lower is better).
-The legend swaps Roll (in Table 2) for GMM: the equal-weight GMM
+The legend swaps Roll (in Table~\ref{tab:table2_reproduction}) for GMM: the equal-weight GMM
 baseline is Eq. (22) with the identity weighting matrix,
 $\hat S^2_{\mathrm{GMM}} = (\overline{x_1} + \overline{x_2})/2$, and EDGE is
 the same moment conditions with the variance-minimising weighting
@@ -81,9 +81,9 @@ $S = \FigureThreeSpreadMinPct\%$ the OHLC and CHLO standard deviations
 (\FigureThreeOhlcSdAtHalfPct\% and \FigureThreeChloSdAtHalfPct\%) are both
 below GMM's \FigureThreeGmmSdAtHalfPct\%. The variance-minimising weights
 are what put EDGE below every DGE at every spread, which is the paper's
-main message for Figure 3.
+main message for its Figure 3.
 
-\subsection{Figure 2: estimated spread as a function of trading frequency}
+\subsection{The paper's Figure 2: estimated spread as a function of trading frequency}
 
 Figure~\ref{fig:simulations-figure2} is our reproduction. Each line is one
 of \FigureTwoNEstimators{} estimators (EDGE, AR, CS and Roll, with Roll
@@ -169,3 +169,11 @@ says only that all three estimators are unbiased at
 % table2.tex ships its own \begin{table}...\end{table} wrapper with the
 % caption and label already set, so \input it directly rather than nesting.
 \input{../_output/simulations/table2.tex}
+
+\clearpage
+\subsection{Numerical comparison with the JFE reference}
+Table~\ref{tab:table2-comparison} reports our estimates beside the JFE values
+with absolute and relative differences, using a declared spread slice across
+both panels and every estimator. The accompanying summary covers all cells
+of Table~\ref{tab:table2_reproduction}.
+\input{simulation_comparisons.tex}

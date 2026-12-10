@@ -1,11 +1,13 @@
 """Generate report evidence and conclusions from saved, aggregate results only."""
 
 import json
+from numbers import Integral
 from pathlib import Path
 
 import pandas as pd
 
 from empirical_sample import TABLE3_METHODS
+from report_io import escape_latex
 from settings import CRSP_CORE_END, CRSP_CORE_START, PAPER_SAMPLE_END
 
 WINDOWS = ("paper_window", "extended", "post_paper")
@@ -23,34 +25,48 @@ EVIDENCE_INPUTS = (
     "crsp_taq/update_validation.json", "crsp_taq/table4_validation.json",
     "crsp_taq/table4_diffs_paper_window.csv", "simulations/mc_bias_rmse.csv",
     "simulations/mc_bias_rmse.pdf", "simulations/mc_distribution.pdf",
+    "simulations/table2.csv", "crsp_taq/table3_diffs_paper_window.csv",
 )
 
 
-def latex_text(text):
-    """Escape plain text once, including every TeX special character."""
-    replacements = {
-        "\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$",
-        "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}",
-        "~": r"\textasciitilde{}", "^": r"\textasciicircum{}",
+def caption_latex(text):
+    """Escape prose with the shared helper, then typeset known formulas as mathematics."""
+    result = escape_latex(text.strip())
+    formulas = {
+        "MAPE = mean |log S_hat - log HJ| / |log HJ|":
+            r"$\mathrm{MAPE}=100\,\operatorname{mean}\!\left("
+            r"\frac{|\log\widehat S-\log HJ|}{|\log HJ|}\right)$",
+        "RMSE = sqrt(mean (log S_hat - log HJ)^2)":
+            r"$\mathrm{RMSE}=\sqrt{\operatorname{mean}"
+            r"\!\left[(\log\widehat S-\log HJ)^2\right]}$",
     }
-    return "".join(replacements.get(c, c) for c in str(text).strip())
+    for plain, math in formulas.items():
+        result = result.replace(escape_latex(plain), math)
+    return result.replace(escape_latex("S_hat"), r"$\widehat S$")
 
 
 def table(frame, caption, label):
-    """Fit aggregate tables to the page and retain escaped headers and cells."""
+    """Use a common table font; shrink only oversized tables, never enlarge them."""
+    display = frame.copy()
+    for column in display:
+        if column != "Year":
+            display[column] = display[column].map(
+                lambda v: f"{v:,}" if isinstance(v, Integral) and not isinstance(v, bool) else v
+            )
     return (r"\begin{table}[p]\centering" + "\n"
-            + r"\caption{" + latex_text(caption) + "}\n"
+            + r"\caption{" + caption_latex(caption) + "}\n"
             + r"\label{" + label + "}\n"
-            + r"\resizebox{\textwidth}{!}{"
-            + frame.to_latex(index=False, escape=True, float_format="%.2f", na_rep="--")
+            + r"\ReportTable{"
+            + display.to_latex(index=False, escape=True, float_format="%.2f", na_rep="--")
             + "}\n" + r"\end{table}" + "\n")
 
 
-def figure(path, caption):
+def figure(path, caption, label=None):
     """Include a generated PDF with a prose interpretation."""
     return (r"\begin{figure}[p]\centering" + "\n"
             + r"\includegraphics[width=\textwidth]{" + Path(path).as_posix() + "}\n"
-            + r"\caption{" + latex_text(caption) + "}\n"
+            + r"\caption{" + caption_latex(caption) + "}\n"
+            + (r"\label{" + label + "}\n" if label else "")
             + r"\end{figure}" + "\n")
 
 
@@ -95,7 +111,23 @@ def empirical_macros(output):
         for key, suffix in (("first_month", "Start"), ("last_month", "End")):
             values[f"Report{prefix}{suffix}"] = pd.Timestamp(record[key]).strftime("%B %Y")
         values[f"Report{prefix}Count"] = f"{record['stock_months']:,}"
-    return "\n".join("\\newcommand{\\" + key + "}{" + latex_text(value) + "}"
+    frames = [pd.read_csv(output / "crsp_taq" / f"table3_{w}.csv") for w in WINDOWS]
+    values["ReportCorrelationLeaderWindows"] = str(sum(
+        all("EDGE" in winners(frame, metric) for metric in ("CorP (%)", "CorS (%)"))
+        for frame in frames
+    ))
+    values["ReportWindowTotal"] = str(len(WINDOWS))
+    post = frames[-1]
+    leads = sum("EDGE" in winners(post, metric, low) for metric, low in
+                (("CorP (%)", False), ("CorS (%)", False), ("MAPE (%)", True), ("RMSE", True)))
+    values["ReportOverviewUpdate"] = (
+        "The update preserves EDGE's lead on both correlations and both log-error measures, "
+        "although subgroup exceptions remain."
+        if leads == 4 else
+        "The update does not preserve EDGE's lead on every accuracy measure; the detailed "
+        "assessment reports the exceptions."
+    )
+    return "\n".join("\\newcommand{\\" + key + "}{" + escape_latex(value) + "}"
                      for key, value in values.items()) + "\n"
 
 
@@ -150,6 +182,7 @@ def validation_exhibits(output):
                             ["method", "eligible", "available", "zero",
                              "available_fraction", "zero_fraction_of_available"]].copy()
     coverage["method"] = coverage.method.str.upper()
+    coverage = coverage.set_index("method").reindex(METHODS).reset_index()
     coverage.iloc[:, 4:] *= 100
     coverage.columns = ["Estimator", "Eligible", "Available", "Zero", "Available (%)",
                         "Zero / available (%)"]
@@ -160,8 +193,16 @@ def validation_exhibits(output):
     for folder, stem, caption in [("crsp_daily", "coverage", "coverage_caption.txt"),
                                    ("crsp_monthly", "estimator_coverage", "caption.txt"),
                                    ("taq", "coverage", "coverage_caption.txt")]:
-        chunks.append(figure(output / folder / f"{stem}.pdf",
-                             (output / folder / caption).read_text()))
+        text = (output / folder / caption).read_text()
+        if folder == "taq":
+            text = (f"HJ is available for {100 * taq['crsp_coverage']:.2f}% of eligible "
+                    "CRSP stock-months with four finite core estimators. The JFE paper "
+                    "reports matching 99% of CRSP stocks (Section 5.1, p. 9), a different "
+                    "unit and denominator; these percentages are not directly comparable. "
+                    f"Independent-link agreement is {100 * taq['link_agreement']:.2f}% "
+                    "conditional on link coverage. High coverage supports benchmark "
+                    "availability, not identical construction to the paper.")
+        chunks.append(figure(output / folder / f"{stem}.pdf", text, f"fig:validation-{folder}"))
     return "\n".join(chunks)
 
 
@@ -187,7 +228,7 @@ def update_assessment(output):
     conclusion += (f"EDGE's pooled Pearson correlation changes from {old:.2f}% to {new:.2f}%, "
                    f"a change of {new - old:+.2f} percentage points. This is a comparison of "
                    "different periods and samples, not a causal or statistical-significance test.")
-    chunks = [latex_text(conclusion) + "\n",
+    chunks = [escape_latex(conclusion) + "\n",
               table(pd.DataFrame(rows, columns=["Metric", "EDGE paper window", "EDGE post-paper",
                                                 "Post-paper leader(s)"]),
                     "Update of Table 3 accuracy measures. Relative ranking and absolute "
@@ -209,7 +250,7 @@ def update_assessment(output):
                     exceptions.append(f"{label} group {record[group]}: {', '.join(leaders)} "
                                       f"at {best:.2f}% versus EDGE at {record.EDGE:.2f}%")
         rows.append(row)
-    chunks.append(latex_text("Post-paper Table 4 exceptions: " +
+    chunks.append(escape_latex("Post-paper Table 4 exceptions: " +
                              ("; ".join(exceptions) + "." if exceptions else
                               "none among groups with all correlations defined.")))
     chunks.append(table(pd.DataFrame(rows, columns=["Panel", "Paper window", "Extended", "Post-paper"]),

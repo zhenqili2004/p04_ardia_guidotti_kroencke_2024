@@ -4,16 +4,26 @@
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,graphicx,booktabs,float}
 \usepackage[hidelinks]{hyperref}
+\newsavebox{\reporttablebox}
+\newcommand{\ReportTable}[1]{%
+  \sbox{\reporttablebox}{\footnotesize #1}%
+  \ifdim\wd\reporttablebox>\linewidth
+    \resizebox{\linewidth}{!}{\usebox{\reporttablebox}}%
+  \else\usebox{\reporttablebox}\fi}
+\AddToHook{env/table/begin}{\footnotesize}
 \title{Replicating EDGE: OHLC spread estimation}
-\author{FINM 32800 project team}
+\author{Zhenqi Li \and Jimmy Zhang \and Weijie Shen \and Brendon Wang}
 \date{}
 \begin{document}
 \input{empirical_macros.tex}
+\input{../_output/extension/extension_macros.tex}
 \maketitle
 \section{Overview}
 We reproduce simulation and empirical exhibits from Ardia, Guidotti and
 Kroencke (2024), \emph{Efficient estimation of bid--ask spreads from open,
 high, low, and close prices}, Journal of Financial Economics 161, 103916.
+All paper references below use the published JFE version supplied as
+\emph{JFE.pdf}, rather than the working-paper version.
 The empirical analysis combines WRDS CRSP daily prices with a TAQ effective
 spread benchmark. Separate paper, extended and post-paper windows distinguish
 replication from updating. Our available TAQ history is shorter than the
@@ -23,6 +33,15 @@ The report is intended for researchers who need spread measures when only
 daily prices are available. It separates estimator performance in controlled
 simulations, agreement with an observed effective-spread benchmark, and
 robustness to persistent order flow.
+
+EDGE has the highest Pearson and Spearman correlations with HJ in
+\ReportCorrelationLeaderWindows{} of \ReportWindowTotal{} reporting windows.
+\ReportOverviewUpdate{}
+In the extension, increasing trade-sign persistence lowers EDGE from
+\ExtEdgeRhoZero\% to \ExtEdgeRhoMax\% against a true spread of
+\ExtSpreadPct\%; the diagnostic is useful under dense trading but becomes
+unreliable in short or thin samples. These findings distinguish relative
+performance from an exact numerical replication of the JFE sample.
 \input{data.tex}
 \clearpage
 \input{simulations.tex}

@@ -5,7 +5,9 @@
 % with `latexmk -cd`). Every number in the text comes from the macros below,
 % and every table and figure is written by src/extension/make_exhibits.py
 % (`doit extension_exhibits`); nothing here is typed by hand.
+\ifdefined\ExtNTrials\else
 \input{../_output/extension/extension_macros.tex}
+\fi
 
 \section{Extension: EDGE when its assumptions fail}
 \label{sec:extension}
@@ -155,7 +157,7 @@ with $S/\sigma$.
 design (one month of \ExtPaperBars{} daily bars, daily volatility
 \ExtPaperVolPct\%) without order splitting next to the paper's Table~2,
 Panel~A. This is a consistency check of our simulator and conventions, not a
-replication of Table~2, which is the replication's task. At
+replication of the paper's Table~2, which is the replication's task. At
 $S=\ExtPaperSpreadOne\%$, our EDGE averages \ExtOurEdgeOne\% against the
 paper's \ExtPaperEdgeOne\% and our CS \ExtOurCsOne\% against
 \ExtPaperCsOne\%; at $S=\ExtPaperSpreadThree\%$, EDGE is \ExtOurEdgeThree\%
@@ -289,7 +291,7 @@ truth was not changed.
   prediction in every row, while AR, Roll and $\hat S_{x_1}$ do not move with
   $\rho$.}
   \label{tab:ext-splitting}
-  \resizebox{\textwidth}{!}{\input{../_output/extension/tab_splitting.tex}}
+  \ReportTable{\input{../_output/extension/tab_splitting.tex}}
 \end{table}
 
 \begin{table}[htbp]
@@ -313,10 +315,10 @@ truth was not changed.
   matches the spread of the estimates, but the realized $\rho_b$ of a path
   moves together with $\hat\rho$. The price-impact and opening-auction
   predictions belong to Priority~2 and have no rows until those experiments are
-  run; the Table~2 criterion is scored by the replication.}
+  run; the paper's Table~2 criterion is scored by the replication.}
   \label{tab:ext-verdicts}
   \small
-  \resizebox{\textwidth}{!}{\input{../_output/extension/tab_verdicts.tex}}
+  \ReportTable{\input{../_output/extension/tab_verdicts.tex}}
 \end{table}
 
 \begin{table}[htbp]

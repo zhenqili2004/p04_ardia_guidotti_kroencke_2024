@@ -6,6 +6,7 @@ import json
 import re
 from pathlib import Path
 
+import matplotlib
 
 # LaTeX special characters that need escaping in text-mode input. Caret
 # and tilde get the ``\char`` form so they print as the literal character
@@ -53,9 +54,6 @@ def write_latex_caption(source_txt: Path, dest_tex: Path) -> None:
     body = escape_latex(source_txt.read_text(encoding="utf-8"))
     dest_tex.parent.mkdir(parents=True, exist_ok=True)
     dest_tex.write_text(body, encoding="utf-8", newline="\n")
-
-import matplotlib
-
 
 def write_json(path, value):
     """Atomically replace a JSON report after writing its complete contents."""

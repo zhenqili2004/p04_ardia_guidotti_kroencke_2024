@@ -909,6 +909,8 @@ def task_replication_report():
         "actions": [[sys.executable, "src/build_replication_report.py"]],
         "file_dep": [
             "src/build_replication_report.py", "src/report_empirical.py",
+            "src/report_comparisons.py", "src/report_io.py",
+            "src/simulations/paper_values.py",
             "src/empirical_sample.py", "src/settings.py", "reports/.latexmkrc",
             *(str(p) for p in sorted(Path("reports").glob("*.tex"))),
             *report_inputs(OUTPUT_DIR),

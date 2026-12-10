@@ -6,8 +6,12 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from build_replication_report import assemble_report, report_inputs
-from report_empirical import METHODS, PANELS, WINDOWS, empirical_macros, latex_text, update_assessment
+from build_replication_report import ROOT, assemble_report, empirical_exhibits, report_inputs
+from report_empirical import (
+    METHODS, PANELS, WINDOWS, caption_latex, empirical_macros, table, update_assessment,
+)
+from report_comparisons import comparison_errors, empirical_comparisons, simulation_comparisons
+from simulations.paper_values import TABLE2_PANEL_A, TABLE2_PANEL_B
 
 
 @pytest.fixture
@@ -23,7 +27,8 @@ def report_outputs(tmp_path):
             # HJ must not be included when ranking candidate estimators.
             rows.append({"Estimator": method, "N": 12, "Mean (%)": 1, "Med (%)": 1,
                          "Sd (%)": 1, "CorP (%)": 80 - i, "CorS (%)": 80 - i,
-                         "MAPE (%)": 2 + i, "RMSE": 2 + i, "FNPE (%)": 0})
+                         "MAPE (%)": 2 + i, "RMSE": 2 + i, "FNPE (%)": 0,
+                         "sample_start": "2022-01-31", "sample_end": "2022-02-28"})
         rows[-1].update({"CorP (%)": 100, "CorS (%)": 100, "MAPE (%)": 0, "RMSE": 0})
         pd.DataFrame(rows).to_csv(report / f"table3_{window}.csv", index=False)
         for panel, (_, group) in PANELS.items():
@@ -74,13 +79,18 @@ def report_outputs(tmp_path):
     }
     for name, data in csv_files.items():
         pd.DataFrame(data).to_csv(tmp_path / name, index=False)
+    simulation = []
+    for panel, refs in (("A", TABLE2_PANEL_A), ("B", TABLE2_PANEL_B)):
+        for method, (mean, sd) in refs[.01].items():
+            simulation.append({"panel": panel, "spread": .01, "estimator": method,
+                               "mean": 1.1 * mean, "sd": .9 * sd})
+    pd.DataFrame(simulation).to_csv(tmp_path / "simulations/table2.csv", index=False)
+    diffs = []
+    for method in METHODS:
+        for metric in ("N", "CorP (%)", "CorS (%)", "MAPE (%)", "RMSE"):
+            diffs.append({"estimator": method, "metric": metric, "ours": 12, "paper": 24})
+    pd.DataFrame(diffs).to_csv(report / "table3_diffs_paper_window.csv", index=False)
     return tmp_path
-
-
-def test_special_characters_are_escaped_once():
-    """Percent signs must not silently comment out the rest of a caption."""
-    assert latex_text("66.8% of a_b & {c} $d# ~^\\") == (
-        r"66.8\% of a\_b \& \{c\} \$d\# \textasciitilde{}\textasciicircum{}\textbackslash{}")
 
 
 def test_update_conclusion_changes_with_results(report_outputs):
@@ -139,3 +149,49 @@ def test_assembly_declares_all_evidence_reads(report_outputs, monkeypatch):
     (report_outputs / "taq/validation.json").unlink()
     with pytest.raises(FileNotFoundError, match="taq/validation.json"):
         assemble_report(report_outputs)
+
+
+def test_comparison_units_and_zero_reference():
+    """A two-point gap from 10 to 12 is a 20 percent relative error, not two percent."""
+    assert comparison_errors(12, 10) == (2, 20)
+    assert comparison_errors(8, 10) == (2, 20)
+    error, relative = comparison_errors(2, 0)
+    assert error == 2 and pd.isna(relative)
+
+
+def test_comparisons_show_benchmarks_and_denominators(report_outputs):
+    sim = simulation_comparisons(report_outputs)
+    assert "true spread 1.00\\%" in sim
+    assert "0.99" in sim and "0.90" in sim and "10.00" in sim
+    assert "all 16 mean and 16 standard-deviation comparisons" in sim
+    empirical = empirical_comparisons(report_outputs)
+    assert "12 stock-months" in empirical and "24 cover May 1993" in empirical
+    assert "50.00" in empirical  # |12 - 24| / 24 * 100
+    assert "not like-for-like" in empirical
+
+
+def test_formatting_keeps_math_safe_and_does_not_enlarge_tables():
+    caption = caption_latex("5% & MAPE = mean |log S_hat - log HJ| / |log HJ|")
+    assert r"5\% \&" in caption
+    assert r"\mathrm{MAPE}=100" in caption and r"\widehat S" in caption
+    content = table(pd.DataFrame({"N": [1040585], "Year": [2024]}), "count", "tab:test")
+    assert "1,040,585" in content and "2,024" not in content
+    assert r"\ReportTable{" in content and "resizebox" not in content
+
+
+def test_references_resolve_and_windows_do_not_interleave(report_outputs):
+    """References must identify report exhibits, and a window must flush before the next."""
+    import re
+
+    stage = assemble_report(report_outputs)
+    content = "\n".join(p.read_text() for p in stage.glob("*.tex"))
+    labels = set(re.findall(r"\\label\{([^}]+)\}", content))
+    refs = set(re.findall(r"\\ref\{([^}]+)\}", content))
+    # The existing generated Part A table is an external input, not a staged section.
+    assert refs - labels <= {"tab:table2_reproduction"}
+    empirical = empirical_exhibits(report_outputs)
+    assert empirical.index("fig:empirical-fig5}") < empirical.index("tab:table3-extended}")
+    assert empirical.index("fig:empirical-fig5_extended}") < empirical.index("tab:table3-post_paper}")
+    assert empirical.count(r"\clearpage") == 7
+    assert "Reproduction of the paper's Table 3" in empirical
+    assert "report_io" in (ROOT / "src/report_empirical.py").read_text()
