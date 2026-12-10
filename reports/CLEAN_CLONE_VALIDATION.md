@@ -158,3 +158,19 @@ the evidence and investigate its dependencies. The number of tasks may grow
 after the recorded revision; do not require exactly 30 on later revisions.
 Record any later validation against its own commit rather than overwriting the
 historical result above.
+
+## Final grading-revision check (outstanding)
+
+Once the team's final changes are merged, keep the original evidence and use
+the same validated clone for an incremental check of the grading revision.
+With a clean checkout on `main`, run `git pull --ff-only origin main`, then
+repeat the two logged invocations above in a new logs directory, recording
+the new commit first. Keep the downloaded inputs, outputs and doit state.
+
+The first invocation should execute the tasks affected by intervening changes,
+including the new CRSP/TAQ tour notebook; inspect its actual task-status lines.
+The unchanged second invocation should skip every task. Add a dated record for
+that commit with both exit codes, timings and executed/skipped task lists.
+Label it an incremental validation using the previously downloaded inputs,
+not a second clean-clone download. This follow-up has not been performed as
+part of the historical validation recorded here.
