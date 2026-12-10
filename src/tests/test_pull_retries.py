@@ -83,9 +83,14 @@ def test_retries_on_a_new_connection_after_recovery_conflict_and_ssl_drop(capsys
         return reconnects[-1]
 
     job, seen = failing_job(
-        [psycopg2.errors.SerializationFailure(RECOVERY), psycopg2.OperationalError(SSL_DROP)]
+        [
+            psycopg2.errors.SerializationFailure(RECOVERY),
+            psycopg2.OperationalError(SSL_DROP),
+        ]
     )
-    result, conn = with_retries(job, first, reconnect, "iid_2013.parquet", pause=7, sleep=sleeps.append)
+    result, conn = with_retries(
+        job, first, reconnect, "iid_2013.parquet", pause=7, sleep=sleeps.append
+    )
     assert result == "done"
     assert conn is reconnects[-1] and len(reconnects) == 2
     assert seen == [first, reconnects[0], reconnects[1]]
@@ -106,14 +111,19 @@ def test_gives_up_after_the_last_attempt():
 
     job, seen = failing_job([psycopg2.OperationalError(SSL_DROP)] * PULL_ATTEMPTS)
     with pytest.raises(psycopg2.OperationalError, match="SSL connection"):
-        with_retries(job, FakeConnection(), reconnect, "link_2021.parquet", sleep=lambda s: None)
+        with_retries(
+            job, FakeConnection(), reconnect, "link_2021.parquet", sleep=lambda s: None
+        )
     assert len(seen) == PULL_ATTEMPTS
     assert len(reconnects) == PULL_ATTEMPTS - 1
 
 
 @pytest.mark.parametrize(
     "error",
-    [RuntimeError("Query for iid_2013.parquet returned zero rows."), psycopg2.ProgrammingError("syntax error")],
+    [
+        RuntimeError("Query for iid_2013.parquet returned zero rows."),
+        psycopg2.ProgrammingError("syntax error"),
+    ],
 )
 def test_other_errors_are_not_retried(error):
     def reconnect():
@@ -130,7 +140,9 @@ def test_a_failed_reconnect_is_not_retried():
 
     def reconnect():
         calls.append(1)
-        raise psycopg2.OperationalError('password authentication failed for user "jdoe"')
+        raise psycopg2.OperationalError(
+            'password authentication failed for user "jdoe"'
+        )
 
     job, _ = failing_job([psycopg2.OperationalError(SSL_DROP)] * PULL_ATTEMPTS)
     with pytest.raises(psycopg2.OperationalError, match="password authentication"):
@@ -139,7 +151,9 @@ def test_a_failed_reconnect_is_not_retried():
 
 
 def test_closing_a_dead_connection_does_not_stop_the_retry():
-    dead = FakeConnection(close_error=psycopg2.InterfaceError("connection already closed"))
+    dead = FakeConnection(
+        close_error=psycopg2.InterfaceError("connection already closed")
+    )
     job, _ = failing_job([psycopg2.InterfaceError("connection already closed")])
     result, conn = with_retries(job, dead, FakeConnection, "x", sleep=lambda s: None)
     assert result == "done" and dead.closed and conn is not dead
@@ -166,14 +180,21 @@ def test_taq_main_pulls_the_interrupted_file_again(tmp_path, monkeypatch):
     monkeypatch.setattr(pull_taq, "years", lambda: [2003])
     monkeypatch.setattr(pull_taq, "connect", connect)
     monkeypatch.setattr(pull_taq, "extract", extract)
-    monkeypatch.setattr(pull_taq, "table_columns", lambda conn, schema, table: ["sym_root"])
+    monkeypatch.setattr(
+        pull_taq, "table_columns", lambda conn, schema, table: ["sym_root"]
+    )
     monkeypatch.setattr(pull_taq, "master_query", lambda columns, year: "select master")
     monkeypatch.setattr(pull_crsp_daily, "RETRY_PAUSE_SECONDS", 0)
 
     pull_taq.main()
 
     raw = tmp_path / "taq" / "raw"
-    assert pulled == ["iid_2003.parquet", "iid_2003.parquet", "master_2003.parquet", "link_2003.parquet"]
+    assert pulled == [
+        "iid_2003.parquet",
+        "iid_2003.parquet",
+        "master_2003.parquet",
+        "link_2003.parquet",
+    ]
     assert len(connections) == 2 and connections[0].closed and connections[1].closed
     manifest = json.loads((raw / "manifest.json").read_text())
     assert sorted(manifest) == ["iid_2003", "link_2003", "master_2003"]
@@ -217,5 +238,7 @@ def test_crsp_main_pulls_the_interrupted_file_again(tmp_path, monkeypatch):
         ("daily_2000.parquet", *year),
     ]
     assert len(connections) == 2 and all(c.closed for c in connections)
-    manifest = json.loads((tmp_path / "crsp_daily" / "raw" / "manifest.json").read_text())
+    manifest = json.loads(
+        (tmp_path / "crsp_daily" / "raw" / "manifest.json").read_text()
+    )
     assert manifest["files"]["daily_2000.parquet"]["rows"] == 3
