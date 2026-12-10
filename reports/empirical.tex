@@ -1,0 +1,35 @@
+\section{Empirical replication and update}
+The paper's Table~3 (our Tables~\ref{tab:table3-paper_window},
+\ref{tab:table3-extended} and~\ref{tab:table3-post_paper}) reports all eight
+estimators on one finite common sample with HJ, retaining valid zeros.
+The paper's Figures~4--5 (our Figures~\ref{fig:empirical-fig4},
+\ref{fig:empirical-fig5} and~\ref{fig:empirical-fig5_extended}) plot four
+methods from that eligible sample. The paper's Table~4 (our
+Tables~\ref{tab:table4-paper_window}, \ref{tab:table4-extended}
+and~\ref{tab:table4-post_paper}) pools stock-month Pearson correlations
+within exchange, time, size, spread and trading-frequency groups.
+
+Our size figures (Figures~\ref{fig:empirical-fig5}
+and~\ref{fig:empirical-fig5_extended}) and grouped correlation tables use
+each stock's final CRSP size inside the reporting window, including months
+without a TAQ match. Missing final sizes are excluded without backfill and
+ties stay together. This implements the JFE captions' last-observed-period
+rule with explicit choices where the paper is silent. Spread groups use
+average monthly HJ; trading frequency is total trades divided by total
+observed TAQ days.
+
+The numerical comparisons for the paper's Table~4 overlapping periods
+(Table~\ref{tab:pins}) retain the existing post-hoc engineering tolerance;
+these are not pre-registered tests. Known Roll discrepancies and unavailable
+early periods are preserved. Generated captions report observed rankings
+without assuming EDGE wins every comparison. ``Post-paper'' denotes dates
+after the paper's sample, not necessarily after publication.
+
+\subsection{Direct comparison with the JFE benchmark}
+Table~\ref{tab:table3-comparison} puts the core accuracy measures beside the
+published values and reports absolute and relative differences. The
+sample-period and log-error-definition limitations are part of the comparison,
+not reasons to suppress it.
+\input{empirical_comparisons.tex}
+\clearpage
+\input{empirical_exhibits.tex}

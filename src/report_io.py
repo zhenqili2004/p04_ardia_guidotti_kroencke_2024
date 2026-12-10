@@ -6,6 +6,7 @@ import json
 import re
 from pathlib import Path
 
+import matplotlib
 
 # LaTeX special characters that need escaping in text-mode input. Caret
 # and tilde get the ``\char`` form so they print as the literal character
@@ -54,7 +55,6 @@ def write_latex_caption(source_txt: Path, dest_tex: Path) -> None:
     dest_tex.parent.mkdir(parents=True, exist_ok=True)
     dest_tex.write_text(body, encoding="utf-8", newline="\n")
 
-
 def write_json(path, value):
     """Atomically replace a JSON report after writing its complete contents."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -66,7 +66,8 @@ def write_json(path, value):
 def write_chart_html(fig, path):
     """Export an inline SVG page for ChartBook, which expects HTML chart assets."""
     buffer = io.StringIO()
-    fig.savefig(buffer, format="svg", bbox_inches="tight", metadata={"Date": None})
+    with matplotlib.rc_context({"svg.hashsalt": path.stem}):
+        fig.savefig(buffer, format="svg", bbox_inches="tight", metadata={"Date": None})
     svg = buffer.getvalue()
     svg = svg[svg.index("<svg"):]
     title = html.escape(path.stem.replace("_", " "))

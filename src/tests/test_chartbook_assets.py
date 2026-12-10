@@ -18,3 +18,22 @@ def test_registered_chart_is_html(name, spec):
     assert "<!doctype html>" in content
     assert "<svg" in content or "plotly" in content
     assert not content.startswith("%pdf")
+
+
+def test_chart_html_is_reproducible_and_preserves_global_settings(tmp_path):
+    import matplotlib
+    from matplotlib.figure import Figure
+    from report_io import write_chart_html
+
+    path = tmp_path / "clipped_chart.html"
+    original_salt = matplotlib.rcParams["svg.hashsalt"]
+    outputs = []
+    for _ in range(2):
+        fig = Figure()
+        ax = fig.subplots()
+        ax.plot([0, 1, 2], [0, 2, 1], marker="o")
+        ax.set_ylim(0, 1.5)  # Exercise clip-path identifiers, not just text.
+        write_chart_html(fig, path)
+        outputs.append(path.read_bytes())
+        assert matplotlib.rcParams["svg.hashsalt"] == original_salt
+    assert outputs[0] == outputs[1]
