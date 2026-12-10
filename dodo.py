@@ -543,6 +543,28 @@ notebook_tasks = {
         ],
         "targets": [],
     },
+    # Real data (WRDS): runs after Parts B and C; prints no CRSP/TAQ rows.
+    "02_crsp_taq_tour.ipynb.py": {
+        "path": "./src/02_crsp_taq_tour.ipynb.py",
+        "file_dep": [
+            OUTPUT_DIR / "crsp_daily" / "filter_counts.csv",
+            OUTPUT_DIR / "crsp_monthly" / "estimator_coverage.csv",
+            OUTPUT_DIR / "crsp_monthly" / "failure_reasons.csv",
+            DATA_DIR / "crsp_daily" / "monthly" / "complete.json",
+            OUTPUT_DIR / "taq" / "match_counts.csv",
+            OUTPUT_DIR / "taq" / "validation_table.csv",
+            DATA_DIR / "taq" / "benchmark" / "hj_monthly.parquet",
+            DATA_DIR / "crsp_taq" / "panel.parquet",
+            OUTPUT_DIR / "crsp_taq" / "table3_sample_counts.csv",
+            *(OUTPUT_DIR / "crsp_taq" / f"table3_{w}.csv"
+              for w in ("paper_window", "extended", "post_paper")),
+            OUTPUT_DIR / "crsp_taq" / "fig4_cross_sectional_corr.csv",
+            OUTPUT_DIR / "crsp_taq" / "fig5_size_decile_corr_paper_window.csv",
+            OUTPUT_DIR / "crsp_taq" / "table4_panel_b_paper_window.csv",
+            "./src/settings.py",
+        ],
+        "targets": [],
+    },
     "05_extension_tour.ipynb.py": {
         "path": "./src/05_extension_tour.ipynb.py",
         "file_dep": [
