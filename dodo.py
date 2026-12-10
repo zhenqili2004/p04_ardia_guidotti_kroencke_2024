@@ -647,6 +647,12 @@ def task_build_chartbook_site():
             *(OUTPUT_DIR / "crsp_taq" / f"table3_four_method_{w}.csv"
               for w in ("paper_window", "extended", "post_paper")),
             OUTPUT_DIR / "crsp_taq" / "table3_sample_counts.csv",
+            *(OUTPUT_DIR / "crsp_taq" / f"{name}_{window}.csv"
+              for window in ("paper_window", "extended", "post_paper")
+              for name in (
+                  "table4", "table4_diffs", "table4_sample_counts", "table4_cutoffs",
+                  *(f"table4_panel_{panel}" for panel in "abcde"),
+              )),
             OUTPUT_DIR / "crsp_taq" / "fig4_cross_sectional_corr.csv",
             OUTPUT_DIR / "crsp_taq" / "fig5_size_decile_corr_paper_window.csv",
             OUTPUT_DIR / "crsp_taq" / "fig5_size_decile_corr_extended.csv",
@@ -911,6 +917,27 @@ def task_table4():
             DATA_DIR / f"crsp_taq/table4_memberships_{window}.parquet"
             for window in windows
         ] + [report / "table4_validation.json"],
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
+
+def task_replication_report():
+    """Compile the full report after its generated evidence is available."""
+    from build_replication_report import report_inputs
+
+    return {
+        "actions": [[sys.executable, "src/build_replication_report.py"]],
+        "file_dep": [
+            "src/build_replication_report.py", "src/report_empirical.py",
+            "src/report_comparisons.py", "src/report_io.py",
+            "src/simulations/paper_values.py",
+            "src/empirical_sample.py", "src/settings.py", "reports/.latexmkrc",
+            *(str(p) for p in sorted(Path("reports").glob("*.tex"))),
+            *report_inputs(OUTPUT_DIR),
+        ],
+        "targets": [OUTPUT_DIR / "report/replication_report.pdf"],
         "clean": True,
         "verbosity": 2,
     }

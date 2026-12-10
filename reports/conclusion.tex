@@ -1,0 +1,41 @@
+\section{Achievements, difficulties and limitations}
+The pipeline produces the simulation reproduction
+(Table~\ref{tab:table2_reproduction} and Figures~\ref{fig:simulations-figure2}
+and~\ref{fig:simulations-figure3}), empirical summaries
+(Tables~\ref{tab:table3-paper_window}, \ref{tab:table3-extended}
+and~\ref{tab:table3-post_paper}), correlation figures
+(Figures~\ref{fig:empirical-fig4}, \ref{fig:empirical-fig5}
+and~\ref{fig:empirical-fig5_extended}), and all grouped-correlation panels
+(Tables~\ref{tab:table4-paper_window}, \ref{tab:table4-extended}
+and~\ref{tab:table4-post_paper}).
+It also produces the persistent-order-flow extension and its scored criteria.
+The simulations distinguish long-series behavior from short-sample precision;
+the empirical update tests relative performance against HJ; the extension
+shows why persistent trade signs can bias EDGE even when it performs well
+under the paper's simulation assumptions.
+
+The principal data difficulty is reconstructing historical matches without
+silently selecting survivors or discarding inconvenient observations.
+The report therefore exposes missing benchmarks, finite-estimator
+restrictions, zero estimates and missing size. The missing early TAQ years
+prevent an exact full-sample replication. Corporate-action adjustments,
+gap and boundary conventions, and the empirical log-error definition remain
+methodological reconciliation questions. Our own estimators are checked
+against the author's package, but that check does not validate the entire
+empirical construction.
+
+The existing tolerance for the paper's Table~4 overlapping periods
+(Table~\ref{tab:pins}) was set after inspecting
+results. It is an engineering diagnostic, not a pre-specified statistical
+test; the remaining discrepancies are retained in the appendix. The
+extension likewise distinguishes its registered criteria from supplementary
+checks introduced after the first results, and reports failed criteria.
+Its order-flow diagnostic should not be extrapolated to short monthly
+samples of daily prices or to the untested auction and price-impact cases.
+
+All displayed estimates, numerical validation outcomes, empirical rankings
+and sample counts are read from generated outputs. Report compilation is a
+downstream pipeline task with explicit table, figure, caption and macro
+dependencies. Successful compilation from cached outputs is distinct from
+the pending clean-clone, end-to-end reproducibility test; this report does
+not claim that test has been completed.
