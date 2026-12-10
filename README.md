@@ -215,15 +215,16 @@ doit          # Route A without activated .venv: uv run doit
 
 `doit` builds, in order: CRSP pulls → cleaning → monthly estimates → TAQ pulls
 → HJ benchmark → CRSP–TAQ merge → Part A simulations (Table 2, Figures 2–3) →
-Part C empirical analyses (Tables 3–4, Figures 4–5) → report PDF → ChartBook
-site. On a cold cache the WRDS pulls dominate the wall time; a subsequent
-`doit` run after no source changes rebuilds nothing.
+Part C empirical analyses (Tables 3–4, Figures 4–5) → replication report PDF
+→ ChartBook site. On a cold cache the WRDS pulls dominate the wall time; a
+subsequent `doit` run after no source changes rebuilds nothing.
 
 ### 6. Where the results live
 
-- **The report PDF:** `reports/report.pdf` — the single LaTeX document
-  containing every table and figure the pipeline produces, with captions that
-  state what each exhibit shows.
+- **The report PDF:** `_output/report/replication_report.pdf` — the
+  single LaTeX document (source: `reports/replication_report.tex`,
+  task `replication_report`) containing every table and figure the
+  pipeline produces, with captions that state what each exhibit shows.
 - **The ChartBook site:** `docs/index.html` — opens locally; every registered
   dataframe and chart links back to the script that writes it.
 - **Underlying CSVs, TEX tables and PDFs:** `_output/simulations/`,
@@ -242,14 +243,17 @@ do not stop it:
 
 ```bash
 doit table2 figure2 figure3 simulations_macros \
-     extension_experiments extension_verdicts extension_exhibits
+     extension_experiments extension_verdicts extension_exhibits \
+     run_notebooks
 chartbook docs build -f --no-strict
 ```
 
-Open `docs/index.html` afterwards. The Part A simulation exhibits and
-the extension pages now show the real tables and charts; pages whose
-source data would be produced by the WRDS pipeline show placeholders
-where the tables and charts would appear.
+Open `docs/index.html` afterwards. The Part A simulation exhibits, the
+extension pages, and the two tour notebooks
+(`01_simulations_tour`, `05_extension_tour`) now show the real tables,
+charts and executed cells; pages whose source data would be produced by
+the WRDS pipeline show placeholders where the tables and charts would
+appear.
 
 ---
 
