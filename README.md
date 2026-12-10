@@ -221,16 +221,20 @@ If `doit pull` later fails with a libpq *"no password supplied"* error, the
 
 ### 5. Run the full pipeline
 
-Check CRSP access and authorize ChartBook rendering from this clone first:
+Check CRSP access first. Granting ChartBook render trust is recommended:
 
 ```bash
 uv run --locked python src/pull_crsp_daily.py --check
-uv run --locked chartbook trust --render
+uv run --locked chartbook trust --render  # recommended; see below
 uv run --locked doit
 ```
 
 With Route B's activated conda environment, omit `uv run --locked` from these
-commands. ChartBook trust applies to this checkout; repeat it for a new clone.
+commands. ChartBook trust applies to this checkout. In chartbook 0.6.0, the
+noninteractive site build inside `doit` can render files within an untrusted
+clone without prompting. Render trust avoids the interactive prompt when
+building the site directly and permits reading data/output paths outside the
+clone; grant it in each new checkout when using those external paths.
 The access check covers CRSP; the full run also requires the TAQ and link-table
 permissions listed above.
 

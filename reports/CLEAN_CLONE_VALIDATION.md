@@ -94,11 +94,17 @@ then run these from the new clone:
 
 ```bash
 uv run --locked python src/pull_crsp_daily.py --check
-uv run --locked chartbook trust --render
+uv run --locked chartbook trust --render  # recommended
 ```
 
-The CRSP check does not test all TAQ subscriptions. ChartBook trust must be
-granted for the new checkout before a complete site build.
+The CRSP check does not test all TAQ subscriptions. ChartBook render trust is
+recommended rather than required for the default in-clone paths. In chartbook
+0.6.0, `doit` captures the site's output, so the noninteractive render does not
+prompt and can read files within an untrusted clone. Untrusted rendering cannot
+read files outside that folder: grant render trust for each checkout when
+`DATA_DIR` or `OUTPUT_DIR` points outside it. Trust also avoids the prompt when
+running `chartbook docs build` directly at a terminal. The recorded run used
+render trust; it did not establish that an untrusted default-path build fails.
 
 On the tested TinyTeX installation, `fmtutil-user --byfmt pdflatex` failed with
 `-user mode but path setup is -sys type`. Its user/system format directories
