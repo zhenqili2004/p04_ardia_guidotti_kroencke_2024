@@ -1,3 +1,27 @@
+"""Tests for ``estimate_crsp_monthly``: context assembly and adjustment invariance.
+
+Each test calls ``pack_months`` + ``estimate_packed`` on a hand-made
+six-day OHLC panel and asserts one property of the monthly-estimation
+pipeline:
+
+1. Row-level packing uses only the business-day calendar — weekends do
+   not inflate the boundary-gap or missing-session counts
+   (``test_pack_context_and_missing_session_not_weekends``).
+2. Under a split, the four adjusted estimators (edge, ar, cs, roll) are
+   unchanged; the ``raw_roll`` variant is not; a zero ``price_factor``
+   sets ``edge_status = 'invalid_price_factor'`` and leaves ``raw_edge``
+   defined (``test_adjusted_split_invariance_raw_sensitivity_and_zero_factor``).
+3. An invalid ``price_factor`` on a boundary daily row disqualifies the
+   boundary estimators only, not the within-month ones
+   (``test_invalid_context_affects_only_boundary_specification``).
+4. Daily rows older than the immediately prior month are ignored
+   (``test_do_not_use_older_months_as_context``); a year-boundary split
+   with an explicit ``prior`` argument matches the single-call result,
+   and ``complete_universe`` emits ``no_clean_rows`` for stock-months
+   with zero valid daily OHLC rows
+   (``test_year_boundary_prior_and_no_clean_rows``).
+"""
+
 import numpy as np
 import pandas as pd
 
