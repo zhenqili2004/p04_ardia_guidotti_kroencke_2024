@@ -1,0 +1,148 @@
+{
+  "tested_commit": "a588753b7da2d2ffa42b5cfbaee2c599eb98fd4d",
+  "test_suite_timestamp": "2026-12-09T19:48:32.392686-06:00",
+  "environment": {
+    "os": "macOS 15.7.4 (24G517)",
+    "architecture": "arm64",
+    "python": "3.14.10",
+    "uv": "0.13.13",
+    "tex": "TinyTeX, TeX Live 2023; pdflatex format rebuilt before run"
+  },
+  "command": "uv run --locked doit",
+  "first_run": {
+    "exit_code": 0,
+    "wall_seconds": 2645.13,
+    "timing_method": "caffeinate -i /usr/bin/time -lp; excludes clone, environment installation and setup",
+    "executed_tasks": [
+      "config",
+      "pull:crsp_daily",
+      "clean_crsp_daily",
+      "crsp_coverage",
+      "crsp_monthly",
+      "validate_crsp_monthly",
+      "crsp_monthly_report",
+      "monte_carlo",
+      "table2",
+      "figure3",
+      "figure2",
+      "simulations_macros",
+      "extension_experiments:e1",
+      "extension_experiments:e1b",
+      "extension_experiments:e6",
+      "extension_experiments:e1p",
+      "extension_verdicts",
+      "extension_exhibits",
+      "run_notebooks:01_simulations_tour.ipynb.py",
+      "run_notebooks:05_extension_tour.ipynb.py",
+      "pull_taq",
+      "taq_benchmark",
+      "taq_validation",
+      "crsp_taq_panel",
+      "table4",
+      "crsp_taq_report",
+      "build_chartbook_site",
+      "run_pytest",
+      "table3_update",
+      "replication_report"
+    ],
+    "pytest": {
+      "total": 706,
+      "passed": 703,
+      "expected_failures": 3,
+      "failures": 0,
+      "errors": 0
+    }
+  },
+  "second_run": {
+    "exit_code": 0,
+    "wall_seconds": 0.487,
+    "timing_method": "Python time.monotonic around subprocess",
+    "skipped_tasks": [
+      "config",
+      "pull:crsp_daily",
+      "clean_crsp_daily",
+      "crsp_coverage",
+      "crsp_monthly",
+      "validate_crsp_monthly",
+      "crsp_monthly_report",
+      "monte_carlo",
+      "table2",
+      "figure3",
+      "figure2",
+      "simulations_macros",
+      "extension_experiments:e1",
+      "extension_experiments:e1b",
+      "extension_experiments:e6",
+      "extension_experiments:e1p",
+      "extension_verdicts",
+      "extension_exhibits",
+      "run_notebooks:01_simulations_tour.ipynb.py",
+      "run_notebooks:05_extension_tour.ipynb.py",
+      "pull_taq",
+      "taq_benchmark",
+      "crsp_taq_panel",
+      "taq_validation",
+      "table4",
+      "crsp_taq_report",
+      "build_chartbook_site",
+      "run_pytest",
+      "table3_update",
+      "replication_report"
+    ],
+    "executed_tasks": [],
+    "environment_difference": "UV_CACHE_DIR redirected to a sandbox-writable temporary directory; project environment, sources, data and outputs unchanged",
+    "preliminary_attempt": "Default uv cache write was blocked by sandbox before doit started; log and exit status retained separately outside repository"
+  },
+  "disk_allocated_kib": {
+    ".": 6977692,
+    "_data": 6004784,
+    "_output": 18664,
+    ".venv": 927644,
+    "docs": 19376
+  },
+  "git_status_after_second_run": "",
+  "known_roll_discrepancies": [
+    {
+      "group": "2008-2011",
+      "estimator": "ROLL",
+      "ours": "49.50139949645983",
+      "paper": "43.7",
+      "difference_pp": "5.80139949645983",
+      "tolerance_pp": "3.0",
+      "within_tolerance": "False"
+    },
+    {
+      "group": "2012-2015",
+      "estimator": "ROLL",
+      "ours": "41.10072979001747",
+      "paper": "29.24",
+      "difference_pp": "11.86072979001747",
+      "tolerance_pp": "3.0",
+      "within_tolerance": "False"
+    },
+    {
+      "group": "2016-2021",
+      "estimator": "ROLL",
+      "ours": "26.928505680789822",
+      "paper": "22.11",
+      "difference_pp": "4.818505680789823",
+      "tolerance_pp": "3.0",
+      "within_tolerance": "False"
+    }
+  ],
+  "local_evidence_sha256": {
+    "commit.txt": "3ca7178e9300d2bab0096c1d1721932d4778efde6fc4feefde3cf6174ef585c7",
+    "first.log": "84759794cad98aad837ee2893c2951e30093e2c5aa5b91f639702972067e24e8",
+    "first.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "second.log": "f8f618472b22bba8bbc9f1ad4bab296ff2f9cca9f71c77b4fd80e15d609ce83e",
+    "second.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "disk_usage_kib.txt": "daa7e8e3ab169367d892e97ae1df94b21d0053b413122fd11b3bcfe9cee26690",
+    "git_status.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "generated_artifact_sha256": {
+    "_output/report/replication_report.pdf": "e45c98b14fe33f23f0e602bbe516d0d62783a853d74917943110509f9a04f1ca",
+    "docs/index.html": "20edbc7fdf9cc449e0f71e4aba52bb49c9f90601ac8e44313b1ad73781cf93ef",
+    "_output/pytest_results.xml": "a40d7d3fd6dd047a2d83b4c4f4ce94f55c94bc9ed633ffd768ce56517f77ea5d"
+  },
+  "scope": "Historical validation at tested_commit, before PRs #41 and #42; no claim of an independent WRDS download for later revisions."
+}

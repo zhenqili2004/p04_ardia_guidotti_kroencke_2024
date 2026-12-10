@@ -1,0 +1,36 @@
+Task-status lines extracted verbatim from the successful second run.
+Command: uv run --locked doit
+
+-- config
+-- pull:crsp_daily
+-- clean_crsp_daily
+-- crsp_coverage
+-- crsp_monthly
+-- validate_crsp_monthly
+-- crsp_monthly_report
+-- monte_carlo
+-- table2
+-- figure3
+-- figure2
+-- simulations_macros
+-- extension_experiments:e1
+-- extension_experiments:e1b
+-- extension_experiments:e6
+-- extension_experiments:e1p
+-- extension_verdicts
+-- extension_exhibits
+-- run_notebooks:01_simulations_tour.ipynb.py
+-- run_notebooks:05_extension_tour.ipynb.py
+-- pull_taq
+-- taq_benchmark
+-- crsp_taq_panel
+-- taq_validation
+-- table4
+-- crsp_taq_report
+-- build_chartbook_site
+-- run_pytest
+-- table3_update
+-- replication_report
+
+Wall time (seconds): 0.487
+Exit code: 0
