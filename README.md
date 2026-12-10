@@ -245,15 +245,18 @@ according to their dependencies. After a successful run, repeat
 `uv run --locked doit` without editing or pulling: every task should show `--`
 (skipped), with no `.  ` execution lines.
 
-**Measured clean-clone run:** commit `a588753` completed in **44 min 5 sec**,
-including WRDS downloads, with **703 tests passed and 3 expected failures**.
+**Measured clean-clone run:** commit `a588753` completed in **44 min 5 sec**
+on an Apple silicon Mac (macOS 15.7.4, arm64), including WRDS downloads,
+with **703 tests passed and 3 expected failures**.
 The unchanged second run skipped **all 30 tasks** in **0.49 seconds**. The clone
 occupied **6.65 GiB**, including **5.73 GiB** of data and **0.88 GiB** for its
 Python environment. Allow **10–12 GiB of additional free space** for a new
 clone and working headroom; runtime depends on the machine and WRDS service.
 These measurements exclude environment installation and external package/TeX
 caches. They cover the recorded commit, before the notebook and site URL
-changes in PRs #41–42. See the [validation record and repeat procedure](reports/CLEAN_CLONE_VALIDATION.md)
+changes in PRs #41–42. Current `main` also executes the Part B/C tour notebook
+added after this validation; allow additional time for it, which has not been
+measured in this clean-clone record. See the [validation record and repeat procedure](reports/CLEAN_CLONE_VALIDATION.md)
 for evidence, timing scope and the unresolved ROLL comparisons.
 
 ### 6. Where the results live

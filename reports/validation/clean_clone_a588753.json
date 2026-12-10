@@ -90,8 +90,8 @@
       "replication_report"
     ],
     "executed_tasks": [],
-    "environment_difference": "UV_CACHE_DIR redirected to a sandbox-writable temporary directory; project environment, sources, data and outputs unchanged",
-    "preliminary_attempt": "Default uv cache write was blocked by sandbox before doit started; log and exit status retained separately outside repository"
+    "environment_difference": "The default uv cache directory was not writable in the second run's environment, so UV_CACHE_DIR alone was redirected to a writable temporary directory; project environment, sources, data and outputs unchanged",
+    "preliminary_attempt": "The default uv cache directory was not writable, so an initial attempt stopped before doit started; its log and exit status are retained separately by the author"
   },
   "disk_allocated_kib": {
     ".": 6977692,
@@ -101,6 +101,7 @@
     "docs": 19376
   },
   "git_status_after_second_run": "",
+  "known_roll_discrepancies_encoding": "Fields in these rows are copied verbatim from the comparison CSV as strings, including numeric values and within_tolerance, to preserve the source representation without conversion or rounding.",
   "known_roll_discrepancies": [
     {
       "group": "2008-2011",

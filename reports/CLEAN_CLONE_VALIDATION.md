@@ -36,7 +36,7 @@ installation with its `pdflatex` format rebuilt. Runtime depends on hardware,
 network conditions and WRDS load; it is not a performance guarantee.
 
 The second invocation used the same project environment and data/output paths.
-The verification session could not write the default home-directory uv cache,
+The default uv cache directory was not writable in the second run's environment,
 so `UV_CACHE_DIR` alone was redirected to a writable temporary directory. That
 initial blocked attempt never started `doit` and is not the successful second
 run. The successful invocation was timed around its subprocess with Python's
@@ -51,7 +51,7 @@ change or caused a pipeline task to execute.
   hashes of the original logs and key generated artifacts.
 - [Second-run task transcript](validation/second_run_a588753.txt): task-status
   lines extracted verbatim from the successful second invocation.
-- Full original logs remain locally in `task2_logs.JYZuUK` beside the clone;
+- Full original logs are kept locally by the author;
   private paths and the full logs are not published. The committed record
   contains no credentials or proprietary price observations.
 
