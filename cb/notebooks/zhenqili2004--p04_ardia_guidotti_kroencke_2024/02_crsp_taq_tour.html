@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>02. Tour of the cleaned CRSP and TAQ data &#8212; p04_ardia_guidotti_kroencke_2024</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=a3416100" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=1e83680c" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../../_static/documentation_options.js?v=b9472d72"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'cb/notebooks/zhenqili2004--p04_ardia_guidotti_kroencke_2024/02_crsp_taq_tour';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../../_static/chartbook-freshness.js?v=8268199e"></script>
+    <link rel="icon" href="../../../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="05. Extension tour: EDGE when its assumptions fail" href="05_extension_tour.html" />
+    <link rel="prev" title="p04_ardia_guidotti_kroencke_2024" href="../../../index.html" /> 
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+     
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/logo.png" class="logo__image only-light" alt="p04_ardia_guidotti_kroencke_2024 - Home"/>
+    <img src="../../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="p04_ardia_guidotti_kroencke_2024 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../../index.html">
+                    p04_ardia_guidotti_kroencke_2024
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">02. Tour of the cleaned CRSP and TAQ data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="05_extension_tour.html">05. Extension tour: EDGE when its assumptions fail</a></li>
+<li class="toctree-l1"><a class="reference internal" href="01_simulations_tour.html">01. Simulations tour: Table 2, Figure 2, and Figure 3</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../charts.html">Chart List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_estimator_availability.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_estimator_availability</span></code> - Part B: monthly estimator availability</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_input_coverage.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_input_coverage</span></code> - Part B: CRSP input coverage by month</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig4_corr.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig4_corr</span></code> - Part C: monthly cross-sectional correlation with the TAQ benchmark</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig5_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig5_extended</span></code> - Part C: correlation with the TAQ benchmark by size decile, extended window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig5_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig5_paper_window</span></code> - Part C: correlation with the TAQ benchmark by size decile, paper window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_extended</span></code> - Part C: Table 3, extended window (every month the panel covers)</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_extended</span></code> - Part C: historical four-method Table 3 comparison, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_paper_window</span></code> - Part C: historical four-method Table 3 comparison, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_post_paper</span></code> - Part C: historical four-method Table 3 comparison, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_paper_window</span></code> - Part C: Table 3, paper window (through December 2021)</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_post_paper</span></code> - Part C: Table 3, post-paper window (after December 2021)</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_sample_counts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_sample_counts</span></code> - Part C: four-method and eight-method sample counts</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_extended</span></code> - Part C: Table 4 cutoffs, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_paper_window</span></code> - Part C: Table 4 cutoffs, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_post_paper</span></code> - Part C: Table 4 cutoffs, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_extended</span></code> - Part C: Table 4 diffs, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_paper_window</span></code> - Part C: Table 4 diffs, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_post_paper</span></code> - Part C: Table 4 diffs, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_extended</span></code> - Part C: Table 4: all panels, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_extended</span></code> - Part C: Table 4 panel A, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_paper_window</span></code> - Part C: Table 4 panel A, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_post_paper</span></code> - Part C: Table 4 panel A, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_extended</span></code> - Part C: Table 4 panel B, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_paper_window</span></code> - Part C: Table 4 panel B, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_post_paper</span></code> - Part C: Table 4 panel B, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_extended</span></code> - Part C: Table 4 panel C, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_paper_window</span></code> - Part C: Table 4 panel C, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_post_paper</span></code> - Part C: Table 4 panel C, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_extended</span></code> - Part C: Table 4 panel D, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_paper_window</span></code> - Part C: Table 4 panel D, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_post_paper</span></code> - Part C: Table 4 panel D, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_extended</span></code> - Part C: Table 4 panel E, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_paper_window</span></code> - Part C: Table 4 panel E, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_post_paper</span></code> - Part C: Table 4 panel E, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_paper_window</span></code> - Part C: Table 4: all panels, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_post_paper</span></code> - Part C: Table 4: all panels, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_extended</span></code> - Part C: Table 4 sample_counts, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_paper_window</span></code> - Part C: Table 4 sample_counts, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_post_paper</span></code> - Part C: Table 4 sample_counts, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/extension_criteria_verdicts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:extension_criteria_verdicts</span></code> - Extension: pre-registered criteria and verdicts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_figure2_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_figure2_summary</span></code> - Figure 2: estimated spread of four estimators vs. trading frequency (single-series)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_figure3_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_figure3_summary</span></code> - Figure 3: standard deviation of eight estimators vs. the true spread</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_order_splitting_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_order_splitting_summary</span></code> - Extension e1: EDGE under order splitting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_paper_design_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_paper_design_summary</span></code> - Extension e1p: the paper’s simulation design</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_prob_thinning_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_prob_thinning_summary</span></code> - Extension e1b: minutes without trades</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_rho_hat_precision_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_rho_hat_precision_summary</span></code> - Extension e6: precision of rho_hat</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_table2_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_table2_summary</span></code> - Table 2: bias and dispersion of eight estimators under two trading frequencies</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/taq_benchmark_coverage.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:taq_benchmark_coverage</span></code> - Part C: TAQ benchmark coverage by month</a></li>
+
+</ul>
+
+    </div>
+</nav></div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__categories">
+  <h3>
+    <a href="../../charts/index/category.html">Categories</a>
+  </h3>
+  <ul>
+     
+    <li>
+      <a href="../../charts/index/category/coverage.html">Coverage (3)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/crsp.html">Crsp (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/edge.html">Edge (6)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/extension.html">Extension (5)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/figure-2.html">Figure 2 (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/figure-3.html">Figure 3 (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/figure-4.html">Figure 4 (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/figure-5.html">Figure 5 (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/gmm.html">Gmm (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/order-splitting.html">Order Splitting (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/part-a.html">Part A (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/part-b.html">Part B (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/part-c.html">Part C (4)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/pre-registration.html">Pre-Registration (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/reliability-map.html">Reliability Map (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/replication.html">Replication (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/rho_hat.html">Rho_Hat (3)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/size.html">Size (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/taq.html">Taq (4)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/trading-frequency.html">Trading Frequency (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/validation.html">Validation (3)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__tagcloud">
+  <link
+    rel="stylesheet"
+    href="../../../_static/ablog/tagcloud.css"
+    type="text/css"
+  />
+  <h3><a href="../../charts/index/tag.html">Tags</a></h3>
+  <ul class="ablog-cloud">
+     
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/part-b-cleaned-crsp-daily-prices.html">Part B: cleaned CRSP daily prices</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-2">
+      <a href="../../charts/index/tag/part-b-cleaned-crsp-monthly-size-crsp_dailycleanmonthly_sizeparquet.html">Part B: cleaned CRSP monthly size (crsp_daily/clean/monthly_size.parquet)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-2">
+      <a href="../../charts/index/tag/part-b-monthly-spread-estimates.html">Part B: monthly spread estimates</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-3">
+      <a href="../../charts/index/tag/part-c-matched-crsp-taq-panel.html">Part C: matched CRSP-TAQ panel</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/part-c-monthly-taq-benchmark-spreads-hj.html">Part C: monthly TAQ benchmark spreads (HJ)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-2">
+      <a href="../../charts/index/tag/simulation-simulate_ohlc-srcsimulationssimulatorpy.html">Simulation: simulate_ohlc (src/simulations/simulator.py)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-5">
+      <a href="../../charts/index/tag/simulation-simulate_ohlc_violations-srcsimulationsviolationspy.html">Simulation: simulate_ohlc_violations (src/simulations/violations.py)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/the-papers-design.html">the paper's design</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/the-papers-single-series-design-not-the-monte_carlopy-finite-sample-experiment.html">the paper's single-series design (not the monte_carlo.py finite-sample experiment)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../../_sources/cb/notebooks/zhenqili2004--p04_ardia_guidotti_kroencke_2024/02_crsp_taq_tour.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>02. Tour of the cleaned CRSP and TAQ data</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#crsp-daily-prices-after-cleaning">1. CRSP daily prices after cleaning</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#monthly-spread-estimates">2. Monthly spread estimates</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-taq-benchmark">3. The TAQ benchmark</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-matched-panel">4. The matched panel</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-matched-panel-shows">5. What the matched panel shows</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-from-here">6. Where to go from here</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <section class="tex2jax_ignore mathjax_ignore" id="tour-of-the-cleaned-crsp-and-taq-data">
+<h1>02. Tour of the cleaned CRSP and TAQ data<a class="headerlink" href="#tour-of-the-cleaned-crsp-and-taq-data" title="Link to this heading">#</a></h1>
+<p>This notebook walks through the real-data half of the replication (Parts B
+and C): what is left of CRSP after cleaning, how often each spread estimator
+can be computed, what the TAQ benchmark looks like, how the two are matched,
+and what the matched panel says about the paper’s main empirical claim, that
+EDGE tracks the TAQ effective spread better than the other OHLC estimators.</p>
+<p>It only reads files that the pipeline has already written (<code class="docutils literal notranslate"><span class="pre">doit</span></code>, which
+needs WRDS access to CRSP and Daily TAQ). Everything it shows is a count, a
+share, a distribution or a correlation computed by this project. <strong>It never
+prints rows of CRSP or TAQ data</strong>, because those are licensed and this
+notebook is published on the project site.</p>
+<p>The decisions behind each step are documented in <code class="docutils literal notranslate"><span class="pre">CRSP_DATA.md</span></code>,
+<code class="docutils literal notranslate"><span class="pre">CRSP_MONTHLY.md</span></code>, <code class="docutils literal notranslate"><span class="pre">TAQ_BENCHMARK.md</span></code> and <code class="docutils literal notranslate"><span class="pre">TABLE4.md</span></code>; the LaTeX report states
+the same results with every number generated by the code.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">PAPER_SAMPLE_END</span><span class="p">,</span> <span class="n">config</span>
+
+<span class="n">DATA_DIR</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">config</span><span class="p">(</span><span class="s2">"DATA_DIR"</span><span class="p">))</span>
+<span class="n">OUTPUT_DIR</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">config</span><span class="p">(</span><span class="s2">"OUTPUT_DIR"</span><span class="p">))</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.width"</span><span class="p">,</span> <span class="mi">120</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">set_option</span><span class="p">(</span><span class="s2">"display.max_columns"</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+
+<span class="c1"># The eight estimators of Table 3, in the paper's column order.</span>
+<span class="n">ESTIMATORS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"edge"</span><span class="p">,</span> <span class="s2">"ohlc"</span><span class="p">,</span> <span class="s2">"chlo"</span><span class="p">,</span> <span class="s2">"ohl"</span><span class="p">,</span> <span class="s2">"chl"</span><span class="p">,</span> <span class="s2">"ar"</span><span class="p">,</span> <span class="s2">"cs"</span><span class="p">,</span> <span class="s2">"roll"</span><span class="p">]</span>
+<span class="n">LABELS</span> <span class="o">=</span> <span class="p">{</span><span class="n">m</span><span class="p">:</span> <span class="n">m</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">ESTIMATORS</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">pct</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">digits</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">x</span><span class="si">:</span><span class="s2">.</span><span class="si">{</span><span class="n">digits</span><span class="si">}</span><span class="s2">f</span><span class="si">}</span><span class="s2">%"</span>
+</pre></div>
+</div>
+</div>
+</div>
+<section id="crsp-daily-prices-after-cleaning">
+<h2>1. CRSP daily prices after cleaning<a class="headerlink" href="#crsp-daily-prices-after-cleaning" title="Link to this heading">#</a></h2>
+<p>Part B pulls CRSP’s daily stock file and the dated identifier history, keeps
+common stock (share code 10 or 11) on NYSE, AMEX and NASDAQ under the
+identifier history valid on each date, and drops days whose prices cannot be
+used: a missing or non-positive high, low or close, a low above the high, or a
+close or open outside the day’s range. The table counts what each stage keeps,
+summed over all months.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">filters</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span>
+    <span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"crsp_daily"</span> <span class="o">/</span> <span class="s2">"filter_counts.csv"</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="p">[</span><span class="s2">"month"</span><span class="p">]</span>
+<span class="p">)</span>
+<span class="n">stages</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">filters</span><span class="o">.</span><span class="n">stage</span><span class="p">))</span>  <span class="c1"># the order the filters are applied</span>
+<span class="n">stage_totals</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">filters</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"stage"</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="n">stock_days</span><span class="o">=</span><span class="p">(</span><span class="s2">"rows"</span><span class="p">,</span> <span class="s2">"sum"</span><span class="p">),</span> <span class="n">mean_securities_per_month</span><span class="o">=</span><span class="p">(</span><span class="s2">"securities"</span><span class="p">,</span> <span class="s2">"mean"</span><span class="p">))</span>
+    <span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">stages</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">stage_totals</span><span class="p">[</span><span class="s2">"kept_vs_previous"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">stage_totals</span><span class="o">.</span><span class="n">stock_days</span> <span class="o">/</span> <span class="n">stage_totals</span><span class="o">.</span><span class="n">stock_days</span><span class="o">.</span><span class="n">shift</span><span class="p">()</span>
+<span class="p">)</span>
+<span class="n">stage_totals</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"stock_days"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:,.0f}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="s2">"mean_securities_per_month"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:,.0f}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="s2">"kept_vs_previous"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:.2%}</span><span class="s2">"</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="n">na_rep</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><style type="text/css">
+</style>
+<table id="T_a87ce">
+  <thead>
+    <tr>
+      <th class="blank level0" >&nbsp;</th>
+      <th id="T_a87ce_level0_col0" class="col_heading level0 col0" >stock_days</th>
+      <th id="T_a87ce_level0_col1" class="col_heading level0 col1" >mean_securities_per_month</th>
+      <th id="T_a87ce_level0_col2" class="col_heading level0 col2" >kept_vs_previous</th>
+    </tr>
+    <tr>
+      <th class="index_name level0" >stage</th>
+      <th class="blank col0" >&nbsp;</th>
+      <th class="blank col1" >&nbsp;</th>
+      <th class="blank col2" >&nbsp;</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th id="T_a87ce_level0_row0" class="row_heading level0 row0" >raw</th>
+      <td id="T_a87ce_row0_col0" class="data row0 col0" >61,793,552</td>
+      <td id="T_a87ce_row0_col1" class="data row0 col1" >7,797</td>
+      <td id="T_a87ce_row0_col2" class="data row0 col2" ></td>
+    </tr>
+    <tr>
+      <th id="T_a87ce_level0_row1" class="row_heading level0 row1" >historical_classification</th>
+      <td id="T_a87ce_row1_col0" class="data row1 col0" >61,793,552</td>
+      <td id="T_a87ce_row1_col1" class="data row1 col1" >7,797</td>
+      <td id="T_a87ce_row1_col2" class="data row1 col2" >100.00%</td>
+    </tr>
+    <tr>
+      <th id="T_a87ce_level0_row2" class="row_heading level0 row2" >common_stock</th>
+      <td id="T_a87ce_row2_col0" class="data row2 col0" >39,593,547</td>
+      <td id="T_a87ce_row2_col1" class="data row2 col1" >4,993</td>
+      <td id="T_a87ce_row2_col2" class="data row2 col2" >64.07%</td>
+    </tr>
+    <tr>
+      <th id="T_a87ce_level0_row3" class="row_heading level0 row3" >exchange</th>
+      <td id="T_a87ce_row3_col0" class="data row3 col0" >38,849,018</td>
+      <td id="T_a87ce_row3_col1" class="data row3 col1" >4,901</td>
+      <td id="T_a87ce_row3_col2" class="data row3 col2" >98.12%</td>
+    </tr>
+    <tr>
+      <th id="T_a87ce_level0_row4" class="row_heading level0 row4" >transaction_hlc</th>
+      <td id="T_a87ce_row4_col0" class="data row4 col0" >37,015,950</td>
+      <td id="T_a87ce_row4_col1" class="data row4 col1" >4,898</td>
+      <td id="T_a87ce_row4_col2" class="data row4 col2" >95.28%</td>
+    </tr>
+    <tr>
+      <th id="T_a87ce_level0_row5" class="row_heading level0 row5" >ordered_range</th>
+      <td id="T_a87ce_row5_col0" class="data row5 col0" >37,015,950</td>
+      <td id="T_a87ce_row5_col1" class="data row5 col1" >4,898</td>
+      <td id="T_a87ce_row5_col2" class="data row5 col2" >100.00%</td>
+    </tr>
+    <tr>
+      <th id="T_a87ce_level0_row6" class="row_heading level0 row6" >close_in_range</th>
+      <td id="T_a87ce_row6_col0" class="data row6 col0" >37,015,950</td>
+      <td id="T_a87ce_row6_col1" class="data row6 col1" >4,898</td>
+      <td id="T_a87ce_row6_col2" class="data row6 col2" >100.00%</td>
+    </tr>
+    <tr>
+      <th id="T_a87ce_level0_row7" class="row_heading level0 row7" >open_in_range_if_present</th>
+      <td id="T_a87ce_row7_col0" class="data row7 col0" >37,015,862</td>
+      <td id="T_a87ce_row7_col1" class="data row7 col1" >4,898</td>
+      <td id="T_a87ce_row7_col2" class="data row7 col2" >100.00%</td>
+    </tr>
+    <tr>
+      <th id="T_a87ce_level0_row8" class="row_heading level0 row8" >complete_ohlc</th>
+      <td id="T_a87ce_row8_col0" class="data row8 col0" >36,968,737</td>
+      <td id="T_a87ce_row8_col1" class="data row8 col1" >4,893</td>
+      <td id="T_a87ce_row8_col2" class="data row8 col2" >99.87%</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">first</span><span class="p">,</span> <span class="n">last</span> <span class="o">=</span> <span class="n">stage_totals</span><span class="o">.</span><span class="n">stock_days</span><span class="o">.</span><span class="n">iloc</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]]</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">first</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> raw stock-days become </span><span class="si">{</span><span class="n">last</span><span class="si">:</span><span class="s2">,.0f</span><span class="si">}</span><span class="s2"> usable stock-days "</span>
+    <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">pct</span><span class="p">(</span><span class="n">last</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">first</span><span class="p">)</span><span class="si">}</span><span class="s2"> kept), from </span><span class="si">{</span><span class="n">filters</span><span class="o">.</span><span class="n">month</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">%B %Y</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">filters</span><span class="o">.</span><span class="n">month</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">%B %Y</span><span class="si">}</span><span class="s2">."</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>61,793,552 raw stock-days become 36,968,737 usable stock-days (59.8% kept), from May 1993 to December 2024.
+</pre></div>
+</div>
+</div>
+</div>
+<p>The number of securities per month is the first thing to look at: a sudden
+break would point to a pull or a filter that went wrong in a particular year.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">per_month</span> <span class="o">=</span> <span class="n">filters</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"month"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"stage"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"securities"</span><span class="p">)[</span>
+    <span class="p">[</span><span class="n">stages</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">stages</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span>
+<span class="p">]</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">per_month</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">),</span> <span class="n">title</span><span class="o">=</span><span class="s2">"CRSP securities per month"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"securities"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../../_images/eecbbe9b8f01c889278ead01c8b17a76d8e928828fb08e3ed8e698e06a15491d.png" src="../../../_images/eecbbe9b8f01c889278ead01c8b17a76d8e928828fb08e3ed8e698e06a15491d.png" />
+</div>
+</div>
+</section>
+<section id="monthly-spread-estimates">
+<h2>2. Monthly spread estimates<a class="headerlink" href="#monthly-spread-estimates" title="Link to this heading">#</a></h2>
+<p>Each stock-month gets all eight of the paper’s estimators from that month’s
+daily prices: EDGE, its four building blocks (OHLC, CHLO, OHL, CHL), AR, CS
+and Roll. An estimator can fail, for example when the month has too few
+trading days or no informative price changes; the paper then drops the
+stock-month for every estimator. The table shows how often each one is
+available across all stock-months, and why it fails when it does.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Baseline specification ("adjusted_within"): split-adjusted prices, within</span>
+<span class="c1"># the calendar month. Part B also reports raw, boundary and gap variants.</span>
+<span class="n">coverage</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"crsp_monthly"</span> <span class="o">/</span> <span class="s2">"estimator_coverage.csv"</span><span class="p">)</span>
+<span class="n">baseline</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">coverage</span><span class="p">[</span><span class="n">coverage</span><span class="o">.</span><span class="n">variant</span> <span class="o">==</span> <span class="s2">"adjusted_within"</span><span class="p">]</span>
+    <span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"method"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">ESTIMATORS</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">baseline</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">LABELS</span><span class="p">)[</span>
+    <span class="p">[</span><span class="s2">"eligible"</span><span class="p">,</span> <span class="s2">"available"</span><span class="p">,</span> <span class="s2">"available_fraction"</span><span class="p">,</span> <span class="s2">"zero_fraction_of_available"</span><span class="p">]</span>
+<span class="p">]</span><span class="o">.</span><span class="n">style</span><span class="o">.</span><span class="n">format</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"eligible"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:,}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="s2">"available"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:,}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="s2">"available_fraction"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:.2%}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="s2">"zero_fraction_of_available"</span><span class="p">:</span> <span class="s2">"</span><span class="si">{:.1%}</span><span class="s2">"</span><span class="p">,</span>
+    <span class="p">}</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><style type="text/css">
+</style>
+<table id="T_faa61">
+  <thead>
+    <tr>
+      <th class="blank level0" >&nbsp;</th>
+      <th id="T_faa61_level0_col0" class="col_heading level0 col0" >eligible</th>
+      <th id="T_faa61_level0_col1" class="col_heading level0 col1" >available</th>
+      <th id="T_faa61_level0_col2" class="col_heading level0 col2" >available_fraction</th>
+      <th id="T_faa61_level0_col3" class="col_heading level0 col3" >zero_fraction_of_available</th>
+    </tr>
+    <tr>
+      <th class="index_name level0" >method</th>
+      <th class="blank col0" >&nbsp;</th>
+      <th class="blank col1" >&nbsp;</th>
+      <th class="blank col2" >&nbsp;</th>
+      <th class="blank col3" >&nbsp;</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th id="T_faa61_level0_row0" class="row_heading level0 row0" >EDGE</th>
+      <td id="T_faa61_row0_col0" class="data row0 col0" >1,862,554</td>
+      <td id="T_faa61_row0_col1" class="data row0 col1" >1,840,189</td>
+      <td id="T_faa61_row0_col2" class="data row0 col2" >98.80%</td>
+      <td id="T_faa61_row0_col3" class="data row0 col3" >26.5%</td>
+    </tr>
+    <tr>
+      <th id="T_faa61_level0_row1" class="row_heading level0 row1" >OHLC</th>
+      <td id="T_faa61_row1_col0" class="data row1 col0" >1,862,554</td>
+      <td id="T_faa61_row1_col1" class="data row1 col1" >1,844,381</td>
+      <td id="T_faa61_row1_col2" class="data row1 col2" >99.02%</td>
+      <td id="T_faa61_row1_col3" class="data row1 col3" >30.2%</td>
+    </tr>
+    <tr>
+      <th id="T_faa61_level0_row2" class="row_heading level0 row2" >CHLO</th>
+      <td id="T_faa61_row2_col0" class="data row2 col0" >1,862,554</td>
+      <td id="T_faa61_row2_col1" class="data row2 col1" >1,841,321</td>
+      <td id="T_faa61_row2_col2" class="data row2 col2" >98.86%</td>
+      <td id="T_faa61_row2_col3" class="data row2 col3" >32.2%</td>
+    </tr>
+    <tr>
+      <th id="T_faa61_level0_row3" class="row_heading level0 row3" >OHL</th>
+      <td id="T_faa61_row3_col0" class="data row3 col0" >1,862,554</td>
+      <td id="T_faa61_row3_col1" class="data row3 col1" >1,844,381</td>
+      <td id="T_faa61_row3_col2" class="data row3 col2" >99.02%</td>
+      <td id="T_faa61_row3_col3" class="data row3 col3" >30.7%</td>
+    </tr>
+    <tr>
+      <th id="T_faa61_level0_row4" class="row_heading level0 row4" >CHL</th>
+      <td id="T_faa61_row4_col0" class="data row4 col0" >1,862,554</td>
+      <td id="T_faa61_row4_col1" class="data row4 col1" >1,842,911</td>
+      <td id="T_faa61_row4_col2" class="data row4 col2" >98.95%</td>
+      <td id="T_faa61_row4_col3" class="data row4 col3" >32.5%</td>
+    </tr>
+    <tr>
+      <th id="T_faa61_level0_row5" class="row_heading level0 row5" >AR</th>
+      <td id="T_faa61_row5_col0" class="data row5 col0" >1,862,554</td>
+      <td id="T_faa61_row5_col1" class="data row5 col1" >1,857,035</td>
+      <td id="T_faa61_row5_col2" class="data row5 col2" >99.70%</td>
+      <td id="T_faa61_row5_col3" class="data row5 col3" >33.6%</td>
+    </tr>
+    <tr>
+      <th id="T_faa61_level0_row6" class="row_heading level0 row6" >CS</th>
+      <td id="T_faa61_row6_col0" class="data row6 col0" >1,862,554</td>
+      <td id="T_faa61_row6_col1" class="data row6 col1" >1,857,035</td>
+      <td id="T_faa61_row6_col2" class="data row6 col2" >99.70%</td>
+      <td id="T_faa61_row6_col3" class="data row6 col3" >29.4%</td>
+    </tr>
+    <tr>
+      <th id="T_faa61_level0_row7" class="row_heading level0 row7" >ROLL</th>
+      <td id="T_faa61_row7_col0" class="data row7 col0" >1,862,554</td>
+      <td id="T_faa61_row7_col1" class="data row7 col1" >1,849,386</td>
+      <td id="T_faa61_row7_col2" class="data row7 col2" >99.29%</td>
+      <td id="T_faa61_row7_col3" class="data row7 col3" >33.2%</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">reasons</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"crsp_monthly"</span> <span class="o">/</span> <span class="s2">"failure_reasons.csv"</span><span class="p">)</span>
+<span class="n">reasons</span> <span class="o">=</span> <span class="n">reasons</span><span class="p">[</span><span class="n">reasons</span><span class="o">.</span><span class="n">variant</span> <span class="o">==</span> <span class="s2">"adjusted_within"</span><span class="p">]</span>
+<span class="n">failures</span> <span class="o">=</span> <span class="n">reasons</span><span class="o">.</span><span class="n">pivot_table</span><span class="p">(</span>
+    <span class="n">index</span><span class="o">=</span><span class="s2">"reason"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"method"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"count"</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mi">0</span>
+<span class="p">)</span>
+<span class="n">failures</span><span class="p">[</span><span class="n">ESTIMATORS</span><span class="p">]</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"ok"</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span>
+    <span class="n">columns</span><span class="o">=</span><span class="n">LABELS</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>method</th>
+      <th>EDGE</th>
+      <th>OHLC</th>
+      <th>CHLO</th>
+      <th>OHL</th>
+      <th>CHL</th>
+      <th>AR</th>
+      <th>CS</th>
+      <th>ROLL</th>
+    </tr>
+    <tr>
+      <th>reason</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>degenerate_prices</th>
+      <td>13930</td>
+      <td>8609</td>
+      <td>12267</td>
+      <td>8609</td>
+      <td>12316</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>insufficient_informative_periods</th>
+      <td>4104</td>
+      <td>5233</td>
+      <td>4635</td>
+      <td>5233</td>
+      <td>4833</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>insufficient_pairs</th>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>3025</td>
+      <td>3025</td>
+      <td>10674</td>
+    </tr>
+    <tr>
+      <th>invalid_price_factor</th>
+      <td>1027</td>
+      <td>1027</td>
+      <td>1027</td>
+      <td>1027</td>
+      <td>1027</td>
+      <td>1027</td>
+      <td>1027</td>
+      <td>1027</td>
+    </tr>
+    <tr>
+      <th>missing_open</th>
+      <td>1817</td>
+      <td>1817</td>
+      <td>1817</td>
+      <td>1817</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>no_clean_rows</th>
+      <td>1467</td>
+      <td>1467</td>
+      <td>1467</td>
+      <td>1467</td>
+      <td>1467</td>
+      <td>1467</td>
+      <td>1467</td>
+      <td>1467</td>
+    </tr>
+    <tr>
+      <th>nonfinite_moments</th>
+      <td>20</td>
+      <td>20</td>
+      <td>20</td>
+      <td>20</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The estimates themselves, pooled over every stock-month in which all eight are
+available (<code class="docutils literal notranslate"><span class="pre">common_sample_8</span></code>). Spreads are proportions (0.01 = 1%); a zero is
+a month whose squared-spread estimate was negative and has been truncated, as
+in the paper.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">estimate_files</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+    <span class="p">(</span><span class="n">DATA_DIR</span> <span class="o">/</span> <span class="s2">"crsp_daily"</span> <span class="o">/</span> <span class="s2">"monthly"</span><span class="p">)</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"estimates_*.parquet"</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">estimates</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
+    <span class="p">[</span>
+        <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"month"</span><span class="p">,</span> <span class="s2">"common_sample_8"</span><span class="p">,</span> <span class="o">*</span><span class="n">ESTIMATORS</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">estimate_files</span>
+    <span class="p">],</span>
+    <span class="n">ignore_index</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">common</span> <span class="o">=</span> <span class="n">estimates</span><span class="p">[</span><span class="n">estimates</span><span class="o">.</span><span class="n">common_sample_8</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">estimates</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> eligible stock-months; all eight estimators available in "</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">common</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">pct</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">common</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">estimates</span><span class="p">))</span><span class="si">}</span><span class="s2">)."</span>
+<span class="p">)</span>
+<span class="n">summary</span> <span class="o">=</span> <span class="n">common</span><span class="p">[</span><span class="n">ESTIMATORS</span><span class="p">]</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="n">percentiles</span><span class="o">=</span><span class="p">[</span><span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">])</span><span class="o">.</span><span class="n">T</span>
+<span class="n">summary</span><span class="p">[</span><span class="s2">"share_zero"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">common</span><span class="p">[</span><span class="n">ESTIMATORS</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+<span class="n">summary</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">LABELS</span><span class="p">)</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"count"</span><span class="p">)</span><span class="o">.</span><span class="n">mul</span><span class="p">(</span>
+    <span class="p">[</span><span class="mi">100</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">summary</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="k">lambda</span> <span class="n">c</span><span class="p">:</span> <span class="n">c</span> <span class="k">if</span> <span class="n">c</span> <span class="o">==</span> <span class="s2">"share_zero"</span> <span class="k">else</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">c</span><span class="si">}</span><span class="s2"> (%)"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>1,862,554 eligible stock-months; all eight estimators available in 1,838,196 (98.7%).
+</pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>mean (%)</th>
+      <th>std (%)</th>
+      <th>min (%)</th>
+      <th>25% (%)</th>
+      <th>50% (%)</th>
+      <th>75% (%)</th>
+      <th>95% (%)</th>
+      <th>max (%)</th>
+      <th>share_zero</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>EDGE</th>
+      <td>2.064</td>
+      <td>3.638</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.940</td>
+      <td>2.551</td>
+      <td>7.776</td>
+      <td>221.081</td>
+      <td>0.265</td>
+    </tr>
+    <tr>
+      <th>OHLC</th>
+      <td>2.190</td>
+      <td>3.832</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.003</td>
+      <td>2.792</td>
+      <td>8.219</td>
+      <td>304.012</td>
+      <td>0.302</td>
+    </tr>
+    <tr>
+      <th>CHLO</th>
+      <td>1.953</td>
+      <td>3.846</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.792</td>
+      <td>2.292</td>
+      <td>7.723</td>
+      <td>258.301</td>
+      <td>0.322</td>
+    </tr>
+    <tr>
+      <th>OHL</th>
+      <td>2.320</td>
+      <td>3.920</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.160</td>
+      <td>2.989</td>
+      <td>8.531</td>
+      <td>303.669</td>
+      <td>0.306</td>
+    </tr>
+    <tr>
+      <th>CHL</th>
+      <td>2.106</td>
+      <td>3.966</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.960</td>
+      <td>2.543</td>
+      <td>8.086</td>
+      <td>259.078</td>
+      <td>0.325</td>
+    </tr>
+    <tr>
+      <th>AR</th>
+      <td>1.659</td>
+      <td>2.601</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.881</td>
+      <td>2.224</td>
+      <td>6.092</td>
+      <td>118.142</td>
+      <td>0.332</td>
+    </tr>
+    <tr>
+      <th>CS</th>
+      <td>0.664</td>
+      <td>1.225</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.269</td>
+      <td>0.836</td>
+      <td>2.625</td>
+      <td>95.524</td>
+      <td>0.293</td>
+    </tr>
+    <tr>
+      <th>ROLL</th>
+      <td>2.429</td>
+      <td>3.952</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>1.327</td>
+      <td>3.201</td>
+      <td>8.797</td>
+      <td>277.195</td>
+      <td>0.332</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">yearly</span> <span class="o">=</span> <span class="n">common</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">common</span><span class="o">.</span><span class="n">month</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">year</span><span class="p">)[[</span><span class="s2">"edge"</span><span class="p">,</span> <span class="s2">"cs"</span><span class="p">,</span> <span class="s2">"ar"</span><span class="p">,</span> <span class="s2">"roll"</span><span class="p">]]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">yearly</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="n">LABELS</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">),</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Median monthly spread estimate, common sample"</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"percent"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../../_images/06a16da1d0bcc15b5a68c31affaf4cab27e8dd49f0b342d14a5dd797b4c4c1a6.png" src="../../../_images/06a16da1d0bcc15b5a68c31affaf4cab27e8dd49f0b342d14a5dd797b4c4c1a6.png" />
+</div>
+</div>
+</section>
+<section id="the-taq-benchmark">
+<h2>3. The TAQ benchmark<a class="headerlink" href="#the-taq-benchmark" title="Link to this heading">#</a></h2>
+<p>The paper’s benchmark is the effective spread from TAQ trades and quotes,
+computed by Holden and Jacobsen’s method (“HJ”). WRDS publishes it per stock
+and day in its Intraday Indicators. Our subscription has Daily TAQ from
+September 2003 but not Monthly TAQ, so the benchmark starts in October 2003,
+while the paper’s starts in 1993. Each month, the daily spreads are winsorized
+at the 99.5th percentile and averaged as a root mean square per stock.</p>
+<p>TAQ identifies stocks by ticker symbol, CRSP by PERMNO. A symbol-day is matched
+when the TAQ master file’s CUSIP and the symbol both agree with the CRSP
+identifier history valid on that day; ambiguous matches are dropped, not
+guessed. WRDS’s own CRSP-TAQ link is used only to check our match.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">matches</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"taq"</span> <span class="o">/</span> <span class="s2">"match_counts.csv"</span><span class="p">)</span>
+<span class="n">totals</span> <span class="o">=</span> <span class="n">matches</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="s2">"year"</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">totals</span><span class="o">.</span><span class="n">symbol_days</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> TAQ symbol-days; </span><span class="si">{</span><span class="n">totals</span><span class="o">.</span><span class="n">matched_unique</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> matched to "</span>
+    <span class="sa">f</span><span class="s2">"exactly one PERMNO (</span><span class="si">{</span><span class="n">pct</span><span class="p">(</span><span class="n">totals</span><span class="o">.</span><span class="n">matched_unique</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">totals</span><span class="o">.</span><span class="n">symbol_days</span><span class="p">)</span><span class="si">}</span><span class="s2">), "</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">totals</span><span class="o">.</span><span class="n">dropped_symbol_to_many_permnos</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">totals</span><span class="o">.</span><span class="n">dropped_permno_to_many_symbols</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> "</span>
+    <span class="s2">"dropped as ambiguous."</span>
+<span class="p">)</span>
+<span class="n">matches</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"year"</span><span class="p">)[[</span><span class="s2">"symbol_days"</span><span class="p">,</span> <span class="s2">"matched_unique"</span><span class="p">]]</span><span class="o">.</span><span class="n">tail</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>45,333,509 TAQ symbol-days; 38,385,599 matched to exactly one PERMNO (84.7%), 2,442 dropped as ambiguous.
+</pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>symbol_days</th>
+      <th>matched_unique</th>
+    </tr>
+    <tr>
+      <th>year</th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2020</th>
+      <td>2247008</td>
+      <td>1920455</td>
+    </tr>
+    <tr>
+      <th>2021</th>
+      <td>2666574</td>
+      <td>2161919</td>
+    </tr>
+    <tr>
+      <th>2022</th>
+      <td>2873704</td>
+      <td>2354913</td>
+    </tr>
+    <tr>
+      <th>2023</th>
+      <td>2726316</td>
+      <td>2327963</td>
+    </tr>
+    <tr>
+      <th>2024</th>
+      <td>2708911</td>
+      <td>2382081</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">validation</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"taq"</span> <span class="o">/</span> <span class="s2">"validation_table.csv"</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"year"</span><span class="p">)</span>
+<span class="n">validation</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">like</span><span class="o">=</span><span class="s2">"%"</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>crsp_coverage_%</th>
+      <th>link_agreement_%</th>
+      <th>link_coverage_%</th>
+    </tr>
+    <tr>
+      <th>year</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2003</th>
+      <td>98.65</td>
+      <td>99.96</td>
+      <td>74.88</td>
+    </tr>
+    <tr>
+      <th>2004</th>
+      <td>98.80</td>
+      <td>99.96</td>
+      <td>74.22</td>
+    </tr>
+    <tr>
+      <th>2005</th>
+      <td>98.42</td>
+      <td>99.96</td>
+      <td>73.51</td>
+    </tr>
+    <tr>
+      <th>2006</th>
+      <td>98.72</td>
+      <td>99.96</td>
+      <td>73.29</td>
+    </tr>
+    <tr>
+      <th>2007</th>
+      <td>98.84</td>
+      <td>99.96</td>
+      <td>73.83</td>
+    </tr>
+    <tr>
+      <th>2008</th>
+      <td>98.78</td>
+      <td>99.96</td>
+      <td>73.26</td>
+    </tr>
+    <tr>
+      <th>2009</th>
+      <td>98.68</td>
+      <td>99.96</td>
+      <td>72.81</td>
+    </tr>
+    <tr>
+      <th>2010</th>
+      <td>98.43</td>
+      <td>99.96</td>
+      <td>74.15</td>
+    </tr>
+    <tr>
+      <th>2011</th>
+      <td>98.69</td>
+      <td>99.99</td>
+      <td>72.92</td>
+    </tr>
+    <tr>
+      <th>2012</th>
+      <td>98.80</td>
+      <td>100.00</td>
+      <td>72.37</td>
+    </tr>
+    <tr>
+      <th>2013</th>
+      <td>98.77</td>
+      <td>100.00</td>
+      <td>71.95</td>
+    </tr>
+    <tr>
+      <th>2014</th>
+      <td>98.88</td>
+      <td>100.00</td>
+      <td>72.03</td>
+    </tr>
+    <tr>
+      <th>2015</th>
+      <td>98.95</td>
+      <td>100.00</td>
+      <td>72.13</td>
+    </tr>
+    <tr>
+      <th>2016</th>
+      <td>98.80</td>
+      <td>100.00</td>
+      <td>71.95</td>
+    </tr>
+    <tr>
+      <th>2017</th>
+      <td>98.72</td>
+      <td>100.00</td>
+      <td>70.93</td>
+    </tr>
+    <tr>
+      <th>2018</th>
+      <td>98.79</td>
+      <td>100.00</td>
+      <td>70.24</td>
+    </tr>
+    <tr>
+      <th>2019</th>
+      <td>98.85</td>
+      <td>100.00</td>
+      <td>70.42</td>
+    </tr>
+    <tr>
+      <th>2020</th>
+      <td>98.81</td>
+      <td>100.00</td>
+      <td>69.68</td>
+    </tr>
+    <tr>
+      <th>2021</th>
+      <td>98.96</td>
+      <td>100.00</td>
+      <td>68.25</td>
+    </tr>
+    <tr>
+      <th>2022</th>
+      <td>99.11</td>
+      <td>100.00</td>
+      <td>68.60</td>
+    </tr>
+    <tr>
+      <th>2023</th>
+      <td>99.10</td>
+      <td>100.00</td>
+      <td>69.12</td>
+    </tr>
+    <tr>
+      <th>2024</th>
+      <td>99.08</td>
+      <td>100.00</td>
+      <td>68.99</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">hj</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span>
+    <span class="n">DATA_DIR</span> <span class="o">/</span> <span class="s2">"taq"</span> <span class="o">/</span> <span class="s2">"benchmark"</span> <span class="o">/</span> <span class="s2">"hj_monthly.parquet"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"month"</span><span class="p">,</span> <span class="s2">"hj"</span><span class="p">,</span> <span class="s2">"qs"</span><span class="p">]</span>
+<span class="p">)</span>
+<span class="n">hj_yearly</span> <span class="o">=</span> <span class="n">hj</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">hj</span><span class="o">.</span><span class="n">month</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">year</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span>
+    <span class="n">stocks_per_month</span><span class="o">=</span><span class="p">(</span><span class="s2">"hj"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">s</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
+    <span class="n">median_hj</span><span class="o">=</span><span class="p">(</span><span class="s2">"hj"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">),</span>
+    <span class="n">median_qs</span><span class="o">=</span><span class="p">(</span><span class="s2">"qs"</span><span class="p">,</span> <span class="s2">"median"</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">hj_yearly</span><span class="p">[</span><span class="s2">"stocks_per_month"</span><span class="p">]</span> <span class="o">/=</span> <span class="n">hj</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">hj</span><span class="o">.</span><span class="n">month</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">year</span><span class="p">)</span><span class="o">.</span><span class="n">month</span><span class="o">.</span><span class="n">nunique</span><span class="p">()</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">hj_yearly</span><span class="p">[[</span><span class="s2">"median_hj"</span><span class="p">,</span> <span class="s2">"median_qs"</span><span class="p">]])</span>
+    <span class="o">.</span><span class="n">rename</span><span class="p">(</span>
+        <span class="n">columns</span><span class="o">=</span><span class="p">{</span><span class="s2">"median_hj"</span><span class="p">:</span> <span class="s2">"effective spread (HJ)"</span><span class="p">,</span> <span class="s2">"median_qs"</span><span class="p">:</span> <span class="s2">"quoted spread"</span><span class="p">}</span>
+    <span class="p">)</span>
+    <span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">),</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Median monthly TAQ spread"</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"percent"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">"Median effective / quoted spread over all stock-months: "</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="p">(</span><span class="n">hj</span><span class="o">.</span><span class="n">hj</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">hj</span><span class="o">.</span><span class="n">qs</span><span class="p">)</span><span class="o">.</span><span class="n">median</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> (the effective spread should not exceed the quote)."</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Median effective / quoted spread over all stock-months: 0.71 (the effective spread should not exceed the quote).
+</pre></div>
+</div>
+<img alt="../../../_images/5fdb836c424361024d591757ebf463a178ae17a87b64a5d7f18ea3ef38d984bc.png" src="../../../_images/5fdb836c424361024d591757ebf463a178ae17a87b64a5d7f18ea3ef38d984bc.png" />
+</div>
+</div>
+</section>
+<section id="the-matched-panel">
+<h2>4. The matched panel<a class="headerlink" href="#the-matched-panel" title="Link to this heading">#</a></h2>
+<p>The analysis panel joins the monthly estimates with the benchmark on PERMNO and
+month, and keeps a stock-month only if the benchmark is finite and all eight
+estimators are available. Each step’s loss is counted.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"crsp_taq"</span> <span class="o">/</span> <span class="s2">"table3_sample_counts.csv"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>window</th>
+      <th>four_method_stock_months</th>
+      <th>eight_method_stock_months</th>
+      <th>dropped_for_components</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>paper_window</td>
+      <td>874583</td>
+      <td>874583</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>extended</td>
+      <td>1023119</td>
+      <td>1023119</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>post_paper</td>
+      <td>148536</td>
+      <td>148536</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">panel</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_parquet</span><span class="p">(</span>
+    <span class="n">DATA_DIR</span> <span class="o">/</span> <span class="s2">"crsp_taq"</span> <span class="o">/</span> <span class="s2">"panel.parquet"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"month"</span><span class="p">,</span> <span class="s2">"common_sample_8"</span><span class="p">,</span> <span class="s2">"hj"</span><span class="p">]</span>
+<span class="p">)</span>
+<span class="n">panel</span> <span class="o">=</span> <span class="n">panel</span><span class="p">[</span><span class="n">panel</span><span class="o">.</span><span class="n">common_sample_8</span> <span class="o">&amp;</span> <span class="n">panel</span><span class="o">.</span><span class="n">hj</span><span class="o">.</span><span class="n">notna</span><span class="p">()]</span>
+<span class="n">in_paper</span> <span class="o">=</span> <span class="n">panel</span><span class="o">.</span><span class="n">month</span> <span class="o">&lt;=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">PAPER_SAMPLE_END</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">"Matched sample: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">panel</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> stock-months from </span><span class="si">{</span><span class="n">panel</span><span class="o">.</span><span class="n">month</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">%B %Y</span><span class="si">}</span><span class="s2"> to "</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">panel</span><span class="o">.</span><span class="n">month</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">%B %Y</span><span class="si">}</span><span class="s2">; </span><span class="si">{</span><span class="n">in_paper</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> up to the end of the paper's sample "</span>
+    <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">PAPER_SAMPLE_END</span><span class="si">:</span><span class="s2">%B %Y</span><span class="si">}</span><span class="s2">) and </span><span class="si">{</span><span class="p">(</span><span class="o">~</span><span class="n">in_paper</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> after it. The paper's Table 3 "</span>
+    <span class="s2">"has 1,637,621 stock-months from 1993 to 2021."</span>
+<span class="p">)</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">panel</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"month"</span><span class="p">)</span>
+    <span class="o">.</span><span class="n">size</span><span class="p">()</span>
+    <span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">),</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Matched stock-months per month"</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">PAPER_SAMPLE_END</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"grey"</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"--"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Matched sample: 1,023,119 stock-months from October 2003 to December 2024; 874,583 up to the end of the paper's sample (December 2021) and 148,536 after it. The paper's Table 3 has 1,637,621 stock-months from 1993 to 2021.
+</pre></div>
+</div>
+<img alt="../../../_images/477bdd803de217853bf213fb335f3cd9a222650e23a0f63b7468d829fb1c4179.png" src="../../../_images/477bdd803de217853bf213fb335f3cd9a222650e23a0f63b7468d829fb1c4179.png" />
+</div>
+</div>
+</section>
+<section id="what-the-matched-panel-shows">
+<h2>5. What the matched panel shows<a class="headerlink" href="#what-the-matched-panel-shows" title="Link to this heading">#</a></h2>
+<p><strong>Table 3.</strong> Each estimator against the benchmark, pooled over all
+stock-months: the paper’s main result is that EDGE has the highest correlation
+with the TAQ spread and the smallest log errors.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">CRSP_TAQ</span> <span class="o">=</span> <span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"crsp_taq"</span>
+<span class="n">columns</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"Estimator"</span><span class="p">,</span>
+    <span class="s2">"Mean (%)"</span><span class="p">,</span>
+    <span class="s2">"Med (%)"</span><span class="p">,</span>
+    <span class="s2">"CorP (%)"</span><span class="p">,</span>
+    <span class="s2">"CorS (%)"</span><span class="p">,</span>
+    <span class="s2">"MAPE (%)"</span><span class="p">,</span>
+    <span class="s2">"RMSE"</span><span class="p">,</span>
+    <span class="s2">"FNPE (%)"</span><span class="p">,</span>
+<span class="p">]</span>
+<span class="k">for</span> <span class="n">window</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"paper_window"</span><span class="p">,</span> <span class="s2">"extended"</span><span class="p">,</span> <span class="s2">"post_paper"</span><span class="p">]:</span>
+    <span class="n">t3</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">CRSP_TAQ</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"table3_</span><span class="si">{</span><span class="n">window</span><span class="si">}</span><span class="s2">.csv"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">t3</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+        <span class="k">continue</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="n">t3</span><span class="p">[</span><span class="n">t3</span><span class="o">.</span><span class="n">Estimator</span> <span class="o">!=</span> <span class="s2">"HJ"</span><span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Estimator"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="si">{</span><span class="n">window</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">t3</span><span class="o">.</span><span class="n">sample_start</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">t3</span><span class="o">.</span><span class="n">sample_end</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">, "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">t3</span><span class="o">.</span><span class="n">n_stock_months</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> stock-months. Highest Pearson correlation: "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rows</span><span class="p">[</span><span class="s1">'CorP (%)'</span><span class="p">]</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">rows</span><span class="p">[</span><span class="s1">'CorP (%)'</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%); lowest MAPE: "</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">rows</span><span class="p">[</span><span class="s1">'MAPE (%)'</span><span class="p">]</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()</span><span class="si">}</span><span class="s2">."</span>
+    <span class="p">)</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">t3</span><span class="p">[</span><span class="n">columns</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>  <span class="c1"># noqa: F821 - provided by Jupyter</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>paper_window: 2003-10-31 to 2021-12-31, 874,583 stock-months. Highest Pearson correlation: EDGE (66.8%); lowest MAPE: EDGE.
+</pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Estimator</th>
+      <th>Mean (%)</th>
+      <th>Med (%)</th>
+      <th>CorP (%)</th>
+      <th>CorS (%)</th>
+      <th>MAPE (%)</th>
+      <th>RMSE</th>
+      <th>FNPE (%)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>EDGE</td>
+      <td>1.21</td>
+      <td>0.63</td>
+      <td>66.76</td>
+      <td>53.89</td>
+      <td>21.13</td>
+      <td>1.61</td>
+      <td>30.29</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>OHLC</td>
+      <td>1.40</td>
+      <td>0.70</td>
+      <td>58.33</td>
+      <td>47.06</td>
+      <td>24.13</td>
+      <td>1.79</td>
+      <td>33.54</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>CHLO</td>
+      <td>1.02</td>
+      <td>0.49</td>
+      <td>60.98</td>
+      <td>39.32</td>
+      <td>21.92</td>
+      <td>1.68</td>
+      <td>38.01</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>OHL</td>
+      <td>1.58</td>
+      <td>0.89</td>
+      <td>57.68</td>
+      <td>46.94</td>
+      <td>26.37</td>
+      <td>1.93</td>
+      <td>32.27</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>CHL</td>
+      <td>1.23</td>
+      <td>0.69</td>
+      <td>58.91</td>
+      <td>40.38</td>
+      <td>24.40</td>
+      <td>1.84</td>
+      <td>35.41</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>AR</td>
+      <td>1.16</td>
+      <td>0.66</td>
+      <td>55.81</td>
+      <td>41.43</td>
+      <td>24.51</td>
+      <td>1.82</td>
+      <td>36.17</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>CS</td>
+      <td>0.51</td>
+      <td>0.26</td>
+      <td>35.17</td>
+      <td>33.55</td>
+      <td>26.22</td>
+      <td>2.39</td>
+      <td>27.23</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>ROLL</td>
+      <td>1.80</td>
+      <td>1.07</td>
+      <td>42.55</td>
+      <td>28.19</td>
+      <td>31.11</td>
+      <td>2.31</td>
+      <td>34.90</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>HJ</td>
+      <td>0.87</td>
+      <td>0.22</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+  </tbody>
+</table>
+</div></div><div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>extended: 2003-10-31 to 2024-12-31, 1,023,119 stock-months. Highest Pearson correlation: EDGE (65.6%); lowest MAPE: EDGE.
+</pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Estimator</th>
+      <th>Mean (%)</th>
+      <th>Med (%)</th>
+      <th>CorP (%)</th>
+      <th>CorS (%)</th>
+      <th>MAPE (%)</th>
+      <th>RMSE</th>
+      <th>FNPE (%)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>EDGE</td>
+      <td>1.20</td>
+      <td>0.63</td>
+      <td>65.58</td>
+      <td>53.47</td>
+      <td>21.37</td>
+      <td>1.63</td>
+      <td>30.80</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>OHLC</td>
+      <td>1.41</td>
+      <td>0.69</td>
+      <td>57.24</td>
+      <td>47.06</td>
+      <td>24.43</td>
+      <td>1.81</td>
+      <td>33.87</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>CHLO</td>
+      <td>1.02</td>
+      <td>0.49</td>
+      <td>59.07</td>
+      <td>38.78</td>
+      <td>22.22</td>
+      <td>1.71</td>
+      <td>38.25</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>OHL</td>
+      <td>1.58</td>
+      <td>0.87</td>
+      <td>56.52</td>
+      <td>46.52</td>
+      <td>26.63</td>
+      <td>1.95</td>
+      <td>32.87</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>CHL</td>
+      <td>1.22</td>
+      <td>0.67</td>
+      <td>57.05</td>
+      <td>39.59</td>
+      <td>24.63</td>
+      <td>1.86</td>
+      <td>35.96</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>AR</td>
+      <td>1.15</td>
+      <td>0.64</td>
+      <td>53.91</td>
+      <td>40.64</td>
+      <td>24.71</td>
+      <td>1.84</td>
+      <td>36.85</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>CS</td>
+      <td>0.51</td>
+      <td>0.25</td>
+      <td>35.86</td>
+      <td>35.12</td>
+      <td>25.98</td>
+      <td>2.46</td>
+      <td>27.98</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>ROLL</td>
+      <td>1.80</td>
+      <td>1.06</td>
+      <td>40.02</td>
+      <td>27.32</td>
+      <td>31.48</td>
+      <td>2.33</td>
+      <td>35.27</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>HJ</td>
+      <td>0.83</td>
+      <td>0.22</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+  </tbody>
+</table>
+</div></div><div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>post_paper: 2022-01-31 to 2024-12-31, 148,536 stock-months. Highest Pearson correlation: EDGE (58.8%); lowest MAPE: EDGE.
+</pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Estimator</th>
+      <th>Mean (%)</th>
+      <th>Med (%)</th>
+      <th>CorP (%)</th>
+      <th>CorS (%)</th>
+      <th>MAPE (%)</th>
+      <th>RMSE</th>
+      <th>FNPE (%)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>EDGE</td>
+      <td>1.18</td>
+      <td>0.60</td>
+      <td>58.80</td>
+      <td>51.33</td>
+      <td>22.89</td>
+      <td>1.75</td>
+      <td>33.82</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>OHLC</td>
+      <td>1.44</td>
+      <td>0.67</td>
+      <td>53.07</td>
+      <td>47.37</td>
+      <td>26.25</td>
+      <td>1.95</td>
+      <td>35.81</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>CHLO</td>
+      <td>1.02</td>
+      <td>0.47</td>
+      <td>44.85</td>
+      <td>36.01</td>
+      <td>24.02</td>
+      <td>1.85</td>
+      <td>39.66</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>OHL</td>
+      <td>1.56</td>
+      <td>0.77</td>
+      <td>51.33</td>
+      <td>44.17</td>
+      <td>28.24</td>
+      <td>2.07</td>
+      <td>36.42</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>CHL</td>
+      <td>1.17</td>
+      <td>0.57</td>
+      <td>43.53</td>
+      <td>34.95</td>
+      <td>26.05</td>
+      <td>1.99</td>
+      <td>39.22</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>AR</td>
+      <td>1.12</td>
+      <td>0.49</td>
+      <td>43.62</td>
+      <td>36.00</td>
+      <td>25.95</td>
+      <td>1.97</td>
+      <td>40.87</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>CS</td>
+      <td>0.54</td>
+      <td>0.20</td>
+      <td>51.83</td>
+      <td>43.53</td>
+      <td>24.42</td>
+      <td>2.83</td>
+      <td>32.40</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>ROLL</td>
+      <td>1.85</td>
+      <td>0.96</td>
+      <td>26.28</td>
+      <td>22.49</td>
+      <td>33.79</td>
+      <td>2.49</td>
+      <td>37.45</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>HJ</td>
+      <td>0.63</td>
+      <td>0.19</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p><strong>Figure 4.</strong> The correlation in each month’s cross-section of stocks. A
+pooled correlation can be driven by a few volatile periods; this shows whether
+EDGE leads month after month.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cs</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span>
+    <span class="n">CRSP_TAQ</span> <span class="o">/</span> <span class="s2">"fig4_cross_sectional_corr.csv"</span><span class="p">,</span> <span class="n">index_col</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="kc">True</span>
+<span class="p">)</span>
+<span class="n">leader</span> <span class="o">=</span> <span class="n">cs</span><span class="o">.</span><span class="n">idxmax</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">months</span> <span class="ow">in</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"paper window"</span><span class="p">,</span> <span class="n">cs</span><span class="o">.</span><span class="n">index</span> <span class="o">&lt;=</span> <span class="n">PAPER_SAMPLE_END</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"after 2021"</span><span class="p">,</span> <span class="n">cs</span><span class="o">.</span><span class="n">index</span> <span class="o">&gt;</span> <span class="n">PAPER_SAMPLE_END</span><span class="p">),</span>
+<span class="p">]:</span>
+    <span class="k">if</span> <span class="n">months</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: EDGE has the highest cross-sectional correlation in "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="p">(</span><span class="n">leader</span><span class="p">[</span><span class="n">months</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s1">'EDGE'</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">months</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> months."</span>
+        <span class="p">)</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="n">cs</span><span class="p">[[</span><span class="s2">"EDGE"</span><span class="p">,</span> <span class="s2">"AR"</span><span class="p">,</span> <span class="s2">"CS"</span><span class="p">,</span> <span class="s2">"ROLL"</span><span class="p">]]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">),</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Monthly cross-sectional correlation with HJ"</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Timestamp</span><span class="p">(</span><span class="n">PAPER_SAMPLE_END</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="s2">"grey"</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"--"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>paper window: EDGE has the highest cross-sectional correlation in 98% of 219 months.
+after 2021: EDGE has the highest cross-sectional correlation in 86% of 36 months.
+</pre></div>
+</div>
+<img alt="../../../_images/71dd26c913e35c0805f8c4c4f731321f8d05e257f5b01d4eb546406dbb64fd19.png" src="../../../_images/71dd26c913e35c0805f8c4c4f731321f8d05e257f5b01d4eb546406dbb64fd19.png" />
+</div>
+</div>
+<p><strong>Figure 5.</strong> The pooled correlation within each size decile, ranking stocks
+by their market capitalization in their last month of the window. Small stocks
+have wide, noisy spreads; large stocks have narrow ones that daily prices
+resolve poorly.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">deciles</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">CRSP_TAQ</span> <span class="o">/</span> <span class="s2">"fig5_size_decile_corr_paper_window.csv"</span><span class="p">,</span> <span class="n">index_col</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="sa">f</span><span class="s2">"EDGE has the highest correlation in </span><span class="si">{</span><span class="p">(</span><span class="n">deciles</span><span class="o">.</span><span class="n">idxmax</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s1">'EDGE'</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> of "</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">deciles</span><span class="p">)</span><span class="si">}</span><span class="s2"> size deciles (paper window)."</span>
+<span class="p">)</span>
+<span class="n">ax</span> <span class="o">=</span> <span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">deciles</span><span class="p">[[</span><span class="s2">"EDGE"</span><span class="p">,</span> <span class="s2">"AR"</span><span class="p">,</span> <span class="s2">"CS"</span><span class="p">,</span> <span class="s2">"ROLL"</span><span class="p">]])</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
+    <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span>
+    <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">),</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">"Correlation with HJ by size decile, paper window"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"size decile (1 = smallest)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"percent"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>EDGE has the highest correlation in 10 of 10 size deciles (paper window).
+</pre></div>
+</div>
+<img alt="../../../_images/263e4c4e7e2efaa49ec8608057a25eb3292673cc1a7fef65ea546c2d775d36d1.png" src="../../../_images/263e4c4e7e2efaa49ec8608057a25eb3292673cc1a7fef65ea546c2d775d36d1.png" />
+</div>
+</div>
+<p><strong>Table 4</strong> breaks the correlation down by exchange, period, size, spread
+size and trading frequency. Panel B (time periods) is the like-for-like
+comparison with the paper, because its three most recent periods lie entirely
+inside our TAQ window.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">t4</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">CRSP_TAQ</span> <span class="o">/</span> <span class="s2">"table4_panel_b_paper_window.csv"</span><span class="p">)</span>
+<span class="n">t4</span> <span class="o">=</span> <span class="n">t4</span><span class="p">[</span><span class="n">t4</span><span class="o">.</span><span class="n">coverage_status</span> <span class="o">!=</span> <span class="s2">"unavailable"</span><span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"period"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="s2">"Periods before October 2003 need Monthly TAQ, which our subscription lacks, so "</span>
+    <span class="sa">f</span><span class="s2">"they are empty. EDGE is highest in </span><span class="si">{</span><span class="p">(</span><span class="n">t4</span><span class="p">[[</span><span class="n">LABELS</span><span class="p">[</span><span class="n">m</span><span class="p">]</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">ESTIMATORS</span><span class="p">]]</span><span class="o">.</span><span class="n">idxmax</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s1">'EDGE'</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="si">}</span><span class="s2"> "</span>
+    <span class="sa">f</span><span class="s2">"of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">t4</span><span class="p">)</span><span class="si">}</span><span class="s2"> periods."</span>
+<span class="p">)</span>
+<span class="n">t4</span><span class="p">[[</span><span class="n">LABELS</span><span class="p">[</span><span class="n">m</span><span class="p">]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">ESTIMATORS</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"n_stock_months"</span><span class="p">,</span> <span class="s2">"coverage_status"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Periods before October 2003 need Monthly TAQ, which our subscription lacks, so they are empty. EDGE is highest in 4 of 4 periods.
+</pre></div>
+</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>EDGE</th>
+      <th>OHLC</th>
+      <th>CHLO</th>
+      <th>OHL</th>
+      <th>CHL</th>
+      <th>AR</th>
+      <th>CS</th>
+      <th>ROLL</th>
+      <th>n_stock_months</th>
+      <th>coverage_status</th>
+    </tr>
+    <tr>
+      <th>period</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>2003-2007</th>
+      <td>65.70</td>
+      <td>57.75</td>
+      <td>60.11</td>
+      <td>56.61</td>
+      <td>57.67</td>
+      <td>54.28</td>
+      <td>32.67</td>
+      <td>42.86</td>
+      <td>239769</td>
+      <td>partial_period</td>
+    </tr>
+    <tr>
+      <th>2008-2011</th>
+      <td>69.70</td>
+      <td>61.73</td>
+      <td>64.35</td>
+      <td>61.09</td>
+      <td>62.52</td>
+      <td>59.93</td>
+      <td>34.44</td>
+      <td>49.50</td>
+      <td>196044</td>
+      <td>complete_period</td>
+    </tr>
+    <tr>
+      <th>2012-2015</th>
+      <td>62.08</td>
+      <td>51.75</td>
+      <td>59.63</td>
+      <td>52.19</td>
+      <td>58.21</td>
+      <td>55.58</td>
+      <td>36.93</td>
+      <td>41.10</td>
+      <td>176224</td>
+      <td>complete_period</td>
+    </tr>
+    <tr>
+      <th>2016-2021</th>
+      <td>56.57</td>
+      <td>48.44</td>
+      <td>46.30</td>
+      <td>47.85</td>
+      <td>44.65</td>
+      <td>42.75</td>
+      <td>39.41</td>
+      <td>26.93</td>
+      <td>262546</td>
+      <td>complete_period</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="where-to-go-from-here">
+<h2>6. Where to go from here<a class="headerlink" href="#where-to-go-from-here" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>The data files above are documented on the project site’s data pages and in
+<code class="docutils literal notranslate"><span class="pre">CRSP_DATA.md</span></code> and <code class="docutils literal notranslate"><span class="pre">TAQ_BENCHMARK.md</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">crsp_taq_report</span> <span class="pre">table4</span></code> rebuilds every table and figure here from the
+panel; <code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">taq_validation</span></code> reruns the data checks.</p></li>
+<li><p>Moving <code class="docutils literal notranslate"><span class="pre">END_DATE</span></code> in <code class="docutils literal notranslate"><span class="pre">src/settings.py</span></code> extends the sample: <code class="docutils literal notranslate"><span class="pre">doit</span></code> reruns the
+pulls and every step downstream, because each task lists <code class="docutils literal notranslate"><span class="pre">settings.py</span></code> among
+its dependencies.</p></li>
+</ul>
+</section>
+</section>
+
+<div class="section ablog__blog_comments">
+   
+</div>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../../../index.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">p04_ardia_guidotti_kroencke_2024</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="05_extension_tour.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">05. Extension tour: EDGE when its assumptions fail</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#crsp-daily-prices-after-cleaning">1. CRSP daily prices after cleaning</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#monthly-spread-estimates">2. Monthly spread estimates</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-taq-benchmark">3. The TAQ benchmark</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#the-matched-panel">4. The matched panel</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-matched-panel-shows">5. What the matched panel shows</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#where-to-go-from-here">6. Where to go from here</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Zhenqi Li
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, Zhenqi Li.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Dataframe: zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_order_splitting_summary - Extension e1: EDGE under order splitting &#8212; p04_ardia_guidotti_kroencke_2024</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=a3416100" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=1e83680c" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../../_static/documentation_options.js?v=b9472d72"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_order_splitting_summary';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../../_static/chartbook-freshness.js?v=8268199e"></script>
+    <link rel="icon" href="../../../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Dataframe: zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_paper_design_summary - Extension e1p: the paper’s simulation design" href="sim_paper_design_summary.html" />
+    <link rel="prev" title="Dataframe: zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_figure3_summary - Figure 3: standard deviation of eight estimators vs. the true spread" href="sim_figure3_summary.html" /> 
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+     
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/logo.png" class="logo__image only-light" alt="p04_ardia_guidotti_kroencke_2024 - Home"/>
+    <img src="../../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="p04_ardia_guidotti_kroencke_2024 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../../index.html">
+                    p04_ardia_guidotti_kroencke_2024
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/zhenqili2004--p04_ardia_guidotti_kroencke_2024/02_crsp_taq_tour.html">02. Tour of the cleaned CRSP and TAQ data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/zhenqili2004--p04_ardia_guidotti_kroencke_2024/05_extension_tour.html">05. Extension tour: EDGE when its assumptions fail</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/zhenqili2004--p04_ardia_guidotti_kroencke_2024/01_simulations_tour.html">01. Simulations tour: Table 2, Figure 2, and Figure 3</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../charts.html">Chart List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="crsp_estimator_availability.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_estimator_availability</span></code> - Part B: monthly estimator availability</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_input_coverage.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_input_coverage</span></code> - Part B: CRSP input coverage by month</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_fig4_corr.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig4_corr</span></code> - Part C: monthly cross-sectional correlation with the TAQ benchmark</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_fig5_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig5_extended</span></code> - Part C: correlation with the TAQ benchmark by size decile, extended window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_fig5_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig5_paper_window</span></code> - Part C: correlation with the TAQ benchmark by size decile, paper window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table3_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_extended</span></code> - Part C: Table 3, extended window (every month the panel covers)</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table3_four_method_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_extended</span></code> - Part C: historical four-method Table 3 comparison, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table3_four_method_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_paper_window</span></code> - Part C: historical four-method Table 3 comparison, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table3_four_method_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_post_paper</span></code> - Part C: historical four-method Table 3 comparison, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table3_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_paper_window</span></code> - Part C: Table 3, paper window (through December 2021)</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table3_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_post_paper</span></code> - Part C: Table 3, post-paper window (after December 2021)</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table3_sample_counts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_sample_counts</span></code> - Part C: four-method and eight-method sample counts</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_cutoffs_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_extended</span></code> - Part C: Table 4 cutoffs, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_cutoffs_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_paper_window</span></code> - Part C: Table 4 cutoffs, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_cutoffs_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_post_paper</span></code> - Part C: Table 4 cutoffs, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_diffs_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_extended</span></code> - Part C: Table 4 diffs, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_diffs_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_paper_window</span></code> - Part C: Table 4 diffs, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_diffs_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_post_paper</span></code> - Part C: Table 4 diffs, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_extended</span></code> - Part C: Table 4: all panels, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_panel_a_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_extended</span></code> - Part C: Table 4 panel A, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_panel_a_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_paper_window</span></code> - Part C: Table 4 panel A, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_panel_a_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_post_paper</span></code> - Part C: Table 4 panel A, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_panel_b_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_extended</span></code> - Part C: Table 4 panel B, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_panel_b_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_paper_window</span></code> - Part C: Table 4 panel B, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_panel_b_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_post_paper</span></code> - Part C: Table 4 panel B, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_panel_c_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_extended</span></code> - Part C: Table 4 panel C, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_panel_c_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_paper_window</span></code> - Part C: Table 4 panel C, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_panel_c_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_post_paper</span></code> - Part C: Table 4 panel C, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_panel_d_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_extended</span></code> - Part C: Table 4 panel D, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_panel_d_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_paper_window</span></code> - Part C: Table 4 panel D, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_panel_d_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_post_paper</span></code> - Part C: Table 4 panel D, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_panel_e_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_extended</span></code> - Part C: Table 4 panel E, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_panel_e_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_paper_window</span></code> - Part C: Table 4 panel E, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_panel_e_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_post_paper</span></code> - Part C: Table 4 panel E, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_paper_window</span></code> - Part C: Table 4: all panels, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_post_paper</span></code> - Part C: Table 4: all panels, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_sample_counts_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_extended</span></code> - Part C: Table 4 sample_counts, extended</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_sample_counts_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_paper_window</span></code> - Part C: Table 4 sample_counts, paper_window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="crsp_taq_table4_sample_counts_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_post_paper</span></code> - Part C: Table 4 sample_counts, post_paper</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="extension_criteria_verdicts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:extension_criteria_verdicts</span></code> - Extension: pre-registered criteria and verdicts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sim_figure2_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_figure2_summary</span></code> - Figure 2: estimated spread of four estimators vs. trading frequency (single-series)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sim_figure3_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_figure3_summary</span></code> - Figure 3: standard deviation of eight estimators vs. the true spread</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_order_splitting_summary</span></code> - Extension e1: EDGE under order splitting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sim_paper_design_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_paper_design_summary</span></code> - Extension e1p: the paper’s simulation design</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sim_prob_thinning_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_prob_thinning_summary</span></code> - Extension e1b: minutes without trades</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sim_rho_hat_precision_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_rho_hat_precision_summary</span></code> - Extension e6: precision of rho_hat</a></li>
+<li class="toctree-l1"><a class="reference internal" href="sim_table2_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_table2_summary</span></code> - Table 2: bias and dispersion of eight estimators under two trading frequencies</a></li>
+<li class="toctree-l1"><a class="reference internal" href="taq_benchmark_coverage.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:taq_benchmark_coverage</span></code> - Part C: TAQ benchmark coverage by month</a></li>
+
+</ul>
+
+    </div>
+</nav></div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__categories">
+  <h3>
+    <a href="../../charts/index/category.html">Categories</a>
+  </h3>
+  <ul>
+     
+    <li>
+      <a href="../../charts/index/category/coverage.html">Coverage (3)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/crsp.html">Crsp (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/edge.html">Edge (6)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/extension.html">Extension (5)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/figure-2.html">Figure 2 (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/figure-3.html">Figure 3 (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/figure-4.html">Figure 4 (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/figure-5.html">Figure 5 (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/gmm.html">Gmm (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/order-splitting.html">Order Splitting (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/part-a.html">Part A (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/part-b.html">Part B (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/part-c.html">Part C (4)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/pre-registration.html">Pre-Registration (1)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/reliability-map.html">Reliability Map (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/replication.html">Replication (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/rho_hat.html">Rho_Hat (3)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/size.html">Size (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/taq.html">Taq (4)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/trading-frequency.html">Trading Frequency (2)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/validation.html">Validation (3)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__tagcloud">
+  <link
+    rel="stylesheet"
+    href="../../../_static/ablog/tagcloud.css"
+    type="text/css"
+  />
+  <h3><a href="../../charts/index/tag.html">Tags</a></h3>
+  <ul class="ablog-cloud">
+     
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/part-b-cleaned-crsp-daily-prices.html">Part B: cleaned CRSP daily prices</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-2">
+      <a href="../../charts/index/tag/part-b-cleaned-crsp-monthly-size-crsp_dailycleanmonthly_sizeparquet.html">Part B: cleaned CRSP monthly size (crsp_daily/clean/monthly_size.parquet)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-2">
+      <a href="../../charts/index/tag/part-b-monthly-spread-estimates.html">Part B: monthly spread estimates</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-3">
+      <a href="../../charts/index/tag/part-c-matched-crsp-taq-panel.html">Part C: matched CRSP-TAQ panel</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/part-c-monthly-taq-benchmark-spreads-hj.html">Part C: monthly TAQ benchmark spreads (HJ)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-2">
+      <a href="../../charts/index/tag/simulation-simulate_ohlc-srcsimulationssimulatorpy.html">Simulation: simulate_ohlc (src/simulations/simulator.py)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-5">
+      <a href="../../charts/index/tag/simulation-simulate_ohlc_violations-srcsimulationsviolationspy.html">Simulation: simulate_ohlc_violations (src/simulations/violations.py)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/the-papers-design.html">the paper's design</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/the-papers-single-series-design-not-the-monte_carlopy-finite-sample-experiment.html">the paper's single-series design (not the monte_carlo.py finite-sample experiment)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../../_sources/cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_order_splitting_summary.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Dataframe: zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_order_splitting_summary - Extension e1: EDGE under order splitting</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dataframe-glimpse">DataFrame Glimpse</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#provenance">Provenance</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dataframe-manifest">Dataframe Manifest</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipeline-manifest">Pipeline Manifest</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <section class="tex2jax_ignore mathjax_ignore" id="dataframe-zhenqili2004-p04-ardia-guidotti-kroencke-2024-sim-order-splitting-summary-extension-e1-edge-under-order-splitting">
+<h1>Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_order_splitting_summary</span></code> - Extension e1: EDGE under order splitting<a class="headerlink" href="#dataframe-zhenqili2004-p04-ardia-guidotti-kroencke-2024-sim-order-splitting-summary-extension-e1-edge-under-order-splitting" title="Link to this heading">#</a></h1>
+<p class="cb-freshness">Data updated <time class="cb-relative-time" datetime="2026-12-09T23:28:44+00:00" title="2026-12-09 23:28 UTC">2026-12-09</time></p><p><strong>What it is.</strong> One of the four summary tables of the extension’s Monte Carlo
+experiments (README, section “Extension”). The four tables share these columns;
+each holds one experiment:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>dataframe</p></th>
+<th class="head"><p>experiment</p></th>
+<th class="head"><p>design</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sim_order_splitting_summary</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">e1</span></code></p></td>
+<td><p>trade-sign autocorrelation <code class="docutils literal notranslate"><span class="pre">rho</span></code> x trades per bar (every minute trades)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sim_prob_thinning_summary</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">e1b</span></code></p></td>
+<td><p>minutes without trades (<code class="docutils literal notranslate"><span class="pre">prob</span></code>), under both models of sign persistence</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sim_rho_hat_precision_summary</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">e6</span></code></p></td>
+<td><p>sample size x spread / volatility, at <code class="docutils literal notranslate"><span class="pre">rho</span> <span class="pre">=</span> <span class="pre">0.3</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sim_paper_design_summary</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">e1p</span></code></p></td>
+<td><p>the paper’s design (one month of 21 daily bars), descriptive only</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Provenance.</strong> No external data. Prices are simulated by
+<code class="docutils literal notranslate"><span class="pre">simulate_ohlc_violations</span></code> (<code class="docutils literal notranslate"><span class="pre">src/simulations/violations.py</span></code>), which extends the
+paper’s simulation (<code class="docutils literal notranslate"><span class="pre">src/simulations/simulator.py</span></code>, a port of the author’s R
+<code class="docutils literal notranslate"><span class="pre">sim()</span></code>) with autocorrelated trade signs. <code class="docutils literal notranslate"><span class="pre">src/extension/experiments.py</span></code> runs
+every cell of an experiment 400 times with committed seeds, scores each sample
+with every estimator (<code class="docutils literal notranslate"><span class="pre">src/estimators/</span></code>, <code class="docutils literal notranslate"><span class="pre">src/extension/diagnostics.py</span></code>), and
+writes this summary and a per-trial table (<code class="docutils literal notranslate"><span class="pre">&lt;stem&gt;_trials.parquet</span></code>). Built by
+<code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">extension_experiments</span></code>. Two runs of the same commit give the same table.</p>
+<p><strong>Grain.</strong> One row per design cell x estimator. Spread estimators follow the
+paper’s conventions: a negative squared-spread estimate is set to zero only at
+the final estimate (Eq. 26), and the fraction of non-positive estimates is
+counted before that reset.</p>
+<p><strong>Columns.</strong></p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>column</p></th>
+<th class="head"><p>meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">experiment</span></code>, <code class="docutils literal notranslate"><span class="pre">cell</span></code></p></td>
+<td><p>experiment key and the index of the design cell in it</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">n_bars</span></code></p></td>
+<td><p>bars in each simulated sample</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">trades</span></code></p></td>
+<td><p>one-minute slots per bar</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">prob</span></code></p></td>
+<td><p>probability that a slot has a trade</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">trades_per_bar_expected</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">trades</span> <span class="pre">*</span> <span class="pre">prob</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">spread</span></code></p></td>
+<td><p>true spread <code class="docutils literal notranslate"><span class="pre">S</span></code> (proportional: 0.01 = 1%)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">spread_to_volatility</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">S</span></code> over the per-bar volatility of the efficient price</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">volatility</span></code></p></td>
+<td><p>per-bar volatility of the efficient price</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">overnight</span></code></p></td>
+<td><p>volatility of the close-to-open return (0 here)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rho</span></code></p></td>
+<td><p>trade-sign autocorrelation: a trade keeps the previous sign with probability <code class="docutils literal notranslate"><span class="pre">(1</span> <span class="pre">+</span> <span class="pre">rho)</span> <span class="pre">/</span> <span class="pre">2</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">persistence</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">time</span></code>: persistence decays through minutes without a trade; <code class="docutils literal notranslate"><span class="pre">trade</span></code>: it passes from trade to trade</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>, <code class="docutils literal notranslate"><span class="pre">impact</span></code></p></td>
+<td><p>permanent price impact and its model (none in these experiments)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">auction_open</span></code>, <code class="docutils literal notranslate"><span class="pre">auction_close</span></code>, <code class="docutils literal notranslate"><span class="pre">tick</span></code></p></td>
+<td><p>auction prints and price grid (none here; <code class="docutils literal notranslate"><span class="pre">tick</span></code> NaN)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">prediction</span></code></p></td>
+<td><p>which analytical prediction applies to the cell (<code class="docutils literal notranslate"><span class="pre">order_splitting</span></code> here)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n_trials</span></code></p></td>
+<td><p>simulated samples in the cell</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rho_b_realized_mean</span></code></p></td>
+<td><p>mean realized sign correlation of the two trades at a bar boundary (the truth for <code class="docutils literal notranslate"><span class="pre">rho_hat</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rho_b_expected_mean</span></code></p></td>
+<td><p>the boundary correlation the design implies</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">boundary_gap_mean_mean</span></code></p></td>
+<td><p>mean number of slots between the two boundary trades</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">effective_spread_mean</span></code></p></td>
+<td><p>root mean square effective spread of all trades (paper’s Eq. 1)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">effective_spread_open_close_mean</span></code></p></td>
+<td><p>the same over the open and close trades only: what EDGE targets</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">trades_per_bar_mean</span></code></p></td>
+<td><p>realized trades per bar</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">estimator</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">EDGE</span></code>, its building blocks <code class="docutils literal notranslate"><span class="pre">OHL</span></code>, <code class="docutils literal notranslate"><span class="pre">OHLC</span></code>, <code class="docutils literal notranslate"><span class="pre">CHL</span></code>, <code class="docutils literal notranslate"><span class="pre">CHLO</span></code>, <code class="docutils literal notranslate"><span class="pre">AR</span></code>, <code class="docutils literal notranslate"><span class="pre">CS</span></code>, <code class="docutils literal notranslate"><span class="pre">Roll</span></code>, <code class="docutils literal notranslate"><span class="pre">spread_x1</span></code> (<code class="docutils literal notranslate"><span class="pre">sqrt(max(mean</span> <span class="pre">x1,</span> <span class="pre">0))</span></code>), or <code class="docutils literal notranslate"><span class="pre">rho_hat</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n_valid</span></code></p></td>
+<td><p>samples with a defined estimate</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">median</span></code>, <code class="docutils literal notranslate"><span class="pre">sd</span></code></p></td>
+<td><p>across samples (spread estimators after the reset to zero)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bias_open_close</span></code>, <code class="docutils literal notranslate"><span class="pre">rmse_open_close</span></code></p></td>
+<td><p>error against <code class="docutils literal notranslate"><span class="pre">effective_spread_open_close</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bias_all</span></code>, <code class="docutils literal notranslate"><span class="pre">rmse_all</span></code></p></td>
+<td><p>error against <code class="docutils literal notranslate"><span class="pre">effective_spread</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fnpe</span></code></p></td>
+<td><p>share of non-positive estimates, before the reset</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mean_s2</span></code>, <code class="docutils literal notranslate"><span class="pre">se_s2</span></code></p></td>
+<td><p>EDGE row: mean signed squared spread and its standard error</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mean_predicted_s2</span></code></p></td>
+<td><p>EDGE row: mean predicted squared spread <code class="docutils literal notranslate"><span class="pre">S^2</span> <span class="pre">(1</span> <span class="pre">-</span> <span class="pre">w2</span> <span class="pre">rho_b)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mean_w2</span></code></p></td>
+<td><p>EDGE row: mean weight of EDGE on the moment <code class="docutils literal notranslate"><span class="pre">x2</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">median_bias</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rho_hat</span></code> row: median of <code class="docutils literal notranslate"><span class="pre">rho_hat</span> <span class="pre">-</span> <span class="pre">rho_b</span></code> (realized)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">coverage</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rho_hat</span></code> row: share of samples whose 95% interval covers the realized <code class="docutils literal notranslate"><span class="pre">rho_b</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reject_rate</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rho_hat</span></code> row: share of samples in which the z-test of <code class="docutils literal notranslate"><span class="pre">E[x1]</span> <span class="pre">=</span> <span class="pre">E[x2]</span></code> rejects at 5%</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reliable_rate</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rho_hat</span></code> row: share of samples that <code class="docutils literal notranslate"><span class="pre">edge_diagnostics</span></code> flags as reliable</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mean_se</span></code>, <code class="docutils literal notranslate"><span class="pre">coverage_expected</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rho_hat</span></code> row, supplementary: mean standard error, and coverage of the design’s <code class="docutils literal notranslate"><span class="pre">rho_b</span></code>. Added after the first runs; not used by the verdicts</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Columns that do not apply to an estimator are empty (NaN).</p>
+<section id="dataframe-glimpse">
+<h2>DataFrame Glimpse<a class="headerlink" href="#dataframe-glimpse" title="Link to this heading">#</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Rows: 630
+Columns: 45
+$ experiment                        &lt;str&gt; 'e1', 'e1', 'e1', 'e1', 'e1'
+$ cell                              &lt;i64&gt; 0, 0, 0, 0, 0
+$ n_bars                            &lt;i64&gt; 2000, 2000, 2000, 2000, 2000
+$ trades                            &lt;i64&gt; 2, 2, 2, 2, 2
+$ prob                              &lt;f64&gt; 1.0, 1.0, 1.0, 1.0, 1.0
+$ trades_per_bar_expected           &lt;f64&gt; 2.0, 2.0, 2.0, 2.0, 2.0
+$ spread                            &lt;f64&gt; 0.01, 0.01, 0.01, 0.01, 0.01
+$ spread_to_volatility              &lt;f64&gt; 0.67, 0.67, 0.67, 0.67, 0.67
+$ volatility                        &lt;f64&gt; 0.014925373134328358, 0.014925373134328358, 0.014925373134328358, 0.014925373134328358, 0.014925373134328358
+$ overnight                         &lt;f64&gt; 0.0, 0.0, 0.0, 0.0, 0.0
+$ rho                               &lt;f64&gt; 0.0, 0.0, 0.0, 0.0, 0.0
+$ persistence                       &lt;str&gt; 'time', 'time', 'time', 'time', 'time'
+$ alpha                             &lt;f64&gt; 0.0, 0.0, 0.0, 0.0, 0.0
+$ impact                            &lt;str&gt; 'surprise', 'surprise', 'surprise', 'surprise', 'surprise'
+$ auction_open                     &lt;bool&gt; False, False, False, False, False
+$ auction_close                    &lt;bool&gt; False, False, False, False, False
+$ tick                              &lt;f64&gt; null, null, null, null, null
+$ prediction                        &lt;str&gt; 'order_splitting', 'order_splitting', 'order_splitting', 'order_splitting', 'order_splitting'
+$ n_trials                          &lt;i64&gt; 400, 400, 400, 400, 400
+$ rho_b_realized_mean               &lt;f64&gt; 0.0008829414707353675, 0.0008829414707353675, 0.0008829414707353675, 0.0008829414707353675, 0.0008829414707353675
+$ rho_b_expected_mean               &lt;f64&gt; 0.0, 0.0, 0.0, 0.0, 0.0
+$ boundary_gap_mean_mean            &lt;f64&gt; 1.0, 1.0, 1.0, 1.0, 1.0
+$ effective_spread_mean             &lt;f64&gt; 0.0099999999999999, 0.0099999999999999, 0.0099999999999999, 0.0099999999999999, 0.0099999999999999
+$ effective_spread_open_close_mean  &lt;f64&gt; 0.0099999999999999, 0.0099999999999999, 0.0099999999999999, 0.0099999999999999, 0.0099999999999999
+$ trades_per_bar_mean               &lt;f64&gt; 2.0, 2.0, 2.0, 2.0, 2.0
+$ estimator                         &lt;str&gt; 'EDGE', 'OHL', 'OHLC', 'CHL', 'CHLO'
+$ n_valid                           &lt;i64&gt; 400, 400, 400, 400, 400
+$ mean                              &lt;f64&gt; 0.009996304631601964, 0.009991343246939646, 0.00996232398935301, 0.010007782541213907, 0.00998035471121219
+$ median                            &lt;f64&gt; 0.00998750212991205, 0.00997842993037933, 0.00999014154389509, 0.010031409272039129, 0.010004857054575059
+$ bias_open_close                   &lt;f64&gt; -3.695368397932516e-06, -8.65675306025259e-06, -3.767601064688896e-05, 7.782541214009765e-06, -1.964528878770829e-05
+$ rmse_open_close                   &lt;f64&gt; 0.000540980340696454, 0.000769395063404901, 0.0007332437820412983, 0.0007779837553656146, 0.000720491396357247
+$ bias_all                          &lt;f64&gt; -3.6953683979325336e-06, -8.65675306025261e-06, -3.767601064688898e-05, 7.78254121400976e-06, -1.9645288787708315e-05
+$ rmse_all                          &lt;f64&gt; 0.000540980340696454, 0.000769395063404901, 0.0007332437820412983, 0.0007779837553656146, 0.000720491396357247
+$ fnpe                              &lt;f64&gt; 0.0, 0.0, 0.0, 0.0, 0.0
+$ mean_s2                           &lt;f64&gt; 0.00010021875236105937, null, null, null, null
+$ se_s2                             &lt;f64&gt; 5.407984698737357e-07, null, null, null, null
+$ mean_predicted_s2                 &lt;f64&gt; 9.994599181840564e-05, null, null, null, null
+$ mean_w2                           &lt;f64&gt; 0.5428325903587785, null, null, null, null
+$ median_bias                       &lt;f64&gt; null, null, null, null, null
+$ sd                                &lt;f64&gt; 0.0005416451994411556, 0.000770309851544658, 0.000733192259470414, 0.000778919086312945, 0.0007211254882319077
+$ coverage                          &lt;f64&gt; null, null, null, null, null
+$ reject_rate                       &lt;f64&gt; null, null, null, null, null
+$ reliable_rate                     &lt;f64&gt; null, null, null, null, null
+$ mean_se                           &lt;f64&gt; null, null, null, null, null
+$ coverage_expected                 &lt;f64&gt; null, null, null, null, null
+</pre></div>
+</div>
+</section>
+<section id="provenance">
+<h2>Provenance<a class="headerlink" href="#provenance" title="Link to this heading">#</a></h2>
+<p>What this is, where it is, what made it and from what, as <code class="docutils literal notranslate"><span class="pre">index.json</span></code> records it.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>What</p></td>
+<td><p>Dataframe <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_order_splitting_summary</span></code>, of pipeline <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Where</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">./_output/extension/e1_order_splitting.parquet</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Content</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sha256:c893a15acfa35f4456477d3ce9bdd015d306b572dee69c16fe1e034c7976d214</span></code> · 70,894 bytes · 630 rows · 45 columns</p></td>
+</tr>
+<tr class="row-odd"><td><p>Built by</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">doit</span></code> in <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Series</p></td>
+<td><p>45 columns documented</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Used by:</strong> <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:chart/ext_reliability_trades</span></code>, <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:chart/ext_rho_hat_vs_truth</span></code>, <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:chart/ext_splitting_bias</span></code></p>
+</section>
+<section id="dataframe-manifest">
+<h2>Dataframe Manifest<a class="headerlink" href="#dataframe-manifest" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Dataframe Name</p></th>
+<th class="head"><p>Extension e1: EDGE under order splitting</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Dataframe ID</p></td>
+<td><p><a class="reference internal" href="#"><span class="std std-doc">sim_order_splitting_summary</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Sources</p></td>
+<td><p>Simulation: simulate_ohlc_violations (src/simulations/violations.py)</p></td>
+</tr>
+<tr class="row-even"><td><p>Providers</p></td>
+<td><p>This project</p></td>
+</tr>
+<tr class="row-odd"><td><p>Tags</p></td>
+<td><p>Extension, Simulation, Order Splitting, Edge, Rho_Hat</p></td>
+</tr>
+<tr class="row-even"><td><p>How is data pulled?</p></td>
+<td><p>Generated by src/extension/experiments.py (doit extension_experiments:e1)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Dataframe Path</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">./_output/extension/e1_order_splitting.parquet</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Linked Charts:</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../charts/zhenqili2004--p04_ardia_guidotti_kroencke_2024.ext_reliability_trades.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:chart/ext_reliability_trades</span></a></p></li>
+<li><p><a class="reference internal" href="../../charts/zhenqili2004--p04_ardia_guidotti_kroencke_2024.ext_rho_hat_vs_truth.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:chart/ext_rho_hat_vs_truth</span></a></p></li>
+<li><p><a class="reference internal" href="../../charts/zhenqili2004--p04_ardia_guidotti_kroencke_2024.ext_splitting_bias.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:chart/ext_splitting_bias</span></a></p></li>
+</ul>
+</section>
+<section id="pipeline-manifest">
+<h2>Pipeline Manifest<a class="headerlink" href="#pipeline-manifest" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Pipeline Name</p></th>
+<th class="head"><p>p04_ardia_guidotti_kroencke_2024</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pipeline ID</p></td>
+<td><p><a class="reference internal" href="../../../index.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Maintainer</p></td>
+<td><p>Zhenqi Li</p></td>
+</tr>
+<tr class="row-even"><td><p>Contributors</p></td>
+<td><p>Zhenqi Li, Jimmy Zhang, Weijie Shen, Brendon Wang</p></td>
+</tr>
+<tr class="row-odd"><td><p>Repository</p></td>
+<td><p><a class="github reference external" href="https://github.com/zhenqili2004/p04_ardia_guidotti_kroencke_2024">zhenqili2004/p04_ardia_guidotti_kroencke_2024</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Pipeline Web Page</p></td>
+<td><p><a href="https://zhenqili2004.github.io/p04_ardia_guidotti_kroencke_2024/">Pipeline Web Page</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>OS Compatibility</p></td>
+<td><p>Windows, Linux, macOS</p></td>
+</tr>
+<tr class="row-even"><td><p>Linked Dataframes</p></td>
+<td><p><a class="reference internal" href="crsp_estimator_availability.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_estimator_availability</span></a><br>  <a class="reference internal" href="crsp_input_coverage.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_input_coverage</span></a><br>  <a class="reference internal" href="crsp_taq_fig4_corr.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig4_corr</span></a><br>  <a class="reference internal" href="crsp_taq_fig5_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig5_extended</span></a><br>  <a class="reference internal" href="crsp_taq_fig5_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig5_paper_window</span></a><br>  <a class="reference internal" href="crsp_taq_table3_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_extended</span></a><br>  <a class="reference internal" href="crsp_taq_table3_four_method_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_extended</span></a><br>  <a class="reference internal" href="crsp_taq_table3_four_method_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_paper_window</span></a><br>  <a class="reference internal" href="crsp_taq_table3_four_method_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_post_paper</span></a><br>  <a class="reference internal" href="crsp_taq_table3_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_paper_window</span></a><br>  <a class="reference internal" href="crsp_taq_table3_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_post_paper</span></a><br>  <a class="reference internal" href="crsp_taq_table3_sample_counts.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_sample_counts</span></a><br>  <a class="reference internal" href="crsp_taq_table4_cutoffs_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_extended</span></a><br>  <a class="reference internal" href="crsp_taq_table4_cutoffs_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_paper_window</span></a><br>  <a class="reference internal" href="crsp_taq_table4_cutoffs_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_post_paper</span></a><br>  <a class="reference internal" href="crsp_taq_table4_diffs_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_extended</span></a><br>  <a class="reference internal" href="crsp_taq_table4_diffs_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_paper_window</span></a><br>  <a class="reference internal" href="crsp_taq_table4_diffs_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_post_paper</span></a><br>  <a class="reference internal" href="crsp_taq_table4_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_extended</span></a><br>  <a class="reference internal" href="crsp_taq_table4_panel_a_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_extended</span></a><br>  <a class="reference internal" href="crsp_taq_table4_panel_a_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_paper_window</span></a><br>  <a class="reference internal" href="crsp_taq_table4_panel_a_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_post_paper</span></a><br>  <a class="reference internal" href="crsp_taq_table4_panel_b_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_extended</span></a><br>  <a class="reference internal" href="crsp_taq_table4_panel_b_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_paper_window</span></a><br>  <a class="reference internal" href="crsp_taq_table4_panel_b_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_post_paper</span></a><br>  <a class="reference internal" href="crsp_taq_table4_panel_c_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_extended</span></a><br>  <a class="reference internal" href="crsp_taq_table4_panel_c_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_paper_window</span></a><br>  <a class="reference internal" href="crsp_taq_table4_panel_c_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_post_paper</span></a><br>  <a class="reference internal" href="crsp_taq_table4_panel_d_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_extended</span></a><br>  <a class="reference internal" href="crsp_taq_table4_panel_d_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_paper_window</span></a><br>  <a class="reference internal" href="crsp_taq_table4_panel_d_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_post_paper</span></a><br>  <a class="reference internal" href="crsp_taq_table4_panel_e_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_extended</span></a><br>  <a class="reference internal" href="crsp_taq_table4_panel_e_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_paper_window</span></a><br>  <a class="reference internal" href="crsp_taq_table4_panel_e_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_post_paper</span></a><br>  <a class="reference internal" href="crsp_taq_table4_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_paper_window</span></a><br>  <a class="reference internal" href="crsp_taq_table4_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_post_paper</span></a><br>  <a class="reference internal" href="crsp_taq_table4_sample_counts_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_extended</span></a><br>  <a class="reference internal" href="crsp_taq_table4_sample_counts_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_paper_window</span></a><br>  <a class="reference internal" href="crsp_taq_table4_sample_counts_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_post_paper</span></a><br>  <a class="reference internal" href="extension_criteria_verdicts.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:extension_criteria_verdicts</span></a><br>  <a class="reference internal" href="sim_figure2_summary.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_figure2_summary</span></a><br>  <a class="reference internal" href="sim_figure3_summary.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_figure3_summary</span></a><br>  <a class="reference internal" href="#"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_order_splitting_summary</span></a><br>  <a class="reference internal" href="sim_paper_design_summary.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_paper_design_summary</span></a><br>  <a class="reference internal" href="sim_prob_thinning_summary.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_prob_thinning_summary</span></a><br>  <a class="reference internal" href="sim_rho_hat_precision_summary.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_rho_hat_precision_summary</span></a><br>  <a class="reference internal" href="sim_table2_summary.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_table2_summary</span></a><br>  <a class="reference internal" href="taq_benchmark_coverage.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:taq_benchmark_coverage</span></a><br></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Build Commands:</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">doit</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+<div class="section ablog__blog_comments">
+   
+</div>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="sim_figure3_summary.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_figure3_summary</span></code> - Figure 3: standard deviation of eight estimators vs. the true spread</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="sim_paper_design_summary.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_paper_design_summary</span></code> - Extension e1p: the paper’s simulation design</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dataframe-glimpse">DataFrame Glimpse</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#provenance">Provenance</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dataframe-manifest">Dataframe Manifest</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipeline-manifest">Pipeline Manifest</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Zhenqi Li
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, Zhenqi Li.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
