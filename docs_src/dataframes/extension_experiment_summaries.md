@@ -4,10 +4,10 @@ each holds one experiment:
 
 | dataframe | experiment | design |
 |---|---|---|
-| `sim_order_splitting_summary` | `e1` | trade-sign autocorrelation `rho` x trades per bar (every minute trades) |
-| `sim_prob_thinning_summary` | `e1b` | minutes without trades (`prob`), under both models of sign persistence |
-| `sim_rho_hat_precision_summary` | `e6` | sample size x spread / volatility, at `rho = 0.3` |
-| `sim_paper_design_summary` | `e1p` | the paper's design (one month of 21 daily bars), descriptive only |
+| `x_order_splitting` | `e1` | trade-sign autocorrelation `rho` x trades per bar (every minute trades) |
+| `x_prob_thinning` | `e1b` | minutes without trades (`prob`), under both models of sign persistence |
+| `x_rho_hat_precision` | `e6` | sample size x spread / volatility, at `rho = 0.3` |
+| `x_paper_design` | `e1p` | the paper's design (one month of 21 daily bars), descriptive only |
 
 **Provenance.** No external data. Prices are simulated by
 `simulate_ohlc_violations` (`src/simulations/violations.py`), which extends the
