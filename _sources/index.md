@@ -1,8 +1,8 @@
-# p04_ardia_guidotti_kroencke_2024
+# Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices
 
 
 ```{raw} html
-<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-10T01:05:50+00:00" title="2026-12-10 01:05 UTC">2026-12-10</time></p>
+<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-10T02:26:20+00:00" title="2026-12-10 02:26 UTC">2026-12-10</time></p>
 ```
 
 
@@ -16,9 +16,9 @@ Last updated: {sub-ref}`today`
 ```{toctree}
 :maxdepth: 1
 :caption: Notebooks 📖
-02. Tour of the cleaned CRSP and TAQ data <cb/notebooks/zhenqili2004--p04_ardia_guidotti_kroencke_2024/02_crsp_taq_tour>
-05. Extension tour: EDGE when its assumptions fail <cb/notebooks/zhenqili2004--p04_ardia_guidotti_kroencke_2024/05_extension_tour>
-01. Simulations tour: Table 2, Figure 2, and Figure 3 <cb/notebooks/zhenqili2004--p04_ardia_guidotti_kroencke_2024/01_simulations_tour>
+01. Simulations tour: Table 2, Figure 2, and Figure 3 <cb/notebooks/P04/01_simulations_tour>
+02. Tour of the cleaned CRSP and TAQ data <cb/notebooks/P04/02_crsp_taq_tour>
+05. Extension tour: EDGE when its assumptions fail <cb/notebooks/P04/05_extension_tour>
 ```
 
 
@@ -37,54 +37,27 @@ cb/charts.md
 ```{toctree}
 :maxdepth: 1
 :caption: Pipeline Dataframes 📊
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_estimator_availability.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_input_coverage.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig4_corr.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig5_extended.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig5_paper_window.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_extended.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_extended.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_paper_window.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_post_paper.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_paper_window.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_post_paper.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_sample_counts.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_extended.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_paper_window.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_post_paper.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_extended.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_paper_window.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_post_paper.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_extended.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_extended.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_paper_window.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_post_paper.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_extended.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_paper_window.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_post_paper.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_extended.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_paper_window.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_post_paper.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_extended.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_paper_window.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_post_paper.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_extended.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_paper_window.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_post_paper.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_paper_window.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_post_paper.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_extended.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_paper_window.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_post_paper.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/extension_criteria_verdicts.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_figure2_summary.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_figure3_summary.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_order_splitting_summary.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_paper_design_summary.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_prob_thinning_summary.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_rho_hat_precision_summary.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_table2_summary.md
-cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/taq_benchmark_coverage.md
+cb/dataframes/P04/a_figure2.md
+cb/dataframes/P04/a_figure3.md
+cb/dataframes/P04/a_table2.md
+cb/dataframes/P04/b_crsp_coverage.md
+cb/dataframes/P04/b_estimator_availability.md
+cb/dataframes/P04/c_figure4.md
+cb/dataframes/P04/c_figure5_full.md
+cb/dataframes/P04/c_figure5_paper.md
+cb/dataframes/P04/c_table3_full.md
+cb/dataframes/P04/c_table3_paper.md
+cb/dataframes/P04/c_table3_sample_counts.md
+cb/dataframes/P04/c_table3_update.md
+cb/dataframes/P04/c_table4_full.md
+cb/dataframes/P04/c_table4_paper.md
+cb/dataframes/P04/c_table4_update.md
+cb/dataframes/P04/c_taq_coverage.md
+cb/dataframes/P04/x_criteria_verdicts.md
+cb/dataframes/P04/x_order_splitting.md
+cb/dataframes/P04/x_paper_design.md
+cb/dataframes/P04/x_prob_thinning.md
+cb/dataframes/P04/x_rho_hat_precision.md
 ```
 
 
@@ -96,16 +69,16 @@ cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/taq_benchmark_cover
 
 
 ## Pipeline Specs
-| Pipeline Name                   | p04_ardia_guidotti_kroencke_2024                       |
+| Pipeline Name                   | Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices                       |
 |---------------------------------|--------------------------------------------------------|
-| Pipeline ID                     | [zhenqili2004/p04_ardia_guidotti_kroencke_2024](./index.md)              |
+| Pipeline ID                     | [P04](./index.md)              |
 | Maintainer                      | Zhenqi Li               |
 | Contributors                    | Zhenqi Li, Jimmy Zhang, Weijie Shen, Brendon Wang |
 | Repository                     | https://github.com/zhenqili2004/p04_ardia_guidotti_kroencke_2024                  |
 | Pipeline Web Page               | <a href="https://zhenqili2004.github.io/p04_ardia_guidotti_kroencke_2024/">Pipeline Web Page</a> |
-| Date of Last Code Update        | 2026-12-10 01:05:50 UTC           |
+| Date of Last Code Update        | 2026-12-10 02:26:20 UTC           |
 | OS Compatibility                | Windows, Linux, macOS |
-| Linked Dataframes               |  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_estimator_availability](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_estimator_availability.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_input_coverage](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_input_coverage.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig4_corr](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig4_corr.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig5_extended](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig5_extended.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig5_paper_window](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig5_paper_window.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_extended](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_extended.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_extended](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_extended.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_paper_window](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_paper_window.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_post_paper](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_post_paper.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_paper_window](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_paper_window.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_post_paper](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_post_paper.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_sample_counts](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_sample_counts.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_extended](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_extended.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_paper_window](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_paper_window.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_post_paper](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_post_paper.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_extended](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_extended.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_paper_window](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_paper_window.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_post_paper](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_post_paper.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_extended](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_extended.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_extended](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_extended.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_paper_window](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_paper_window.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_post_paper](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_post_paper.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_extended](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_extended.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_paper_window](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_paper_window.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_post_paper](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_post_paper.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_extended](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_extended.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_paper_window](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_paper_window.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_post_paper](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_post_paper.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_extended](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_extended.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_paper_window](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_paper_window.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_post_paper](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_post_paper.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_extended](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_extended.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_paper_window](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_paper_window.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_post_paper](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_post_paper.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_paper_window](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_paper_window.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_post_paper](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_post_paper.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_extended](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_extended.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_paper_window](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_paper_window.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_post_paper](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_post_paper.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:extension_criteria_verdicts](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/extension_criteria_verdicts.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_figure2_summary](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_figure2_summary.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_figure3_summary](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_figure3_summary.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_order_splitting_summary](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_order_splitting_summary.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_paper_design_summary](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_paper_design_summary.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_prob_thinning_summary](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_prob_thinning_summary.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_rho_hat_precision_summary](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_rho_hat_precision_summary.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_table2_summary](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_table2_summary.md)<br>  [zhenqili2004/p04_ardia_guidotti_kroencke_2024:taq_benchmark_coverage](cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/taq_benchmark_coverage.md)<br>  |
+| Linked Dataframes               |  [P04:a_figure2](cb/dataframes/P04/a_figure2.md)<br>  [P04:a_figure3](cb/dataframes/P04/a_figure3.md)<br>  [P04:a_table2](cb/dataframes/P04/a_table2.md)<br>  [P04:b_crsp_coverage](cb/dataframes/P04/b_crsp_coverage.md)<br>  [P04:b_estimator_availability](cb/dataframes/P04/b_estimator_availability.md)<br>  [P04:c_figure4](cb/dataframes/P04/c_figure4.md)<br>  [P04:c_figure5_full](cb/dataframes/P04/c_figure5_full.md)<br>  [P04:c_figure5_paper](cb/dataframes/P04/c_figure5_paper.md)<br>  [P04:c_table3_full](cb/dataframes/P04/c_table3_full.md)<br>  [P04:c_table3_paper](cb/dataframes/P04/c_table3_paper.md)<br>  [P04:c_table3_sample_counts](cb/dataframes/P04/c_table3_sample_counts.md)<br>  [P04:c_table3_update](cb/dataframes/P04/c_table3_update.md)<br>  [P04:c_table4_full](cb/dataframes/P04/c_table4_full.md)<br>  [P04:c_table4_paper](cb/dataframes/P04/c_table4_paper.md)<br>  [P04:c_table4_update](cb/dataframes/P04/c_table4_update.md)<br>  [P04:c_taq_coverage](cb/dataframes/P04/c_taq_coverage.md)<br>  [P04:x_criteria_verdicts](cb/dataframes/P04/x_criteria_verdicts.md)<br>  [P04:x_order_splitting](cb/dataframes/P04/x_order_splitting.md)<br>  [P04:x_paper_design](cb/dataframes/P04/x_paper_design.md)<br>  [P04:x_prob_thinning](cb/dataframes/P04/x_prob_thinning.md)<br>  [P04:x_rho_hat_precision](cb/dataframes/P04/x_rho_hat_precision.md)<br>  |
 
 
 **Build Commands:**
@@ -146,8 +119,15 @@ PDF:
   run from a clean clone, every statistic auto-generated, CI on every push,
   a registered ChartBook site, and tests that keep each prose claim honest.
 
-The quickest tour is the [`Quick Start`](#quick-start) below. If you only want
-to look at the exhibits without WRDS, see
+The quickest tour is the **live ChartBook site**:
+**https://zhenqili2004.github.io/p04_ardia_guidotti_kroencke_2024/** —
+no install, no WRDS; every table, chart and tour notebook from the full
+pipeline is already rendered. The site is a snapshot rebuilt manually
+from `main` when Parts A–C outputs change, not auto-deployed.
+
+If you want to reproduce the numbers, the [`Quick Start`](#quick-start)
+below walks a clean clone to the compiled report. To browse the site
+locally without WRDS access, see
 [Preview the site without WRDS](#preview-the-site-without-wrds).
 
 ## About this project
@@ -251,6 +231,11 @@ Download and install from [tug.org](https://tug.org/):
 [Windows](https://tug.org/texlive/windows.html#install) · [macOS](https://tug.org/mactex/mactex-download.html).
 Make sure `latexmk` is on your `PATH` (`latexmk --version` should succeed).
 
+If an existing TinyTeX installation reports a stale `pdflatex` format, rebuild
+it with `fmtutil-sys --byfmt pdflatex`. For a user-owned TinyTeX installation
+this needs no `sudo`. If `fmtutil-user` reports "path setup is -sys type",
+use `fmtutil-sys` instead. See the [validated setup notes](reports/CLEAN_CLONE_VALIDATION.md#setup-checks).
+
 ### 3. Install the Python environment
 
 Python 3.14.10 and every package are pinned to exact versions in `uv.lock`, so
@@ -323,15 +308,43 @@ If `doit pull` later fails with a libpq *"no password supplied"* error, the
 
 ### 5. Run the full pipeline
 
+Check CRSP access first. Granting ChartBook render trust is recommended:
+
 ```bash
-doit          # Route A without activated .venv: uv run doit
+uv run --locked python src/pull_crsp_daily.py --check
+uv run --locked chartbook trust --render  # recommended; see below
+uv run --locked doit
 ```
 
-`doit` builds, in order: CRSP pulls → cleaning → monthly estimates → TAQ pulls
-→ HJ benchmark → CRSP–TAQ merge → Part A simulations (Table 2, Figures 2–3) →
-Part C empirical analyses (Tables 3–4, Figures 4–5) → replication report PDF
-→ ChartBook site. On a cold cache the WRDS pulls dominate the wall time; a
-subsequent `doit` run after no source changes rebuilds nothing.
+With Route B's activated conda environment, omit `uv run --locked` from these
+commands. ChartBook trust applies to this checkout. In chartbook 0.6.0, the
+noninteractive site build inside `doit` can render files within an untrusted
+clone without prompting. Render trust avoids the interactive prompt when
+building the site directly and permits reading data/output paths outside the
+clone; grant it in each new checkout when using those external paths.
+The access check covers CRSP; the full run also requires the TAQ and link-table
+permissions listed above.
+
+`doit` schedules the CRSP pulls, cleaning and monthly estimates; TAQ pulls,
+HJ benchmark and CRSP–TAQ merge; Part A simulations and extension; Part C
+empirical analyses; notebooks, tests, the ChartBook site and report PDF
+according to their dependencies. After a successful run, repeat
+`uv run --locked doit` without editing or pulling: every task should show `--`
+(skipped), with no `.  ` execution lines.
+
+**Measured clean-clone run:** commit `a588753` completed in **44 min 5 sec**
+on an Apple silicon Mac (macOS 15.7.4, arm64), including WRDS downloads,
+with **703 tests passed and 3 expected failures**.
+The unchanged second run skipped **all 30 tasks** in **0.49 seconds**. The clone
+occupied **6.65 GiB**, including **5.73 GiB** of data and **0.88 GiB** for its
+Python environment. Allow **10–12 GiB of additional free space** for a new
+clone and working headroom; runtime depends on the machine and WRDS service.
+These measurements exclude environment installation and external package/TeX
+caches. They cover the recorded commit, before the notebook and site URL
+changes in PRs #41–42. Current `main` also executes the Part B/C tour notebook
+added after this validation; allow additional time for it, which has not been
+measured in this clean-clone record. See the [validation record and repeat procedure](reports/CLEAN_CLONE_VALIDATION.md)
+for evidence, timing scope and the unresolved ROLL comparisons.
 
 ### 6. Where the results live
 
@@ -339,8 +352,12 @@ subsequent `doit` run after no source changes rebuilds nothing.
   single LaTeX document (source: `reports/replication_report.tex`,
   task `replication_report`) containing every table and figure the
   pipeline produces, with captions that state what each exhibit shows.
-- **The ChartBook site:** `docs/index.html` — opens locally; every registered
-  dataframe and chart links back to the script that writes it.
+- **The ChartBook site:** `docs/index.html` — opens locally; every
+  registered dataframe and chart links back to the script that writes
+  it. The same site is published at
+  https://zhenqili2004.github.io/p04_ardia_guidotti_kroencke_2024/
+  (snapshot rebuilt manually from `main` when outputs change; not
+  auto-deployed).
 - **Underlying CSVs, TEX tables and PDFs:** `_output/simulations/`,
   `_output/crsp_taq/`, `_output/crsp_daily/`, `_output/crsp_monthly/`,
   `_output/extension/` — the raw artifacts that feed the PDF and the site.
@@ -351,6 +368,12 @@ subsequent `doit` run after no source changes rebuilds nothing.
   `.html` copy in `_output/`.
 
 ### Preview the site without WRDS
+
+If you just want to *browse* the site, use the live version at
+https://zhenqili2004.github.io/p04_ardia_guidotti_kroencke_2024/ —
+it has the full WRDS-backed build already rendered. The instructions
+below are only for when you want to build the site locally from a
+clone, without a WRDS subscription.
 
 Without WRDS access you can still see the site's structure and the
 WRDS-free results, in two separate steps.

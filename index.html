@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>p04_ardia_guidotti_kroencke_2024 &#8212; p04_ardia_guidotti_kroencke_2024</title>
+    <title>Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices &#8212; Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices</title>
   
   
   
@@ -57,7 +57,7 @@
     <link rel="icon" href="_static/favicon.ico"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="02. Tour of the cleaned CRSP and TAQ data" href="cb/notebooks/zhenqili2004--p04_ardia_guidotti_kroencke_2024/02_crsp_taq_tour.html" /> 
+    <link rel="next" title="01. Simulations tour: Table 2, Figure 2, and Figure 3" href="cb/notebooks/P04/01_simulations_tour.html" /> 
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
@@ -148,8 +148,8 @@
       
     
     
-    <img src="_static/logo.png" class="logo__image only-light" alt="p04_ardia_guidotti_kroencke_2024 - Home"/>
-    <img src="_static/logo.png" class="logo__image only-dark pst-js-only" alt="p04_ardia_guidotti_kroencke_2024 - Home"/>
+    <img src="_static/logo.png" class="logo__image only-light" alt="Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices - Home"/>
+    <img src="_static/logo.png" class="logo__image only-dark pst-js-only" alt="Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices - Home"/>
   
   
 </a></div>
@@ -166,15 +166,15 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1 current active">
                 <a class="reference internal" href="#">
-                    p04_ardia_guidotti_kroencke_2024
+                    Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices
                 </a>
             </li>
         </ul>
         <p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/zhenqili2004--p04_ardia_guidotti_kroencke_2024/02_crsp_taq_tour.html">02. Tour of the cleaned CRSP and TAQ data</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/zhenqili2004--p04_ardia_guidotti_kroencke_2024/05_extension_tour.html">05. Extension tour: EDGE when its assumptions fail</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/zhenqili2004--p04_ardia_guidotti_kroencke_2024/01_simulations_tour.html">01. Simulations tour: Table 2, Figure 2, and Figure 3</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/P04/01_simulations_tour.html">01. Simulations tour: Table 2, Figure 2, and Figure 3</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/P04/02_crsp_taq_tour.html">02. Tour of the cleaned CRSP and TAQ data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/P04/05_extension_tour.html">05. Extension tour: EDGE when its assumptions fail</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
 <ul class="nav bd-sidenav">
@@ -182,94 +182,40 @@
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
 <ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_estimator_availability.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_estimator_availability</span></code> - Part B: monthly estimator availability</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/a_figure2.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:a_figure2</span></code> - Figure 2: estimated spread vs. trading frequency</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/a_figure3.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:a_figure3</span></code> - Figure 3: dispersion of the eight estimators vs. the true spread</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/a_table2.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:a_table2</span></code> - Table 2: bias and dispersion of the eight estimators</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/b_crsp_coverage.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:b_crsp_coverage</span></code> - CRSP input coverage by month</a></li>
 
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_input_coverage.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_input_coverage</span></code> - Part B: CRSP input coverage by month</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/b_estimator_availability.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:b_estimator_availability</span></code> - Estimator availability by month</a></li>
 
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig4_corr.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig4_corr</span></code> - Part C: monthly cross-sectional correlation with the TAQ benchmark</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_figure4.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_figure4</span></code> - Figure 4: monthly cross-sectional correlation with the TAQ benchmark</a></li>
 
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig5_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig5_extended</span></code> - Part C: correlation with the TAQ benchmark by size decile, extended window</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_figure5_full.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_figure5_full</span></code> - Figure 5: correlation with the TAQ benchmark by size decile, full sample</a></li>
 
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig5_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig5_paper_window</span></code> - Part C: correlation with the TAQ benchmark by size decile, paper window</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_figure5_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_figure5_paper</span></code> - Figure 5: correlation with the TAQ benchmark by size decile, paper period</a></li>
 
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_extended</span></code> - Part C: Table 3, extended window (every month the panel covers)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table3_full.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table3_full</span></code> - Table 3: estimators vs. the TAQ benchmark, full sample</a></li>
 
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_extended</span></code> - Part C: historical four-method Table 3 comparison, extended</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table3_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table3_paper</span></code> - Table 3: estimators vs. the TAQ benchmark, paper period (to Dec 2021)</a></li>
 
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_paper_window</span></code> - Part C: historical four-method Table 3 comparison, paper_window</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table3_sample_counts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table3_sample_counts</span></code> - Table 3: sample counts by window</a></li>
 
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_post_paper</span></code> - Part C: historical four-method Table 3 comparison, post_paper</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table3_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table3_update</span></code> - Table 3: estimators vs. the TAQ benchmark, update (after Dec 2021)</a></li>
 
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_paper_window</span></code> - Part C: Table 3, paper window (through December 2021)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table4_full.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table4_full</span></code> - Table 4: correlation with the TAQ benchmark by group, full sample</a></li>
 
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_post_paper</span></code> - Part C: Table 3, post-paper window (after December 2021)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table4_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table4_paper</span></code> - Table 4: correlation with the TAQ benchmark by group, paper period (to Dec 2021)</a></li>
 
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_sample_counts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_sample_counts</span></code> - Part C: four-method and eight-method sample counts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table4_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table4_update</span></code> - Table 4: correlation with the TAQ benchmark by group, update (after Dec 2021)</a></li>
 
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_extended</span></code> - Part C: Table 4 cutoffs, extended</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_taq_coverage.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_taq_coverage</span></code> - TAQ benchmark coverage by month</a></li>
 
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_paper_window</span></code> - Part C: Table 4 cutoffs, paper_window</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_post_paper</span></code> - Part C: Table 4 cutoffs, post_paper</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_extended</span></code> - Part C: Table 4 diffs, extended</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_paper_window</span></code> - Part C: Table 4 diffs, paper_window</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_post_paper</span></code> - Part C: Table 4 diffs, post_paper</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_extended</span></code> - Part C: Table 4: all panels, extended</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_extended</span></code> - Part C: Table 4 panel A, extended</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_paper_window</span></code> - Part C: Table 4 panel A, paper_window</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_post_paper</span></code> - Part C: Table 4 panel A, post_paper</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_extended</span></code> - Part C: Table 4 panel B, extended</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_paper_window</span></code> - Part C: Table 4 panel B, paper_window</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_post_paper</span></code> - Part C: Table 4 panel B, post_paper</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_extended</span></code> - Part C: Table 4 panel C, extended</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_paper_window</span></code> - Part C: Table 4 panel C, paper_window</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_post_paper</span></code> - Part C: Table 4 panel C, post_paper</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_extended</span></code> - Part C: Table 4 panel D, extended</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_paper_window</span></code> - Part C: Table 4 panel D, paper_window</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_post_paper</span></code> - Part C: Table 4 panel D, post_paper</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_extended</span></code> - Part C: Table 4 panel E, extended</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_paper_window</span></code> - Part C: Table 4 panel E, paper_window</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_post_paper</span></code> - Part C: Table 4 panel E, post_paper</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_paper_window</span></code> - Part C: Table 4: all panels, paper_window</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_post_paper</span></code> - Part C: Table 4: all panels, post_paper</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_extended</span></code> - Part C: Table 4 sample_counts, extended</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_paper_window</span></code> - Part C: Table 4 sample_counts, paper_window</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_post_paper</span></code> - Part C: Table 4 sample_counts, post_paper</a></li>
-
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/extension_criteria_verdicts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:extension_criteria_verdicts</span></code> - Extension: pre-registered criteria and verdicts</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_figure2_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_figure2_summary</span></code> - Figure 2: estimated spread of four estimators vs. trading frequency (single-series)</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_figure3_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_figure3_summary</span></code> - Figure 3: standard deviation of eight estimators vs. the true spread</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_order_splitting_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_order_splitting_summary</span></code> - Extension e1: EDGE under order splitting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_paper_design_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_paper_design_summary</span></code> - Extension e1p: the paper’s simulation design</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_prob_thinning_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_prob_thinning_summary</span></code> - Extension e1b: minutes without trades</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_rho_hat_precision_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_rho_hat_precision_summary</span></code> - Extension e6: precision of rho_hat</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_table2_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_table2_summary</span></code> - Table 2: bias and dispersion of eight estimators under two trading frequencies</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/taq_benchmark_coverage.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:taq_benchmark_coverage</span></code> - Part C: TAQ benchmark coverage by month</a></li>
-
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/x_criteria_verdicts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_criteria_verdicts</span></code> - Extension: pre-registered criteria and verdicts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/x_order_splitting.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_order_splitting</span></code> - Extension e1: EDGE under order splitting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/x_paper_design.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_paper_design</span></code> - Extension e1p: the paper’s simulation design</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/x_prob_thinning.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_prob_thinning</span></code> - Extension e1b: minutes without trades</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/x_rho_hat_precision.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_rho_hat_precision</span></code> - Extension e6: precision of rho_hat</a></li>
 </ul>
 
     </div>
@@ -282,15 +228,11 @@
   <ul>
      
     <li>
-      <a href="cb/charts/index/category/coverage.html">Coverage (3)</a>
+      <a href="cb/charts/index/category/data-validation.html">Data Validation (3)</a>
     </li>
       
     <li>
-      <a href="cb/charts/index/category/crsp.html">Crsp (2)</a>
-    </li>
-      
-    <li>
-      <a href="cb/charts/index/category/edge.html">Edge (6)</a>
+      <a href="cb/charts/index/category/empirical-results.html">Empirical Results (3)</a>
     </li>
       
     <li>
@@ -298,71 +240,7 @@
     </li>
       
     <li>
-      <a href="cb/charts/index/category/figure-2.html">Figure 2 (1)</a>
-    </li>
-      
-    <li>
-      <a href="cb/charts/index/category/figure-3.html">Figure 3 (1)</a>
-    </li>
-      
-    <li>
-      <a href="cb/charts/index/category/figure-4.html">Figure 4 (1)</a>
-    </li>
-      
-    <li>
-      <a href="cb/charts/index/category/figure-5.html">Figure 5 (2)</a>
-    </li>
-      
-    <li>
-      <a href="cb/charts/index/category/gmm.html">Gmm (1)</a>
-    </li>
-      
-    <li>
-      <a href="cb/charts/index/category/order-splitting.html">Order Splitting (1)</a>
-    </li>
-      
-    <li>
-      <a href="cb/charts/index/category/part-a.html">Part A (2)</a>
-    </li>
-      
-    <li>
-      <a href="cb/charts/index/category/part-b.html">Part B (2)</a>
-    </li>
-      
-    <li>
-      <a href="cb/charts/index/category/part-c.html">Part C (4)</a>
-    </li>
-      
-    <li>
-      <a href="cb/charts/index/category/pre-registration.html">Pre-Registration (1)</a>
-    </li>
-      
-    <li>
-      <a href="cb/charts/index/category/reliability-map.html">Reliability Map (2)</a>
-    </li>
-      
-    <li>
-      <a href="cb/charts/index/category/replication.html">Replication (2)</a>
-    </li>
-      
-    <li>
-      <a href="cb/charts/index/category/rho_hat.html">Rho_Hat (3)</a>
-    </li>
-      
-    <li>
-      <a href="cb/charts/index/category/size.html">Size (2)</a>
-    </li>
-      
-    <li>
-      <a href="cb/charts/index/category/taq.html">Taq (4)</a>
-    </li>
-      
-    <li>
-      <a href="cb/charts/index/category/trading-frequency.html">Trading Frequency (2)</a>
-    </li>
-      
-    <li>
-      <a href="cb/charts/index/category/validation.html">Validation (3)</a>
+      <a href="cb/charts/index/category/simulations.html">Simulations (2)</a>
     </li>
      
   </ul>
@@ -555,7 +433,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>p04_ardia_guidotti_kroencke_2024</h1>
+    <h1>Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -610,17 +488,17 @@
                 
 <div id="searchbox"></div>
                 <article class="bd-article">
-                   <section class="tex2jax_ignore mathjax_ignore" id="p04-ardia-guidotti-kroencke-2024">
-<h1>p04_ardia_guidotti_kroencke_2024<a class="headerlink" href="#p04-ardia-guidotti-kroencke-2024" title="Link to this heading">#</a></h1>
-<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-10T01:05:50+00:00" title="2026-12-10 01:05 UTC">2026-12-10</time></p><p>Last updated: 2026-12-10 01:05:56 UTC</p>
+                   <section class="tex2jax_ignore mathjax_ignore" id="efficient-estimation-of-bid-ask-spreads-from-open-high-low-and-close-prices">
+<h1>Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices<a class="headerlink" href="#efficient-estimation-of-bid-ask-spreads-from-open-high-low-and-close-prices" title="Link to this heading">#</a></h1>
+<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-10T02:26:20+00:00" title="2026-12-10 02:26 UTC">2026-12-10</time></p><p>Last updated: 2026-12-10 04:09:50 UTC</p>
 <section id="table-of-contents">
 <h2>Table of Contents<a class="headerlink" href="#table-of-contents" title="Link to this heading">#</a></h2>
 <div class="toctree-wrapper compound">
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/zhenqili2004--p04_ardia_guidotti_kroencke_2024/02_crsp_taq_tour.html">02. Tour of the cleaned CRSP and TAQ data</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/zhenqili2004--p04_ardia_guidotti_kroencke_2024/05_extension_tour.html">05. Extension tour: EDGE when its assumptions fail</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/zhenqili2004--p04_ardia_guidotti_kroencke_2024/01_simulations_tour.html">01. Simulations tour: Table 2, Figure 2, and Figure 3</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/P04/01_simulations_tour.html">01. Simulations tour: Table 2, Figure 2, and Figure 3</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/P04/02_crsp_taq_tour.html">02. Tour of the cleaned CRSP and TAQ data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/P04/05_extension_tour.html">05. Extension tour: EDGE when its assumptions fail</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">
@@ -630,111 +508,57 @@
 </ul>
 </div>
 <ul class="postlist-style-none postlist simple">
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/zhenqili2004--p04_ardia_guidotti_kroencke_2024.ext_prob_thinning.html">Chart: Extension: rho_hat when minutes go without trades</a></p></li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/zhenqili2004--p04_ardia_guidotti_kroencke_2024.ext_rho_hat_vs_truth.html">Chart: Extension: rho_hat against the boundary correlation</a></p></li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/zhenqili2004--p04_ardia_guidotti_kroencke_2024.ext_reliability_trades.html">Chart: Extension: reliability map, trades per bar x rho</a></p></li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/zhenqili2004--p04_ardia_guidotti_kroencke_2024.ext_reliability_precision.html">Chart: Extension: reliability map, sample size x spread / volatility</a></p></li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/zhenqili2004--p04_ardia_guidotti_kroencke_2024.ext_splitting_bias.html">Chart: Extension: EDGE under order splitting</a></p></li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/zhenqili2004--p04_ardia_guidotti_kroencke_2024.sim_figure3.html">Chart: Figure 3: standard deviation of eight estimators vs. the true spread</a></p></li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/zhenqili2004--p04_ardia_guidotti_kroencke_2024.sim_figure2.html">Chart: Figure 2: estimated spread of four estimators vs. trading frequency</a></p></li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/zhenqili2004--p04_ardia_guidotti_kroencke_2024.crsp_taq_fig5.html">Chart: Figure 5: correlation with the TAQ benchmark by size decile, paper window</a></p></li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/zhenqili2004--p04_ardia_guidotti_kroencke_2024.crsp_taq_fig5_extended.html">Chart: Figure 5 (extended): correlation with the TAQ benchmark by size decile, every month</a></p></li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/zhenqili2004--p04_ardia_guidotti_kroencke_2024.crsp_taq_fig4.html">Chart: Figure 4: monthly cross-sectional correlation with the TAQ benchmark</a></p></li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/zhenqili2004--p04_ardia_guidotti_kroencke_2024.taq_benchmark_coverage.html">Chart: Part C: TAQ benchmark coverage</a></p></li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/zhenqili2004--p04_ardia_guidotti_kroencke_2024.crsp_estimator_availability.html">Chart: Part B: monthly estimator availability</a></p></li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/zhenqili2004--p04_ardia_guidotti_kroencke_2024.crsp_input_coverage.html">Chart: Part B: CRSP input coverage</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.crsp_taq_fig5.html">Chart: Figure 5: correlation with the TAQ benchmark by size decile, paper period</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.crsp_taq_fig5_extended.html">Chart: Figure 5: correlation with the TAQ benchmark by size decile, full sample</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.crsp_taq_fig4.html">Chart: Figure 4: monthly cross-sectional correlation with the TAQ benchmark</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.taq_benchmark_coverage.html">Chart: TAQ benchmark coverage</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.ext_prob_thinning.html">Chart: Extension: rho_hat when minutes go without trades</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.ext_reliability_trades.html">Chart: Extension: reliability map, trades per bar x rho</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.ext_reliability_precision.html">Chart: Extension: reliability map, sample size x spread / volatility</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.ext_rho_hat_vs_truth.html">Chart: Extension: rho_hat against the boundary correlation</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.ext_splitting_bias.html">Chart: Extension: EDGE under order splitting</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.sim_figure2.html">Chart: Figure 2: estimated spread of four estimators vs. trading frequency</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.sim_figure3.html">Chart: Figure 3: standard deviation of eight estimators vs. the true spread</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.crsp_estimator_availability.html">Chart: Estimator availability by month</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.crsp_input_coverage.html">Chart: CRSP input coverage</a></p></li>
 </ul>
 <div class="toctree-wrapper compound">
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_estimator_availability.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_estimator_availability</span></code> - Part B: monthly estimator availability</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_estimator_availability.html#parts-b-and-c-coverage-reports">Parts B and C: coverage reports</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_input_coverage.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_input_coverage</span></code> - Part B: CRSP input coverage by month</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_input_coverage.html#parts-b-and-c-coverage-reports">Parts B and C: coverage reports</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig4_corr.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig4_corr</span></code> - Part C: monthly cross-sectional correlation with the TAQ benchmark</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig4_corr.html#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig5_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig5_extended</span></code> - Part C: correlation with the TAQ benchmark by size decile, extended window</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig5_extended.html#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig5_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig5_paper_window</span></code> - Part C: correlation with the TAQ benchmark by size decile, paper window</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig5_paper_window.html#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_extended</span></code> - Part C: Table 3, extended window (every month the panel covers)</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_extended.html#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_extended</span></code> - Part C: historical four-method Table 3 comparison, extended</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_extended.html#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_paper_window</span></code> - Part C: historical four-method Table 3 comparison, paper_window</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_paper_window.html#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_post_paper</span></code> - Part C: historical four-method Table 3 comparison, post_paper</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_post_paper.html#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_paper_window</span></code> - Part C: Table 3, paper window (through December 2021)</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_paper_window.html#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_post_paper</span></code> - Part C: Table 3, post-paper window (after December 2021)</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_post_paper.html#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_sample_counts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_sample_counts</span></code> - Part C: four-method and eight-method sample counts</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_sample_counts.html#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_extended</span></code> - Part C: Table 4 cutoffs, extended</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_extended.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_paper_window</span></code> - Part C: Table 4 cutoffs, paper_window</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_paper_window.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_post_paper</span></code> - Part C: Table 4 cutoffs, post_paper</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_post_paper.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_extended</span></code> - Part C: Table 4 diffs, extended</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_extended.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_paper_window</span></code> - Part C: Table 4 diffs, paper_window</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_paper_window.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_post_paper</span></code> - Part C: Table 4 diffs, post_paper</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_post_paper.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_extended</span></code> - Part C: Table 4: all panels, extended</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_extended.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_extended</span></code> - Part C: Table 4 panel A, extended</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_extended.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_paper_window</span></code> - Part C: Table 4 panel A, paper_window</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_paper_window.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_post_paper</span></code> - Part C: Table 4 panel A, post_paper</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_post_paper.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_extended</span></code> - Part C: Table 4 panel B, extended</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_extended.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_paper_window</span></code> - Part C: Table 4 panel B, paper_window</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_paper_window.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_post_paper</span></code> - Part C: Table 4 panel B, post_paper</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_post_paper.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_extended</span></code> - Part C: Table 4 panel C, extended</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_extended.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_paper_window</span></code> - Part C: Table 4 panel C, paper_window</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_paper_window.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_post_paper</span></code> - Part C: Table 4 panel C, post_paper</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_post_paper.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_extended</span></code> - Part C: Table 4 panel D, extended</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_extended.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_paper_window</span></code> - Part C: Table 4 panel D, paper_window</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_paper_window.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_post_paper</span></code> - Part C: Table 4 panel D, post_paper</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_post_paper.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_extended</span></code> - Part C: Table 4 panel E, extended</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_extended.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_paper_window</span></code> - Part C: Table 4 panel E, paper_window</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_paper_window.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_post_paper</span></code> - Part C: Table 4 panel E, post_paper</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_post_paper.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_paper_window</span></code> - Part C: Table 4: all panels, paper_window</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_paper_window.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_post_paper</span></code> - Part C: Table 4: all panels, post_paper</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_post_paper.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_extended.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_extended</span></code> - Part C: Table 4 sample_counts, extended</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_extended.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_paper_window.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_paper_window</span></code> - Part C: Table 4 sample_counts, paper_window</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_paper_window.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_post_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_post_paper</span></code> - Part C: Table 4 sample_counts, post_paper</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_post_paper.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/extension_criteria_verdicts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:extension_criteria_verdicts</span></code> - Extension: pre-registered criteria and verdicts</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_figure2_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_figure2_summary</span></code> - Figure 2: estimated spread of four estimators vs. trading frequency (single-series)</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_figure3_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_figure3_summary</span></code> - Figure 3: standard deviation of eight estimators vs. the true spread</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_order_splitting_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_order_splitting_summary</span></code> - Extension e1: EDGE under order splitting</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_paper_design_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_paper_design_summary</span></code> - Extension e1p: the paper’s simulation design</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_prob_thinning_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_prob_thinning_summary</span></code> - Extension e1b: minutes without trades</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_rho_hat_precision_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_rho_hat_precision_summary</span></code> - Extension e6: precision of rho_hat</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_table2_summary.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_table2_summary</span></code> - Table 2: bias and dispersion of eight estimators under two trading frequencies</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/taq_benchmark_coverage.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">zhenqili2004/p04_ardia_guidotti_kroencke_2024:taq_benchmark_coverage</span></code> - Part C: TAQ benchmark coverage by month</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/taq_benchmark_coverage.html#parts-b-and-c-coverage-reports">Parts B and C: coverage reports</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/a_figure2.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:a_figure2</span></code> - Figure 2: estimated spread vs. trading frequency</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/a_figure3.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:a_figure3</span></code> - Figure 3: dispersion of the eight estimators vs. the true spread</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/a_table2.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:a_table2</span></code> - Table 2: bias and dispersion of the eight estimators</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/b_crsp_coverage.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:b_crsp_coverage</span></code> - CRSP input coverage by month</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/b_crsp_coverage.html#parts-b-and-c-coverage-reports">Parts B and C: coverage reports</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/b_estimator_availability.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:b_estimator_availability</span></code> - Estimator availability by month</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/b_estimator_availability.html#parts-b-and-c-coverage-reports">Parts B and C: coverage reports</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_figure4.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_figure4</span></code> - Figure 4: monthly cross-sectional correlation with the TAQ benchmark</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_figure4.html#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_figure5_full.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_figure5_full</span></code> - Figure 5: correlation with the TAQ benchmark by size decile, full sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_figure5_full.html#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_figure5_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_figure5_paper</span></code> - Figure 5: correlation with the TAQ benchmark by size decile, paper period</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_figure5_paper.html#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table3_full.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table3_full</span></code> - Table 3: estimators vs. the TAQ benchmark, full sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table3_full.html#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table3_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table3_paper</span></code> - Table 3: estimators vs. the TAQ benchmark, paper period (to Dec 2021)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table3_paper.html#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table3_sample_counts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table3_sample_counts</span></code> - Table 3: sample counts by window</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table3_sample_counts.html#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table3_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table3_update</span></code> - Table 3: estimators vs. the TAQ benchmark, update (after Dec 2021)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table3_update.html#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table4_full.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table4_full</span></code> - Table 4: correlation with the TAQ benchmark by group, full sample</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table4_full.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table4_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table4_paper</span></code> - Table 4: correlation with the TAQ benchmark by group, paper period (to Dec 2021)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table4_paper.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table4_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table4_update</span></code> - Table 4: correlation with the TAQ benchmark by group, update (after Dec 2021)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_table4_update.html#table-4-grouped-correlations-and-audit-tables">Table 4: grouped correlations and audit tables</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_taq_coverage.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_taq_coverage</span></code> - TAQ benchmark coverage by month</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/c_taq_coverage.html#parts-b-and-c-coverage-reports">Parts B and C: coverage reports</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/x_criteria_verdicts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_criteria_verdicts</span></code> - Extension: pre-registered criteria and verdicts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/x_order_splitting.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_order_splitting</span></code> - Extension e1: EDGE under order splitting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/x_paper_design.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_paper_design</span></code> - Extension e1p: the paper’s simulation design</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/x_prob_thinning.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_prob_thinning</span></code> - Extension e1b: minutes without trades</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/P04/x_rho_hat_precision.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_rho_hat_precision</span></code> - Extension e6: precision of rho_hat</a></li>
 </ul>
 </div>
 </section>
@@ -743,12 +567,12 @@
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Pipeline Name</p></th>
-<th class="head"><p>p04_ardia_guidotti_kroencke_2024</p></th>
+<th class="head"><p>Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Pipeline ID</p></td>
-<td><p><a class="reference internal" href="#"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024</span></a></p></td>
+<td><p><a class="reference internal" href="#"><span class="std std-doc">P04</span></a></p></td>
 </tr>
 <tr class="row-odd"><td><p>Maintainer</p></td>
 <td><p>Zhenqi Li</p></td>
@@ -763,13 +587,13 @@
 <td><p><a href="https://zhenqili2004.github.io/p04_ardia_guidotti_kroencke_2024/">Pipeline Web Page</a></p></td>
 </tr>
 <tr class="row-odd"><td><p>Date of Last Code Update</p></td>
-<td><p>2026-12-10 01:05:50 UTC</p></td>
+<td><p>2026-12-10 02:26:20 UTC</p></td>
 </tr>
 <tr class="row-even"><td><p>OS Compatibility</p></td>
 <td><p>Windows, Linux, macOS</p></td>
 </tr>
 <tr class="row-odd"><td><p>Linked Dataframes</p></td>
-<td><p><a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_estimator_availability.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_estimator_availability</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_input_coverage.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_input_coverage</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig4_corr.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig4_corr</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig5_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig5_extended</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_fig5_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_fig5_paper_window</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_extended</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_extended</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_paper_window</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_four_method_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_four_method_post_paper</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_paper_window</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_post_paper</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table3_sample_counts.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table3_sample_counts</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_extended</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_paper_window</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_cutoffs_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_cutoffs_post_paper</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_extended</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_paper_window</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_diffs_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_diffs_post_paper</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_extended</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_extended</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_paper_window</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_a_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_a_post_paper</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_extended</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_paper_window</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_b_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_b_post_paper</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_extended</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_paper_window</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_c_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_c_post_paper</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_extended</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_paper_window</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_d_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_d_post_paper</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_extended</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_paper_window</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_panel_e_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_panel_e_post_paper</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_paper_window</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_post_paper</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_extended.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_extended</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_paper_window.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_paper_window</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/crsp_taq_table4_sample_counts_post_paper.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:crsp_taq_table4_sample_counts_post_paper</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/extension_criteria_verdicts.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:extension_criteria_verdicts</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_figure2_summary.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_figure2_summary</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_figure3_summary.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_figure3_summary</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_order_splitting_summary.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_order_splitting_summary</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_paper_design_summary.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_paper_design_summary</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_prob_thinning_summary.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_prob_thinning_summary</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_rho_hat_precision_summary.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_rho_hat_precision_summary</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/sim_table2_summary.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:sim_table2_summary</span></a><br>  <a class="reference internal" href="cb/dataframes/zhenqili2004--p04_ardia_guidotti_kroencke_2024/taq_benchmark_coverage.html"><span class="std std-doc">zhenqili2004/p04_ardia_guidotti_kroencke_2024:taq_benchmark_coverage</span></a><br></p></td>
+<td><p><a class="reference internal" href="cb/dataframes/P04/a_figure2.html"><span class="std std-doc">P04:a_figure2</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/a_figure3.html"><span class="std std-doc">P04:a_figure3</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/a_table2.html"><span class="std std-doc">P04:a_table2</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/b_crsp_coverage.html"><span class="std std-doc">P04:b_crsp_coverage</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/b_estimator_availability.html"><span class="std std-doc">P04:b_estimator_availability</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/c_figure4.html"><span class="std std-doc">P04:c_figure4</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/c_figure5_full.html"><span class="std std-doc">P04:c_figure5_full</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/c_figure5_paper.html"><span class="std std-doc">P04:c_figure5_paper</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/c_table3_full.html"><span class="std std-doc">P04:c_table3_full</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/c_table3_paper.html"><span class="std std-doc">P04:c_table3_paper</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/c_table3_sample_counts.html"><span class="std std-doc">P04:c_table3_sample_counts</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/c_table3_update.html"><span class="std std-doc">P04:c_table3_update</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/c_table4_full.html"><span class="std std-doc">P04:c_table4_full</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/c_table4_paper.html"><span class="std std-doc">P04:c_table4_paper</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/c_table4_update.html"><span class="std std-doc">P04:c_table4_update</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/c_taq_coverage.html"><span class="std std-doc">P04:c_taq_coverage</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/x_criteria_verdicts.html"><span class="std std-doc">P04:x_criteria_verdicts</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/x_order_splitting.html"><span class="std std-doc">P04:x_order_splitting</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/x_paper_design.html"><span class="std std-doc">P04:x_paper_design</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/x_prob_thinning.html"><span class="std std-doc">P04:x_prob_thinning</span></a><br>  <a class="reference internal" href="cb/dataframes/P04/x_rho_hat_precision.html"><span class="std std-doc">P04:x_rho_hat_precision</span></a><br></p></td>
 </tr>
 </tbody>
 </table>
@@ -811,8 +635,14 @@ project rubric (see <a class="reference internal" href="#PROJECT_SPEC.md"><span 
 run from a clean clone, every statistic auto-generated, CI on every push,
 a registered ChartBook site, and tests that keep each prose claim honest.</p></li>
 </ul>
-<p>The quickest tour is the <a class="reference internal" href="#quick-start"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">Quick</span> <span class="pre">Start</span></code></span></a> below. If you only want
-to look at the exhibits without WRDS, see
+<p>The quickest tour is the <strong>live ChartBook site</strong>:
+<strong><a class="reference external" href="https://zhenqili2004.github.io/p04_ardia_guidotti_kroencke_2024/">https://zhenqili2004.github.io/p04_ardia_guidotti_kroencke_2024/</a></strong> —
+no install, no WRDS; every table, chart and tour notebook from the full
+pipeline is already rendered. The site is a snapshot rebuilt manually
+from <code class="docutils literal notranslate"><span class="pre">main</span></code> when Parts A–C outputs change, not auto-deployed.</p>
+<p>If you want to reproduce the numbers, the <a class="reference internal" href="#quick-start"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">Quick</span> <span class="pre">Start</span></code></span></a>
+below walks a clean clone to the compiled report. To browse the site
+locally without WRDS access, see
 <a class="reference internal" href="#preview-the-site-without-wrds"><span class="xref myst">Preview the site without WRDS</span></a>.</p>
 </section>
 <section id="about-this-project">
@@ -918,6 +748,10 @@ you edit a file reproduces only what you changed.</p>
 <p>Download and install from <a class="reference external" href="https://tug.org/">tug.org</a>:
 <a class="reference external" href="https://tug.org/texlive/windows.html#install">Windows</a> · <a class="reference external" href="https://tug.org/mactex/mactex-download.html">macOS</a>.
 Make sure <code class="docutils literal notranslate"><span class="pre">latexmk</span></code> is on your <code class="docutils literal notranslate"><span class="pre">PATH</span></code> (<code class="docutils literal notranslate"><span class="pre">latexmk</span> <span class="pre">--version</span></code> should succeed).</p>
+<p>If an existing TinyTeX installation reports a stale <code class="docutils literal notranslate"><span class="pre">pdflatex</span></code> format, rebuild
+it with <code class="docutils literal notranslate"><span class="pre">fmtutil-sys</span> <span class="pre">--byfmt</span> <span class="pre">pdflatex</span></code>. For a user-owned TinyTeX installation
+this needs no <code class="docutils literal notranslate"><span class="pre">sudo</span></code>. If <code class="docutils literal notranslate"><span class="pre">fmtutil-user</span></code> reports “path setup is -sys type”,
+use <code class="docutils literal notranslate"><span class="pre">fmtutil-sys</span></code> instead. See the <a class="reference internal" href="#reports/CLEAN_CLONE_VALIDATION.md#setup-checks"><span class="xref myst">validated setup notes</span></a>.</p>
 </section>
 <section id="install-the-python-environment">
 <h3>3. Install the Python environment<a class="headerlink" href="#install-the-python-environment" title="Link to this heading">#</a></h3>
@@ -982,14 +816,39 @@ in plain text with <code class="docutils literal notranslate"><span class="pre">
 </section>
 <section id="run-the-full-pipeline">
 <h3>5. Run the full pipeline<a class="headerlink" href="#run-the-full-pipeline" title="Link to this heading">#</a></h3>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>doit<span class="w">          </span><span class="c1"># Route A without activated .venv: uv run doit</span>
+<p>Check CRSP access first. Granting ChartBook render trust is recommended:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>--locked<span class="w"> </span>python<span class="w"> </span>src/pull_crsp_daily.py<span class="w"> </span>--check
+uv<span class="w"> </span>run<span class="w"> </span>--locked<span class="w"> </span>chartbook<span class="w"> </span>trust<span class="w"> </span>--render<span class="w">  </span><span class="c1"># recommended; see below</span>
+uv<span class="w"> </span>run<span class="w"> </span>--locked<span class="w"> </span>doit
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">doit</span></code> builds, in order: CRSP pulls → cleaning → monthly estimates → TAQ pulls
-→ HJ benchmark → CRSP–TAQ merge → Part A simulations (Table 2, Figures 2–3) →
-Part C empirical analyses (Tables 3–4, Figures 4–5) → replication report PDF
-→ ChartBook site. On a cold cache the WRDS pulls dominate the wall time; a
-subsequent <code class="docutils literal notranslate"><span class="pre">doit</span></code> run after no source changes rebuilds nothing.</p>
+<p>With Route B’s activated conda environment, omit <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">--locked</span></code> from these
+commands. ChartBook trust applies to this checkout. In chartbook 0.6.0, the
+noninteractive site build inside <code class="docutils literal notranslate"><span class="pre">doit</span></code> can render files within an untrusted
+clone without prompting. Render trust avoids the interactive prompt when
+building the site directly and permits reading data/output paths outside the
+clone; grant it in each new checkout when using those external paths.
+The access check covers CRSP; the full run also requires the TAQ and link-table
+permissions listed above.</p>
+<p><code class="docutils literal notranslate"><span class="pre">doit</span></code> schedules the CRSP pulls, cleaning and monthly estimates; TAQ pulls,
+HJ benchmark and CRSP–TAQ merge; Part A simulations and extension; Part C
+empirical analyses; notebooks, tests, the ChartBook site and report PDF
+according to their dependencies. After a successful run, repeat
+<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">--locked</span> <span class="pre">doit</span></code> without editing or pulling: every task should show <code class="docutils literal notranslate"><span class="pre">--</span></code>
+(skipped), with no <code class="docutils literal notranslate"><span class="pre">.</span>&#160; </code> execution lines.</p>
+<p><strong>Measured clean-clone run:</strong> commit <code class="docutils literal notranslate"><span class="pre">a588753</span></code> completed in <strong>44 min 5 sec</strong>
+on an Apple silicon Mac (macOS 15.7.4, arm64), including WRDS downloads,
+with <strong>703 tests passed and 3 expected failures</strong>.
+The unchanged second run skipped <strong>all 30 tasks</strong> in <strong>0.49 seconds</strong>. The clone
+occupied <strong>6.65 GiB</strong>, including <strong>5.73 GiB</strong> of data and <strong>0.88 GiB</strong> for its
+Python environment. Allow <strong>10–12 GiB of additional free space</strong> for a new
+clone and working headroom; runtime depends on the machine and WRDS service.
+These measurements exclude environment installation and external package/TeX
+caches. They cover the recorded commit, before the notebook and site URL
+changes in PRs #41–42. Current <code class="docutils literal notranslate"><span class="pre">main</span></code> also executes the Part B/C tour notebook
+added after this validation; allow additional time for it, which has not been
+measured in this clean-clone record. See the <a class="reference internal" href="#reports/CLEAN_CLONE_VALIDATION.md"><span class="xref myst">validation record and repeat procedure</span></a>
+for evidence, timing scope and the unresolved ROLL comparisons.</p>
 </section>
 <section id="where-the-results-live">
 <h3>6. Where the results live<a class="headerlink" href="#where-the-results-live" title="Link to this heading">#</a></h3>
@@ -998,8 +857,12 @@ subsequent <code class="docutils literal notranslate"><span class="pre">doit</sp
 single LaTeX document (source: <code class="docutils literal notranslate"><span class="pre">reports/replication_report.tex</span></code>,
 task <code class="docutils literal notranslate"><span class="pre">replication_report</span></code>) containing every table and figure the
 pipeline produces, with captions that state what each exhibit shows.</p></li>
-<li><p><strong>The ChartBook site:</strong> <code class="docutils literal notranslate"><span class="pre">docs/index.html</span></code> — opens locally; every registered
-dataframe and chart links back to the script that writes it.</p></li>
+<li><p><strong>The ChartBook site:</strong> <code class="docutils literal notranslate"><span class="pre">docs/index.html</span></code> — opens locally; every
+registered dataframe and chart links back to the script that writes
+it. The same site is published at
+<a class="reference external" href="https://zhenqili2004.github.io/p04_ardia_guidotti_kroencke_2024/">https://zhenqili2004.github.io/p04_ardia_guidotti_kroencke_2024/</a>
+(snapshot rebuilt manually from <code class="docutils literal notranslate"><span class="pre">main</span></code> when outputs change; not
+auto-deployed).</p></li>
 <li><p><strong>Underlying CSVs, TEX tables and PDFs:</strong> <code class="docutils literal notranslate"><span class="pre">_output/simulations/</span></code>,
 <code class="docutils literal notranslate"><span class="pre">_output/crsp_taq/</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/crsp_daily/</span></code>, <code class="docutils literal notranslate"><span class="pre">_output/crsp_monthly/</span></code>,
 <code class="docutils literal notranslate"><span class="pre">_output/extension/</span></code> — the raw artifacts that feed the PDF and the site.</p></li>
@@ -1012,6 +875,11 @@ and its results (aggregates only), and the extension. Each also has an
 </section>
 <section id="preview-the-site-without-wrds">
 <h3>Preview the site without WRDS<a class="headerlink" href="#preview-the-site-without-wrds" title="Link to this heading">#</a></h3>
+<p>If you just want to <em>browse</em> the site, use the live version at
+<a class="reference external" href="https://zhenqili2004.github.io/p04_ardia_guidotti_kroencke_2024/">https://zhenqili2004.github.io/p04_ardia_guidotti_kroencke_2024/</a> —
+it has the full WRDS-backed build already rendered. The instructions
+below are only for when you want to build the site locally from a
+clone, without a WRDS subscription.</p>
 <p>Without WRDS access you can still see the site’s structure and the
 WRDS-free results, in two separate steps.</p>
 <p><strong>The site.</strong> On a fresh clone, before running <code class="docutils literal notranslate"><span class="pre">doit</span></code>, render it in lax mode:</p>
@@ -1301,11 +1169,11 @@ so Python 3.14 is the newest version the current code supports.</p>
                   
 <div class="prev-next-area">
     <a class="right-next"
-       href="cb/notebooks/zhenqili2004--p04_ardia_guidotti_kroencke_2024/02_crsp_taq_tour.html"
+       href="cb/notebooks/P04/01_simulations_tour.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">02. Tour of the cleaned CRSP and TAQ data</p>
+        <p class="prev-next-title">01. Simulations tour: Table 2, Figure 2, and Figure 3</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

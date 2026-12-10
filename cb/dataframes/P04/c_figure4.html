@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Dataframe: P04:c_figure4 - Figure 4: monthly cross-sectional correlation with the TAQ benchmark &#8212; Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=a3416100" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=1e83680c" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../../_static/documentation_options.js?v=b9472d72"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'cb/dataframes/P04/c_figure4';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../../_static/chartbook-freshness.js?v=8268199e"></script>
+    <link rel="icon" href="../../../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Dataframe: P04:c_figure5_full - Figure 5: correlation with the TAQ benchmark by size decile, full sample" href="c_figure5_full.html" />
+    <link rel="prev" title="Dataframe: P04:b_estimator_availability - Estimator availability by month" href="b_estimator_availability.html" /> 
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+     
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/logo.png" class="logo__image only-light" alt="Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices - Home"/>
+    <img src="../../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../../index.html">
+                    Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/P04/01_simulations_tour.html">01. Simulations tour: Table 2, Figure 2, and Figure 3</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/P04/02_crsp_taq_tour.html">02. Tour of the cleaned CRSP and TAQ data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../notebooks/P04/05_extension_tour.html">05. Extension tour: EDGE when its assumptions fail</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../charts.html">Chart List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="a_figure2.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:a_figure2</span></code> - Figure 2: estimated spread vs. trading frequency</a></li>
+<li class="toctree-l1"><a class="reference internal" href="a_figure3.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:a_figure3</span></code> - Figure 3: dispersion of the eight estimators vs. the true spread</a></li>
+<li class="toctree-l1"><a class="reference internal" href="a_table2.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:a_table2</span></code> - Table 2: bias and dispersion of the eight estimators</a></li>
+<li class="toctree-l1"><a class="reference internal" href="b_crsp_coverage.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:b_crsp_coverage</span></code> - CRSP input coverage by month</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="b_estimator_availability.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:b_estimator_availability</span></code> - Estimator availability by month</a></li>
+
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_figure4</span></code> - Figure 4: monthly cross-sectional correlation with the TAQ benchmark</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="c_figure5_full.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_figure5_full</span></code> - Figure 5: correlation with the TAQ benchmark by size decile, full sample</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="c_figure5_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_figure5_paper</span></code> - Figure 5: correlation with the TAQ benchmark by size decile, paper period</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="c_table3_full.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table3_full</span></code> - Table 3: estimators vs. the TAQ benchmark, full sample</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="c_table3_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table3_paper</span></code> - Table 3: estimators vs. the TAQ benchmark, paper period (to Dec 2021)</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="c_table3_sample_counts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table3_sample_counts</span></code> - Table 3: sample counts by window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="c_table3_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table3_update</span></code> - Table 3: estimators vs. the TAQ benchmark, update (after Dec 2021)</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="c_table4_full.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table4_full</span></code> - Table 4: correlation with the TAQ benchmark by group, full sample</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="c_table4_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table4_paper</span></code> - Table 4: correlation with the TAQ benchmark by group, paper period (to Dec 2021)</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="c_table4_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table4_update</span></code> - Table 4: correlation with the TAQ benchmark by group, update (after Dec 2021)</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="c_taq_coverage.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_taq_coverage</span></code> - TAQ benchmark coverage by month</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="x_criteria_verdicts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_criteria_verdicts</span></code> - Extension: pre-registered criteria and verdicts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="x_order_splitting.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_order_splitting</span></code> - Extension e1: EDGE under order splitting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="x_paper_design.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_paper_design</span></code> - Extension e1p: the paper’s simulation design</a></li>
+<li class="toctree-l1"><a class="reference internal" href="x_prob_thinning.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_prob_thinning</span></code> - Extension e1b: minutes without trades</a></li>
+<li class="toctree-l1"><a class="reference internal" href="x_rho_hat_precision.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_rho_hat_precision</span></code> - Extension e6: precision of rho_hat</a></li>
+</ul>
+
+    </div>
+</nav></div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__categories">
+  <h3>
+    <a href="../../charts/index/category.html">Categories</a>
+  </h3>
+  <ul>
+     
+    <li>
+      <a href="../../charts/index/category/data-validation.html">Data Validation (3)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/empirical-results.html">Empirical Results (3)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/extension.html">Extension (5)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/simulations.html">Simulations (2)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__tagcloud">
+  <link
+    rel="stylesheet"
+    href="../../../_static/ablog/tagcloud.css"
+    type="text/css"
+  />
+  <h3><a href="../../charts/index/tag.html">Tags</a></h3>
+  <ul class="ablog-cloud">
+     
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/part-b-cleaned-crsp-daily-prices.html">Part B: cleaned CRSP daily prices</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-2">
+      <a href="../../charts/index/tag/part-b-cleaned-crsp-monthly-size-crsp_dailycleanmonthly_sizeparquet.html">Part B: cleaned CRSP monthly size (crsp_daily/clean/monthly_size.parquet)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-2">
+      <a href="../../charts/index/tag/part-b-monthly-spread-estimates.html">Part B: monthly spread estimates</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-3">
+      <a href="../../charts/index/tag/part-c-matched-crsp-taq-panel.html">Part C: matched CRSP-TAQ panel</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/part-c-monthly-taq-benchmark-spreads-hj.html">Part C: monthly TAQ benchmark spreads (HJ)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-2">
+      <a href="../../charts/index/tag/simulation-simulate_ohlc-srcsimulationssimulatorpy.html">Simulation: simulate_ohlc (src/simulations/simulator.py)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-5">
+      <a href="../../charts/index/tag/simulation-simulate_ohlc_violations-srcsimulationsviolationspy.html">Simulation: simulate_ohlc_violations (src/simulations/violations.py)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/the-papers-design.html">the paper's design</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/the-papers-single-series-design-not-the-monte_carlopy-finite-sample-experiment.html">the paper's single-series design (not the monte_carlo.py finite-sample experiment)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../../_sources/cb/dataframes/P04/c_figure4.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Dataframe: P04:c_figure4 - Figure 4: monthly cross-sectional correlation with the TAQ benchmark</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_figure4</span></code> - Figure 4: monthly cross-sectional correlation with the TAQ benchmark</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dataframe-glimpse">DataFrame Glimpse</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#provenance">Provenance</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dataframe-manifest">Dataframe Manifest</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipeline-manifest">Pipeline Manifest</a></li>
+</ul>
+</li>
+</ul>
+
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <section class="tex2jax_ignore mathjax_ignore" id="dataframe-p04-c-figure4-figure-4-monthly-cross-sectional-correlation-with-the-taq-benchmark">
+<h1>Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_figure4</span></code> - Figure 4: monthly cross-sectional correlation with the TAQ benchmark<a class="headerlink" href="#dataframe-p04-c-figure4-figure-4-monthly-cross-sectional-correlation-with-the-taq-benchmark" title="Link to this heading">#</a></h1>
+<p class="cb-freshness">Data updated <time class="cb-relative-time" datetime="2026-12-10T04:09:07+00:00" title="2026-12-10 04:09 UTC">2026-12-10</time></p></section>
+<section class="tex2jax_ignore mathjax_ignore" id="part-c-table-3-and-the-figure-45-correlations">
+<h1>Part C: Table 3 and the Figure 4–5 correlations<a class="headerlink" href="#part-c-table-3-and-the-figure-45-correlations" title="Link to this heading">#</a></h1>
+<p><strong>What it is.</strong> The empirical comparison of the OHLC estimators with the TAQ
+benchmark, computed on the shared eight-method subset of the matched CRSP–TAQ panel by <code class="docutils literal notranslate"><span class="pre">src/analyze_crsp_taq.py</span></code>
+(<code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">crsp_taq_report</span></code>), separately for three windows:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>window</p></th>
+<th class="head"><p>months</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">paper_window</span></code></p></td>
+<td><p>through <code class="docutils literal notranslate"><span class="pre">PAPER_SAMPLE_END</span></code> (December 2021), the paper’s sample end</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">extended</span></code></p></td>
+<td><p>every month the panel covers</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">post_paper</span></code></p></td>
+<td><p>after <code class="docutils literal notranslate"><span class="pre">PAPER_SAMPLE_END</span></code> only: does the paper’s ranking hold out of sample?</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Our panel starts in October 2003 (Daily TAQ only), so the paper window is a subset
+of the paper’s 1993–2021 sample, and its numbers are not expected to equal the
+paper’s full-sample Table 3.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">table3_{window}.csv</span></code>.</strong> One row per estimator (EDGE, OHLC, CHLO, OHL, CHL, AR, CS, ROLL) and a final
+HJ row (which fills only <code class="docutils literal notranslate"><span class="pre">N</span></code>, the mean, median, sd and <code class="docutils literal notranslate"><span class="pre">n_valid</span></code>).</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>column</p></th>
+<th class="head"><p>meaning</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">window</span></code>, <code class="docutils literal notranslate"><span class="pre">Estimator</span></code></p></td>
+<td><p>window and estimator</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">N</span></code>, <code class="docutils literal notranslate"><span class="pre">n_valid</span></code>, <code class="docutils literal notranslate"><span class="pre">n_log</span></code>, <code class="docutils literal notranslate"><span class="pre">n_stock_months</span></code></p></td>
+<td><p>rows; non-missing estimates; rows with estimate and benchmark both positive (used by the log metrics); stock-months in the window</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Mean</span> <span class="pre">(%)</span></code>, <code class="docutils literal notranslate"><span class="pre">Med</span> <span class="pre">(%)</span></code>, <code class="docutils literal notranslate"><span class="pre">Sd</span> <span class="pre">(%)</span></code></p></td>
+<td><p>the estimate’s mean, median and standard deviation, in percent</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CorP</span> <span class="pre">(%)</span></code>, <code class="docutils literal notranslate"><span class="pre">CorS</span> <span class="pre">(%)</span></code></p></td>
+<td><p>Pearson and Spearman correlation with <code class="docutils literal notranslate"><span class="pre">hj</span></code>, in percent</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MAPE</span> <span class="pre">(%)</span></code></p></td>
+<td><p>mean of abs(log estimate − log hj) / abs(log hj), in percent</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RMSE</span></code></p></td>
+<td><p>root mean squared log error against <code class="docutils literal notranslate"><span class="pre">hj</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">FNPE</span> <span class="pre">(%)</span></code></p></td>
+<td><p>share of non-positive estimates, in percent</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sample_start</span></code>, <code class="docutils literal notranslate"><span class="pre">sample_end</span></code></p></td>
+<td><p>first and last month in the window</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Shared eligibility.</strong> Table 3 and Figures 4–5 require all eight estimates
+and HJ to be finite; final zeros remain. The <code class="docutils literal notranslate"><span class="pre">common_sample_8</span></code> flag must agree
+with the estimates. This implements the published JFE Table 3/Figure 4 captions
+(p. 10), Figure 5 caption (p. 11), and §5.1.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">table3_four_method_{window}.csv</span></code>.</strong> The prior four-method comparison (EDGE,
+AR, CS, ROLL, plus HJ) on the broader matched panel, retained for auditing.
+It is not the sample used by the current figures. Columns follow Table 3.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">table3_sample_counts.csv</span></code>.</strong> One row per <code class="docutils literal notranslate"><span class="pre">window</span></code>, with
+<code class="docutils literal notranslate"><span class="pre">four_method_stock_months</span></code>, <code class="docutils literal notranslate"><span class="pre">eight_method_stock_months</span></code> and
+<code class="docutils literal notranslate"><span class="pre">dropped_for_components</span></code> (the difference). These are regenerated counts.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">table3_diffs_{window}.csv</span></code>.</strong> One row per estimator and metric: our value
+(<code class="docutils literal notranslate"><span class="pre">ours</span></code>), the paper’s printed full-sample value (<code class="docutils literal notranslate"><span class="pre">paper</span></code>, from
+<code class="docutils literal notranslate"><span class="pre">src/simulations/paper_values_empirical.py</span></code>), <code class="docutils literal notranslate"><span class="pre">diff</span></code>, and where available a
+standard error of the difference (<code class="docutils literal notranslate"><span class="pre">combined_se</span></code>, <code class="docutils literal notranslate"><span class="pre">diff_se</span></code>, with <code class="docutils literal notranslate"><span class="pre">se_method</span></code>:
+<code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">fisher_z</span></code>, <code class="docutils literal notranslate"><span class="pre">binomial</span></code> or <code class="docutils literal notranslate"><span class="pre">none</span></code>).</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">fig4_cross_sectional_corr.csv</span></code>.</strong> Indexed by <code class="docutils literal notranslate"><span class="pre">month</span></code> over the eight-method subset:
+for each month with at least 30 eligible stocks, EDGE/AR/CS/ROLL correlation with <code class="docutils literal notranslate"><span class="pre">hj</span></code>
+across stocks (a fraction, not percent). Figure 4 plots it in percent.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">fig5_size_decile_corr_{window}.csv</span></code>.</strong> Indexed by <code class="docutils literal notranslate"><span class="pre">size_decile</span></code> (1 = smallest):
+EDGE/AR/CS/ROLL pooled correlation with <code class="docutils literal notranslate"><span class="pre">hj</span></code> within the decile (a fraction). A
+stock’s decile uses its final CRSP monthly-size row inside the window, including
+months without TAQ matches, and applies to all its eligible months. This is the
+same rule as Table 4 Panel C: missing/nonpositive/nonfinite final caps are
+excluded without backfill, ties stay together, and empty deciles remain blank.
+Cutoffs use only stocks in the eight-method sample. The source is
+<code class="docutils literal notranslate"><span class="pre">DATA_DIR/crsp_daily/clean/monthly_size.parquet</span></code>. Figure 5 plots the paper window; <code class="docutils literal notranslate"><span class="pre">fig5_extended.pdf</span></code> the extended one.</p>
+<p>A window with no months gives a header-only CSV. <code class="docutils literal notranslate"><span class="pre">_output/crsp_taq/summary.json</span></code>
+records each window’s stock-months, stocks, first and last month, and EDGE’s
+correlation with <code class="docutils literal notranslate"><span class="pre">hj</span></code> and <code class="docutils literal notranslate"><span class="pre">figure5_excluded_for_size</span></code> stock-month count; the <code class="docutils literal notranslate"><span class="pre">*_caption.txt</span></code> files are generated from the same
+results.</p>
+<section id="dataframe-glimpse">
+<h2>DataFrame Glimpse<a class="headerlink" href="#dataframe-glimpse" title="Link to this heading">#</a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Rows: 255
+Columns: 5
+$ month &lt;str&gt; '2003-10-31', '2003-11-30', '2003-12-31', '2004-01-31', '2004-02-29'
+$ EDGE  &lt;f64&gt; 0.680033215699323, 0.70048112032589, 0.665137127095627, 0.659189746303829, 0.62665029473592
+$ AR    &lt;f64&gt; 0.61132065112012, 0.634697547848872, 0.630539274633019, 0.5313084830691926, 0.514203490323205
+$ CS    &lt;f64&gt; 0.378650632990137, 0.37955595020093, 0.356353651150548, 0.301095356994433, 0.2898909132564435
+$ ROLL  &lt;f64&gt; 0.5134250121062903, 0.5441081301591597, 0.470187838665895, 0.4400702732862938, 0.442615012848948
+</pre></div>
+</div>
+</section>
+<section id="provenance">
+<h2>Provenance<a class="headerlink" href="#provenance" title="Link to this heading">#</a></h2>
+<p>What this is, where it is, what made it and from what, as <code class="docutils literal notranslate"><span class="pre">index.json</span></code> records it.</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>What</p></td>
+<td><p>Dataframe <code class="docutils literal notranslate"><span class="pre">P04:c_figure4</span></code>, of pipeline <code class="docutils literal notranslate"><span class="pre">P04</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Where</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">./_output/crsp_taq/fig4_cross_sectional_corr.csv</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Content</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sha256:d380c7b351d57a438a006d156267b4c956ffb90c1d7f1912daabe3b11f364950</span></code> · 22,669 bytes · 255 rows · 5 columns</p></td>
+</tr>
+<tr class="row-odd"><td><p>Built by</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">doit</span></code> in <code class="docutils literal notranslate"><span class="pre">P04</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Series</p></td>
+<td><p>5 columns documented</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Used by:</strong> <code class="docutils literal notranslate"><span class="pre">P04:chart/crsp_taq_fig4</span></code></p>
+</section>
+<section id="dataframe-manifest">
+<h2>Dataframe Manifest<a class="headerlink" href="#dataframe-manifest" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Dataframe Name</p></th>
+<th class="head"><p>Figure 4: monthly cross-sectional correlation with the TAQ benchmark</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Dataframe ID</p></td>
+<td><p><a class="reference internal" href="#"><span class="std std-doc">c_figure4</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Sources</p></td>
+<td><p>Part C: matched CRSP-TAQ panel</p></td>
+</tr>
+<tr class="row-even"><td><p>Providers</p></td>
+<td><p>This project</p></td>
+</tr>
+<tr class="row-odd"><td><p>Tags</p></td>
+<td><p>Empirical Results</p></td>
+</tr>
+<tr class="row-even"><td><p>How is data pulled?</p></td>
+<td><p>Generated by src/analyze_crsp_taq.py (doit crsp_taq_report)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Dataframe Path</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">./_output/crsp_taq/fig4_cross_sectional_corr.csv</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Linked Charts:</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../charts/P04.crsp_taq_fig4.html"><span class="std std-doc">P04:chart/crsp_taq_fig4</span></a></p></li>
+</ul>
+</section>
+<section id="pipeline-manifest">
+<h2>Pipeline Manifest<a class="headerlink" href="#pipeline-manifest" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Pipeline Name</p></th>
+<th class="head"><p>Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pipeline ID</p></td>
+<td><p><a class="reference internal" href="../../../index.html"><span class="std std-doc">P04</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Maintainer</p></td>
+<td><p>Zhenqi Li</p></td>
+</tr>
+<tr class="row-even"><td><p>Contributors</p></td>
+<td><p>Zhenqi Li, Jimmy Zhang, Weijie Shen, Brendon Wang</p></td>
+</tr>
+<tr class="row-odd"><td><p>Repository</p></td>
+<td><p><a class="github reference external" href="https://github.com/zhenqili2004/p04_ardia_guidotti_kroencke_2024">zhenqili2004/p04_ardia_guidotti_kroencke_2024</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Pipeline Web Page</p></td>
+<td><p><a href="https://zhenqili2004.github.io/p04_ardia_guidotti_kroencke_2024/">Pipeline Web Page</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>OS Compatibility</p></td>
+<td><p>Windows, Linux, macOS</p></td>
+</tr>
+<tr class="row-even"><td><p>Linked Dataframes</p></td>
+<td><p><a class="reference internal" href="a_figure2.html"><span class="std std-doc">P04:a_figure2</span></a><br>  <a class="reference internal" href="a_figure3.html"><span class="std std-doc">P04:a_figure3</span></a><br>  <a class="reference internal" href="a_table2.html"><span class="std std-doc">P04:a_table2</span></a><br>  <a class="reference internal" href="b_crsp_coverage.html"><span class="std std-doc">P04:b_crsp_coverage</span></a><br>  <a class="reference internal" href="b_estimator_availability.html"><span class="std std-doc">P04:b_estimator_availability</span></a><br>  <a class="reference internal" href="#"><span class="std std-doc">P04:c_figure4</span></a><br>  <a class="reference internal" href="c_figure5_full.html"><span class="std std-doc">P04:c_figure5_full</span></a><br>  <a class="reference internal" href="c_figure5_paper.html"><span class="std std-doc">P04:c_figure5_paper</span></a><br>  <a class="reference internal" href="c_table3_full.html"><span class="std std-doc">P04:c_table3_full</span></a><br>  <a class="reference internal" href="c_table3_paper.html"><span class="std std-doc">P04:c_table3_paper</span></a><br>  <a class="reference internal" href="c_table3_sample_counts.html"><span class="std std-doc">P04:c_table3_sample_counts</span></a><br>  <a class="reference internal" href="c_table3_update.html"><span class="std std-doc">P04:c_table3_update</span></a><br>  <a class="reference internal" href="c_table4_full.html"><span class="std std-doc">P04:c_table4_full</span></a><br>  <a class="reference internal" href="c_table4_paper.html"><span class="std std-doc">P04:c_table4_paper</span></a><br>  <a class="reference internal" href="c_table4_update.html"><span class="std std-doc">P04:c_table4_update</span></a><br>  <a class="reference internal" href="c_taq_coverage.html"><span class="std std-doc">P04:c_taq_coverage</span></a><br>  <a class="reference internal" href="x_criteria_verdicts.html"><span class="std std-doc">P04:x_criteria_verdicts</span></a><br>  <a class="reference internal" href="x_order_splitting.html"><span class="std std-doc">P04:x_order_splitting</span></a><br>  <a class="reference internal" href="x_paper_design.html"><span class="std std-doc">P04:x_paper_design</span></a><br>  <a class="reference internal" href="x_prob_thinning.html"><span class="std std-doc">P04:x_prob_thinning</span></a><br>  <a class="reference internal" href="x_rho_hat_precision.html"><span class="std std-doc">P04:x_rho_hat_precision</span></a><br></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Build Commands:</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">doit</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+<div class="section ablog__blog_comments">
+   
+</div>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="b_estimator_availability.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:b_estimator_availability</span></code> - Estimator availability by month</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="c_figure5_full.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_figure5_full</span></code> - Figure 5: correlation with the TAQ benchmark by size decile, full sample</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_figure4</span></code> - Figure 4: monthly cross-sectional correlation with the TAQ benchmark</a></li>
+<li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#part-c-table-3-and-the-figure-45-correlations">Part C: Table 3 and the Figure 4–5 correlations</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dataframe-glimpse">DataFrame Glimpse</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#provenance">Provenance</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#dataframe-manifest">Dataframe Manifest</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipeline-manifest">Pipeline Manifest</a></li>
+</ul>
+</li>
+</ul>
+
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Zhenqi Li
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, Zhenqi Li.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

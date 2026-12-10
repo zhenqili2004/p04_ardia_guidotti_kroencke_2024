@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>01. Simulations tour: Table 2, Figure 2, and Figure 3 &#8212; Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/sphinx-book-theme.css?v=a3416100" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=1e83680c" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../../_static/documentation_options.js?v=b9472d72"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+    <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'cb/notebooks/P04/01_simulations_tour';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../../../_static/chartbook-freshness.js?v=8268199e"></script>
+    <link rel="icon" href="../../../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="02. Tour of the cleaned CRSP and TAQ data" href="02_crsp_taq_tour.html" />
+    <link rel="prev" title="Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices" href="../../../index.html" /> 
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="../../../_static/searchtools.js"></script>
+    <script src="../../../_static/language_data.js"></script>
+    <script src="../../../searchindex.js"></script>
+     
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../../_static/logo.png" class="logo__image only-light" alt="Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices - Home"/>
+    <img src="../../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../../index.html">
+                    Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">01. Simulations tour: Table 2, Figure 2, and Figure 3</a></li>
+<li class="toctree-l1"><a class="reference internal" href="02_crsp_taq_tour.html">02. Tour of the cleaned CRSP and TAQ data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="05_extension_tour.html">05. Extension tour: EDGE when its assumptions fail</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../charts.html">Chart List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/a_figure2.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:a_figure2</span></code> - Figure 2: estimated spread vs. trading frequency</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/a_figure3.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:a_figure3</span></code> - Figure 3: dispersion of the eight estimators vs. the true spread</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/a_table2.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:a_table2</span></code> - Table 2: bias and dispersion of the eight estimators</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/b_crsp_coverage.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:b_crsp_coverage</span></code> - CRSP input coverage by month</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/b_estimator_availability.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:b_estimator_availability</span></code> - Estimator availability by month</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/c_figure4.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_figure4</span></code> - Figure 4: monthly cross-sectional correlation with the TAQ benchmark</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/c_figure5_full.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_figure5_full</span></code> - Figure 5: correlation with the TAQ benchmark by size decile, full sample</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/c_figure5_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_figure5_paper</span></code> - Figure 5: correlation with the TAQ benchmark by size decile, paper period</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/c_table3_full.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table3_full</span></code> - Table 3: estimators vs. the TAQ benchmark, full sample</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/c_table3_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table3_paper</span></code> - Table 3: estimators vs. the TAQ benchmark, paper period (to Dec 2021)</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/c_table3_sample_counts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table3_sample_counts</span></code> - Table 3: sample counts by window</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/c_table3_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table3_update</span></code> - Table 3: estimators vs. the TAQ benchmark, update (after Dec 2021)</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/c_table4_full.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table4_full</span></code> - Table 4: correlation with the TAQ benchmark by group, full sample</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/c_table4_paper.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table4_paper</span></code> - Table 4: correlation with the TAQ benchmark by group, paper period (to Dec 2021)</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/c_table4_update.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_table4_update</span></code> - Table 4: correlation with the TAQ benchmark by group, update (after Dec 2021)</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/c_taq_coverage.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:c_taq_coverage</span></code> - TAQ benchmark coverage by month</a></li>
+
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/x_criteria_verdicts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_criteria_verdicts</span></code> - Extension: pre-registered criteria and verdicts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/x_order_splitting.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_order_splitting</span></code> - Extension e1: EDGE under order splitting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/x_paper_design.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_paper_design</span></code> - Extension e1p: the paper’s simulation design</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/x_prob_thinning.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_prob_thinning</span></code> - Extension e1b: minutes without trades</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../dataframes/P04/x_rho_hat_precision.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">P04:x_rho_hat_precision</span></code> - Extension e6: precision of rho_hat</a></li>
+</ul>
+
+    </div>
+</nav></div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__categories">
+  <h3>
+    <a href="../../charts/index/category.html">Categories</a>
+  </h3>
+  <ul>
+     
+    <li>
+      <a href="../../charts/index/category/data-validation.html">Data Validation (3)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/empirical-results.html">Empirical Results (3)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/extension.html">Extension (5)</a>
+    </li>
+      
+    <li>
+      <a href="../../charts/index/category/simulations.html">Simulations (2)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__tagcloud">
+  <link
+    rel="stylesheet"
+    href="../../../_static/ablog/tagcloud.css"
+    type="text/css"
+  />
+  <h3><a href="../../charts/index/tag.html">Tags</a></h3>
+  <ul class="ablog-cloud">
+     
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/part-b-cleaned-crsp-daily-prices.html">Part B: cleaned CRSP daily prices</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-2">
+      <a href="../../charts/index/tag/part-b-cleaned-crsp-monthly-size-crsp_dailycleanmonthly_sizeparquet.html">Part B: cleaned CRSP monthly size (crsp_daily/clean/monthly_size.parquet)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-2">
+      <a href="../../charts/index/tag/part-b-monthly-spread-estimates.html">Part B: monthly spread estimates</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-3">
+      <a href="../../charts/index/tag/part-c-matched-crsp-taq-panel.html">Part C: matched CRSP-TAQ panel</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/part-c-monthly-taq-benchmark-spreads-hj.html">Part C: monthly TAQ benchmark spreads (HJ)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-2">
+      <a href="../../charts/index/tag/simulation-simulate_ohlc-srcsimulationssimulatorpy.html">Simulation: simulate_ohlc (src/simulations/simulator.py)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-5">
+      <a href="../../charts/index/tag/simulation-simulate_ohlc_violations-srcsimulationsviolationspy.html">Simulation: simulate_ohlc_violations (src/simulations/violations.py)</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/the-papers-design.html">the paper's design</a>
+    </li>
+      
+    <li class="ablog-cloud ablog-cloud-1">
+      <a href="../../charts/index/tag/the-papers-single-series-design-not-the-monte_carlopy-finite-sample-experiment.html">the paper's single-series design (not the monte_carlo.py finite-sample experiment)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="../../../_sources/cb/notebooks/P04/01_simulations_tour.ipynb" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.ipynb</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button type="button" class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>01. Simulations tour: Table 2, Figure 2, and Figure 3</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-paper-claims-in-one-paragraph">1. What the paper claims, in one paragraph</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-2-bias-and-dispersion-5-spreads-x-2-panels-x-8-estimators">2. Table 2: bias and dispersion, 5 spreads x 2 panels x 8 estimators</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figure-2-estimated-spread-vs-trading-frequency-single-series-design">3. Figure 2: estimated spread vs. trading frequency, single-series design</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figure-3-dispersion-vs-the-true-spread-16-spreads-x-8-estimators">4. Figure 3: dispersion vs. the true spread, 16 spreads x 8 estimators</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#consistency-check-table-2-panel-a-sd-vs-figure-3-sd">5. Consistency check: Table 2 Panel A sd vs. Figure 3 sd</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#running-a-single-estimate-yourself">6. Running a single estimate yourself</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <section class="tex2jax_ignore mathjax_ignore" id="simulations-tour-table-2-figure-2-and-figure-3">
+<h1>01. Simulations tour: Table 2, Figure 2, and Figure 3<a class="headerlink" href="#simulations-tour-table-2-figure-2-and-figure-3" title="Link to this heading">#</a></h1>
+<p>This notebook walks the Part A deliverables: the paper’s Table 2 (mean and
+standard deviation of eight spread estimators under frequent and infrequent
+trading), Figure 2 (estimated spread as a function of trading frequency, from
+a single 210,000-bar series per frequency), and Figure 3 (standard deviation
+of eight estimators as a function of the true spread, under frequent trading
+only). It only reads results the pipeline has already written
+(<code class="docutils literal notranslate"><span class="pre">doit</span> <span class="pre">table2</span> <span class="pre">figure2</span> <span class="pre">figure3</span></code>); no simulations are run here, which keeps the
+notebook fast to execute as part of CI.</p>
+<p>Figure 2 uses a design that is distinct from Figure 3 and from the course’s
+<code class="docutils literal notranslate"><span class="pre">monte_carlo.py</span></code>: one estimate per frequency from one whole 210,000-bar
+series, not a mean across short trials. Averaging estimates from short
+samples is not equivalent to estimating once from their combined
+observations because EDGE’s weighting and Eq. 26 floor are nonlinear;
+<code class="docutils literal notranslate"><span class="pre">monte_carlo.py</span></code> uses the former and is kept as a separate pipeline.</p>
+<p>The report section (<code class="docutils literal notranslate"><span class="pre">reports/simulations.tex</span></code>) states the same results with
+every number generated by <code class="docutils literal notranslate"><span class="pre">src/simulations/make_macros.py</span></code>.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">simulations.figure2</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">FIGURE2_ESTIMATORS</span><span class="p">,</span>
+    <span class="n">FIGURE2_SPREAD</span><span class="p">,</span>
+    <span class="n">FIGURE2_TRADES_PER_DAY</span><span class="p">,</span>
+    <span class="n">draw_figure2</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">simulations.figure3</span><span class="w"> </span><span class="kn">import</span> <span class="n">FIGURE3_ESTIMATORS</span><span class="p">,</span> <span class="n">FIGURE3_SPREADS</span><span class="p">,</span> <span class="n">draw_figure3</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">simulations.paper_values</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">DAILY_VOLATILITY</span><span class="p">,</span>
+    <span class="n">DAYS_PER_MONTH</span><span class="p">,</span>
+    <span class="n">PANEL_A_PROB</span><span class="p">,</span>
+    <span class="n">PANEL_B_PROB</span><span class="p">,</span>
+    <span class="n">SPREADS</span><span class="p">,</span>
+    <span class="n">TABLE2_ESTIMATORS</span><span class="p">,</span>
+    <span class="n">TICKS_PER_DAY</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">SIM_DIR</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">config</span><span class="p">(</span><span class="s2">"OUTPUT_DIR"</span><span class="p">))</span> <span class="o">/</span> <span class="s2">"simulations"</span>
+<span class="n">table2</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">SIM_DIR</span> <span class="o">/</span> <span class="s2">"table2.csv"</span><span class="p">)</span>
+<span class="n">figure2</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">SIM_DIR</span> <span class="o">/</span> <span class="s2">"figure2.csv"</span><span class="p">)</span>
+<span class="n">figure3</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">SIM_DIR</span> <span class="o">/</span> <span class="s2">"figure3.csv"</span><span class="p">)</span>
+
+<span class="c1"># The numbers quoted in the notes below are the report's own macros, built</span>
+<span class="c1"># from the CSVs just loaded, so the text follows the current run.</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">Markdown</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">simulations.make_macros</span><span class="w"> </span><span class="kn">import</span> <span class="n">build_macros</span>
+
+<span class="n">m</span> <span class="o">=</span> <span class="n">build_macros</span><span class="p">(</span><span class="n">table2</span><span class="p">,</span> <span class="n">figure3</span><span class="p">,</span> <span class="n">figure2</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<section id="what-the-paper-claims-in-one-paragraph">
+<h2>1. What the paper claims, in one paragraph<a class="headerlink" href="#what-the-paper-claims-in-one-paragraph" title="Link to this heading">#</a></h2>
+<p>Ardia, Guidotti and Kroencke (2024, JFE) propose <strong>EDGE</strong>, the Efficient
+Discrete Generalized Estimator of the bid-ask spread from open, high, low and
+close prices. Their Table 2 and Figure 3 (both p. 8) are two faces of the
+same Monte Carlo: simulate a month of trading under known parameters, apply
+eight estimators, repeat. Table 2 pins down <strong>bias and dispersion at five
+spread levels under two trading frequencies</strong>. Figure 3 pins down <strong>dispersion
+as a near-continuous function of the true spread</strong>, under frequent trading
+only, with a legend that swaps Roll for the equal-weight GMM baseline so that
+EDGE’s variance-minimising weighting is visible.</p>
+<p>Both exhibits use the same simulation primitives: 21 trading days per month,
+390 one-minute slots per day, daily volatility 3%, Eq. (26) zero-floor on any
+negative squared-spread estimate. Shared constants live in
+<code class="docutils literal notranslate"><span class="pre">simulations.paper_values</span></code> and are reused across <code class="docutils literal notranslate"><span class="pre">table2.py</span></code> and <code class="docutils literal notranslate"><span class="pre">figure3.py</span></code>
+so the two exhibits cannot drift apart.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"DAYS_PER_MONTH"</span><span class="p">:</span> <span class="n">DAYS_PER_MONTH</span><span class="p">,</span>
+        <span class="s2">"TICKS_PER_DAY"</span><span class="p">:</span> <span class="n">TICKS_PER_DAY</span><span class="p">,</span>
+        <span class="s2">"DAILY_VOLATILITY"</span><span class="p">:</span> <span class="n">DAILY_VOLATILITY</span><span class="p">,</span>
+        <span class="s2">"PANEL_A_PROB (frequent trading)"</span><span class="p">:</span> <span class="n">PANEL_A_PROB</span><span class="p">,</span>
+        <span class="s2">"PANEL_B_PROB (infrequent trading)"</span><span class="p">:</span> <span class="n">PANEL_B_PROB</span><span class="p">,</span>
+        <span class="s2">"TABLE2_SPREADS"</span><span class="p">:</span> <span class="n">SPREADS</span><span class="p">,</span>
+        <span class="s2">"FIGURE2_SPREAD (fixed)"</span><span class="p">:</span> <span class="n">FIGURE2_SPREAD</span><span class="p">,</span>
+        <span class="s2">"FIGURE2_TRADES_PER_DAY (1-390, 12 pts)"</span><span class="p">:</span> <span class="p">(</span>
+            <span class="n">FIGURE2_TRADES_PER_DAY</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">FIGURE2_TRADES_PER_DAY</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="p">),</span>
+        <span class="s2">"FIGURE3_SPREADS (0.5</span><span class="si">%-8%</span><span class="s2">, 16 pts)"</span><span class="p">:</span> <span class="p">(</span><span class="n">FIGURE3_SPREADS</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">FIGURE3_SPREADS</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span>
+    <span class="p">},</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">"value"</span><span class="p">,</span>
+<span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>DAYS_PER_MONTH</th>
+      <td>21</td>
+    </tr>
+    <tr>
+      <th>TICKS_PER_DAY</th>
+      <td>390</td>
+    </tr>
+    <tr>
+      <th>DAILY_VOLATILITY</th>
+      <td>0.03</td>
+    </tr>
+    <tr>
+      <th>PANEL_A_PROB (frequent trading)</th>
+      <td>1.0</td>
+    </tr>
+    <tr>
+      <th>PANEL_B_PROB (infrequent trading)</th>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>TABLE2_SPREADS</th>
+      <td>(0.005, 0.01, 0.03, 0.05, 0.08)</td>
+    </tr>
+    <tr>
+      <th>FIGURE2_SPREAD (fixed)</th>
+      <td>0.01</td>
+    </tr>
+    <tr>
+      <th>FIGURE2_TRADES_PER_DAY (1-390, 12 pts)</th>
+      <td>(1, 390)</td>
+    </tr>
+    <tr>
+      <th>FIGURE3_SPREADS (0.5%-8%, 16 pts)</th>
+      <td>(0.005, 0.08)</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="table-2-bias-and-dispersion-5-spreads-x-2-panels-x-8-estimators">
+<h2>2. Table 2: bias and dispersion, 5 spreads x 2 panels x 8 estimators<a class="headerlink" href="#table-2-bias-and-dispersion-5-spreads-x-2-panels-x-8-estimators" title="Link to this heading">#</a></h2>
+<p>Each cell is the mean (and, in parentheses, the standard deviation) of an
+estimator across the simulated months of that design. All in percent. The
+columns are in the paper’s order; Panel A trades every minute, Panel B trades
+in about 1% of minute slots (roughly 3.9 observed trades per day).</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">_format_panel</span><span class="p">(</span><span class="n">panel</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span>
+    <span class="n">sub</span> <span class="o">=</span> <span class="n">table2</span><span class="p">[</span><span class="n">table2</span><span class="o">.</span><span class="n">panel</span> <span class="o">==</span> <span class="n">panel</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">mean</span> <span class="o">=</span> <span class="n">sub</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"spread"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"estimator"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"mean"</span><span class="p">)</span>
+    <span class="n">sd</span> <span class="o">=</span> <span class="n">sub</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"spread"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"estimator"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"sd"</span><span class="p">)</span>
+    <span class="n">mean</span> <span class="o">=</span> <span class="n">mean</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">TABLE2_ESTIMATORS</span><span class="p">))</span>
+    <span class="n">sd</span> <span class="o">=</span> <span class="n">sd</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">TABLE2_ESTIMATORS</span><span class="p">))</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="p">[],</span> <span class="n">columns</span><span class="o">=</span><span class="n">mean</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">mean</span><span class="o">.</span><span class="n">index</span><span class="p">:</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="sa">f</span><span class="s2">"S=</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">s</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">% mean"</span><span class="p">,</span> <span class="p">:]</span> <span class="o">=</span> <span class="n">mean</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">s</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="sa">f</span><span class="s2">"S=</span><span class="si">{</span><span class="mi">100</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">s</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">% (sd)"</span><span class="p">,</span> <span class="p">:]</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">)"</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">sd</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">s</span><span class="p">]</span>
+        <span class="p">]</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="n">_format_panel</span><span class="p">(</span><span class="s2">"A"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>estimator</th>
+      <th>EDGE</th>
+      <th>OHLC</th>
+      <th>CHLO</th>
+      <th>OHL</th>
+      <th>CHL</th>
+      <th>AR</th>
+      <th>CS</th>
+      <th>Roll</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>S=0.50% mean</th>
+      <td>0.43</td>
+      <td>0.46</td>
+      <td>0.45</td>
+      <td>0.81</td>
+      <td>0.8</td>
+      <td>0.71</td>
+      <td>0.6</td>
+      <td>1.49</td>
+    </tr>
+    <tr>
+      <th>S=0.50% (sd)</th>
+      <td>(0.34)</td>
+      <td>(0.40)</td>
+      <td>(0.40)</td>
+      <td>(0.80)</td>
+      <td>(0.80)</td>
+      <td>(0.77)</td>
+      <td>(0.50)</td>
+      <td>(1.46)</td>
+    </tr>
+    <tr>
+      <th>S=1.00% mean</th>
+      <td>0.9</td>
+      <td>0.89</td>
+      <td>0.86</td>
+      <td>1.07</td>
+      <td>1.04</td>
+      <td>0.96</td>
+      <td>1.03</td>
+      <td>1.67</td>
+    </tr>
+    <tr>
+      <th>S=1.00% (sd)</th>
+      <td>(0.43)</td>
+      <td>(0.55)</td>
+      <td>(0.55)</td>
+      <td>(0.86)</td>
+      <td>(0.86)</td>
+      <td>(0.85)</td>
+      <td>(0.59)</td>
+      <td>(1.52)</td>
+    </tr>
+    <tr>
+      <th>S=3.00% mean</th>
+      <td>2.87</td>
+      <td>2.86</td>
+      <td>2.86</td>
+      <td>2.93</td>
+      <td>2.92</td>
+      <td>2.9</td>
+      <td>2.94</td>
+      <td>3.04</td>
+    </tr>
+    <tr>
+      <th>S=3.00% (sd)</th>
+      <td>(0.43)</td>
+      <td>(0.71)</td>
+      <td>(0.72)</td>
+      <td>(0.73)</td>
+      <td>(0.80)</td>
+      <td>(0.79)</td>
+      <td>(0.61)</td>
+      <td>(1.91)</td>
+    </tr>
+    <tr>
+      <th>S=5.00% mean</th>
+      <td>4.88</td>
+      <td>4.87</td>
+      <td>4.9</td>
+      <td>4.92</td>
+      <td>4.95</td>
+      <td>4.99</td>
+      <td>4.89</td>
+      <td>4.93</td>
+    </tr>
+    <tr>
+      <th>S=5.00% (sd)</th>
+      <td>(0.43)</td>
+      <td>(0.82)</td>
+      <td>(0.84)</td>
+      <td>(0.63)</td>
+      <td>(0.65)</td>
+      <td>(0.59)</td>
+      <td>(0.64)</td>
+      <td>(2.21)</td>
+    </tr>
+    <tr>
+      <th>S=8.00% mean</th>
+      <td>7.83</td>
+      <td>7.8</td>
+      <td>7.8</td>
+      <td>7.87</td>
+      <td>7.87</td>
+      <td>7.97</td>
+      <td>7.85</td>
+      <td>7.89</td>
+    </tr>
+    <tr>
+      <th>S=8.00% (sd)</th>
+      <td>(0.45)</td>
+      <td>(1.10)</td>
+      <td>(1.11)</td>
+      <td>(0.66)</td>
+      <td>(0.66)</td>
+      <td>(0.55)</td>
+      <td>(0.62)</td>
+      <td>(2.79)</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">_format_panel</span><span class="p">(</span><span class="s2">"B"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>estimator</th>
+      <th>EDGE</th>
+      <th>OHLC</th>
+      <th>CHLO</th>
+      <th>OHL</th>
+      <th>CHL</th>
+      <th>AR</th>
+      <th>CS</th>
+      <th>Roll</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>S=0.50% mean</th>
+      <td>0.72</td>
+      <td>0.78</td>
+      <td>0.79</td>
+      <td>0.92</td>
+      <td>0.93</td>
+      <td>0.67</td>
+      <td>0.02</td>
+      <td>1.51</td>
+    </tr>
+    <tr>
+      <th>S=0.50% (sd)</th>
+      <td>(0.76)</td>
+      <td>(0.89)</td>
+      <td>(0.90)</td>
+      <td>(0.98)</td>
+      <td>(0.98)</td>
+      <td>(0.74)</td>
+      <td>(0.08)</td>
+      <td>(1.45)</td>
+    </tr>
+    <tr>
+      <th>S=1.00% mean</th>
+      <td>0.96</td>
+      <td>1.0</td>
+      <td>1.01</td>
+      <td>1.1</td>
+      <td>1.12</td>
+      <td>0.82</td>
+      <td>0.04</td>
+      <td>1.64</td>
+    </tr>
+    <tr>
+      <th>S=1.00% (sd)</th>
+      <td>(0.83)</td>
+      <td>(0.97)</td>
+      <td>(0.99)</td>
+      <td>(1.03)</td>
+      <td>(1.06)</td>
+      <td>(0.80)</td>
+      <td>(0.10)</td>
+      <td>(1.51)</td>
+    </tr>
+    <tr>
+      <th>S=3.00% mean</th>
+      <td>2.85</td>
+      <td>2.75</td>
+      <td>2.7</td>
+      <td>2.84</td>
+      <td>2.81</td>
+      <td>2.21</td>
+      <td>0.34</td>
+      <td>2.88</td>
+    </tr>
+    <tr>
+      <th>S=3.00% (sd)</th>
+      <td>(0.85)</td>
+      <td>(1.23)</td>
+      <td>(1.27)</td>
+      <td>(1.20)</td>
+      <td>(1.21)</td>
+      <td>(0.95)</td>
+      <td>(0.36)</td>
+      <td>(1.85)</td>
+    </tr>
+    <tr>
+      <th>S=5.00% mean</th>
+      <td>5.0</td>
+      <td>4.9</td>
+      <td>4.88</td>
+      <td>5.0</td>
+      <td>4.99</td>
+      <td>4.0</td>
+      <td>1.16</td>
+      <td>4.75</td>
+    </tr>
+    <tr>
+      <th>S=5.00% (sd)</th>
+      <td>(0.80)</td>
+      <td>(1.32)</td>
+      <td>(1.36)</td>
+      <td>(1.14)</td>
+      <td>(1.17)</td>
+      <td>(0.87)</td>
+      <td>(0.61)</td>
+      <td>(2.29)</td>
+    </tr>
+    <tr>
+      <th>S=8.00% mean</th>
+      <td>8.14</td>
+      <td>8.02</td>
+      <td>8.06</td>
+      <td>8.14</td>
+      <td>8.19</td>
+      <td>6.62</td>
+      <td>2.66</td>
+      <td>7.69</td>
+    </tr>
+    <tr>
+      <th>S=8.00% (sd)</th>
+      <td>(1.01)</td>
+      <td>(1.62)</td>
+      <td>(1.71)</td>
+      <td>(1.28)</td>
+      <td>(1.29)</td>
+      <td>(0.97)</td>
+      <td>(0.99)</td>
+      <td>(2.78)</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Markdown</span><span class="p">(</span>
+    <span class="s2">"**What to see.**</span><span class="se">\n\n</span><span class="s2">"</span>
+    <span class="sa">f</span><span class="s2">"- EDGE tracks the true spread $S$ closely in both panels. In Panel A its "</span>
+    <span class="sa">f</span><span class="s2">"mean runs from </span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'TableTwoEdgeMeanALow'</span><span class="p">]</span><span class="si">}</span><span class="s2">% at $S$=</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'TableTwoSpreadMinPct'</span><span class="p">]</span><span class="si">}</span><span class="s2">% "</span>
+    <span class="sa">f</span><span class="s2">"to </span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'TableTwoEdgeMeanAHigh'</span><span class="p">]</span><span class="si">}</span><span class="s2">% at $S$=</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'TableTwoSpreadMaxPct'</span><span class="p">]</span><span class="si">}</span><span class="s2">%, within one "</span>
+    <span class="s2">"standard deviation of the truth at every row.</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="sa">f</span><span class="s2">"- CS is severely downward biased under infrequent trading: at "</span>
+    <span class="sa">f</span><span class="s2">"$S$=</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'TableTwoSpreadMinPct'</span><span class="p">]</span><span class="si">}</span><span class="s2">% in Panel B it reports </span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'TableTwoCsMeanBLow'</span><span class="p">]</span><span class="si">}</span><span class="s2">%. "</span>
+    <span class="s2">"The paper's zero floor hides the negative squared-spread estimates CS "</span>
+    <span class="s2">"would otherwise return.</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="sa">f</span><span class="s2">"- At $S$=</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'TableTwoSpreadMinPct'</span><span class="p">]</span><span class="si">}</span><span class="s2">% in Panel A, finite-sample noise "</span>
+    <span class="sa">f</span><span class="s2">"dominates: EDGE averages </span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'TableTwoEdgeMeanALow'</span><span class="p">]</span><span class="si">}</span><span class="s2">% "</span>
+    <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'TableTwoEdgeOffALowPct'</span><span class="p">]</span><span class="si">}</span><span class="s2"> percentage points off the truth) and Roll "</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'TableTwoRollMeanALow'</span><span class="p">]</span><span class="si">}</span><span class="s2">% (</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'TableTwoRollOffALowPct'</span><span class="p">]</span><span class="si">}</span><span class="s2"> off)."</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<p><strong>What to see.</strong></p>
+<ul class="simple">
+<li><p>EDGE tracks the true spread $S$ closely in both panels. In Panel A its mean runs from 0.43% at $S$=0.50% to 7.83% at $S$=8.00%, within one standard deviation of the truth at every row.</p></li>
+<li><p>CS is severely downward biased under infrequent trading: at $S$=0.50% in Panel B it reports 0.02%. The paper’s zero floor hides the negative squared-spread estimates CS would otherwise return.</p></li>
+<li><p>At $S$=0.50% in Panel A, finite-sample noise dominates: EDGE averages 0.43% ($-$0.07 percentage points off the truth) and Roll 1.49% ($+$0.99 off).</p></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="figure-2-estimated-spread-vs-trading-frequency-single-series-design">
+<h2>3. Figure 2: estimated spread vs. trading frequency, single-series design<a class="headerlink" href="#figure-2-estimated-spread-vs-trading-frequency-single-series-design" title="Link to this heading">#</a></h2>
+<p>Each line is one of 4 estimators (EDGE, AR, CS, and Roll as an explicit
+extra comparison); the x-axis is average trades per day (log-spaced,
+1 to 390); the y-axis is the estimated spread. The horizontal dashed line
+marks the true 1% spread. The paper’s claim (p. 6) is that EDGE is
+unbiased at <em>every</em> frequency, not that it converges only at the dense
+end; the notes after the table quote how close this run comes.</p>
+<p>Unlike Figure 3, which aggregates many months into mean/sd, each point here
+comes from <em>one</em> whole 210,000-bar series per frequency. This single-series
+design is distinct from <code class="docutils literal notranslate"><span class="pre">monte_carlo.py</span></code>’s finite-sample average because
+EDGE’s weights and the Eq. 26 floor are nonlinear.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="n">draw_figure2</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">figure2</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../../_images/7a0fd466b532830b4402629e790555bbc56dfd9026d16cce8b7e9a17474a844a.png" src="../../../_images/7a0fd466b532830b4402629e790555bbc56dfd9026d16cce8b7e9a17474a844a.png" />
+</div>
+</div>
+<p>The 4 estimators x 12 frequencies grid, as a table (spread in percent):</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">figure2</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"trades_per_day"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"estimator"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"estimate"</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span>
+    <span class="n">columns</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">FIGURE2_ESTIMATORS</span><span class="p">)</span>
+<span class="p">)</span><span class="o">.</span><span class="n">mul</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>estimator</th>
+      <th>EDGE</th>
+      <th>AR</th>
+      <th>CS</th>
+      <th>Roll</th>
+    </tr>
+    <tr>
+      <th>trades_per_day</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>1</th>
+      <td>1.030</td>
+      <td>0.311</td>
+      <td>0.000</td>
+      <td>0.690</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>1.005</td>
+      <td>0.564</td>
+      <td>0.000</td>
+      <td>0.910</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>1.032</td>
+      <td>0.712</td>
+      <td>0.000</td>
+      <td>0.924</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>1.018</td>
+      <td>0.838</td>
+      <td>0.000</td>
+      <td>1.044</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>0.996</td>
+      <td>0.862</td>
+      <td>0.000</td>
+      <td>0.963</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>1.014</td>
+      <td>0.924</td>
+      <td>0.000</td>
+      <td>1.011</td>
+    </tr>
+    <tr>
+      <th>15</th>
+      <td>1.008</td>
+      <td>0.950</td>
+      <td>0.000</td>
+      <td>1.035</td>
+    </tr>
+    <tr>
+      <th>25</th>
+      <td>1.005</td>
+      <td>0.949</td>
+      <td>0.189</td>
+      <td>1.000</td>
+    </tr>
+    <tr>
+      <th>50</th>
+      <td>1.016</td>
+      <td>0.991</td>
+      <td>0.478</td>
+      <td>1.046</td>
+    </tr>
+    <tr>
+      <th>100</th>
+      <td>1.014</td>
+      <td>1.001</td>
+      <td>0.704</td>
+      <td>1.067</td>
+    </tr>
+    <tr>
+      <th>200</th>
+      <td>1.006</td>
+      <td>1.004</td>
+      <td>0.884</td>
+      <td>1.021</td>
+    </tr>
+    <tr>
+      <th>390</th>
+      <td>1.003</td>
+      <td>1.005</td>
+      <td>1.010</td>
+      <td>1.039</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Markdown</span><span class="p">(</span>
+    <span class="s2">"**What to see.**</span><span class="se">\n\n</span><span class="s2">"</span>
+    <span class="sa">f</span><span class="s2">"- EDGE is within </span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureTwoEdgeMaxAbsErrPct'</span><span class="p">]</span><span class="si">}</span><span class="s2"> percentage points of the "</span>
+    <span class="sa">f</span><span class="s2">"true </span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureTwoFixedSpreadPct'</span><span class="p">]</span><span class="si">}</span><span class="s2">% at every one of the "</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureTwoNTradesPerDay'</span><span class="p">]</span><span class="si">}</span><span class="s2"> frequencies, as the paper says: EDGE "</span>
+    <span class="s2">"</span><span class="se">\"</span><span class="s2">produces unbiased estimates regardless of the number of trades</span><span class="se">\"</span><span class="s2"> (p. 6).</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="sa">f</span><span class="s2">"- CS is floored to </span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureTwoCsEstimateAtOneTradePct'</span><span class="p">]</span><span class="si">}</span><span class="s2">% through "</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureTwoCsZeroThroughTradesPerDay'</span><span class="p">]</span><span class="si">}</span><span class="s2"> trades per day (the paper reports "</span>
+    <span class="sa">f</span><span class="s2">"zero below </span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureTwoCsPaperZeroBelowTradesPerDay'</span><span class="p">]</span><span class="si">}</span><span class="s2">): Eq. 26 zeros the "</span>
+    <span class="s2">"estimate when the two-day high-low product is non-informative. It is "</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureTwoCsEstimateAtHundredTradesPct'</span><span class="p">]</span><span class="si">}</span><span class="s2">% at "</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureTwoHundredTradesPerDay'</span><span class="p">]</span><span class="si">}</span><span class="s2"> trades per day (the paper: "</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureTwoCsPaperEstimateAtHundredTradesPct'</span><span class="p">]</span><span class="si">}</span><span class="s2">%).</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="sa">f</span><span class="s2">"- AR is </span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureTwoArEstimateAtOneTradePct'</span><span class="p">]</span><span class="si">}</span><span class="s2">% at "</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureTwoTradesMin'</span><span class="p">]</span><span class="si">}</span><span class="s2"> trade per day; the paper gives no figure, only "</span>
+    <span class="s2">"that AR </span><span class="se">\"</span><span class="s2">is still significantly biased in the simulations that use only a "</span>
+    <span class="s2">"few trades per day</span><span class="se">\"</span><span class="s2"> (p. 6). In this run it is within "</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureTwoArNearTruthThresholdPct'</span><span class="p">]</span><span class="si">}</span><span class="s2"> percentage points of the truth from "</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureTwoArNearTruthFromTradesPerDay'</span><span class="p">]</span><span class="si">}</span><span class="s2"> trades per day on. Roll is an "</span>
+    <span class="s2">"extra comparison, not in the paper's figure."</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<p><strong>What to see.</strong></p>
+<ul class="simple">
+<li><p>EDGE is within 0.03 percentage points of the true 1.00% at every one of the 12 frequencies, as the paper says: EDGE “produces unbiased estimates regardless of the number of trades” (p. 6).</p></li>
+<li><p>CS is floored to 0.00% through 15 trades per day (the paper reports zero below 10): Eq. 26 zeros the estimate when the two-day high-low product is non-informative. It is 0.70% at 100 trades per day (the paper: 0.75%).</p></li>
+<li><p>AR is 0.31% at 1 trade per day; the paper gives no figure, only that AR “is still significantly biased in the simulations that use only a few trades per day” (p. 6). In this run it is within 0.05 percentage points of the truth from 50 trades per day on. Roll is an extra comparison, not in the paper’s figure.</p></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="figure-3-dispersion-vs-the-true-spread-16-spreads-x-8-estimators">
+<h2>4. Figure 3: dispersion vs. the true spread, 16 spreads x 8 estimators<a class="headerlink" href="#figure-3-dispersion-vs-the-true-spread-16-spreads-x-8-estimators" title="Link to this heading">#</a></h2>
+<p>Each line is one estimator; the x-axis is the true spread <span class="math notranslate nohighlight">\(S\)</span>; the y-axis is
+the standard deviation of the monthly estimate across simulated months. Lower
+is better.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
+<span class="n">draw_figure3</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">figure3</span><span class="p">)</span>
+<span class="n">fig</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../../../_images/e2c289000225f3f76feb43ead2d6629cbebf6ba2a0d0930cba84c54dadc7ea3d.png" src="../../../_images/e2c289000225f3f76feb43ead2d6629cbebf6ba2a0d0930cba84c54dadc7ea3d.png" />
+</div>
+</div>
+<p>For a textual cross-check, the 16 <span class="math notranslate nohighlight">\(\times\)</span> 8 grid as a table (sd in percent):</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">figure3</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"spread"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"estimator"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"sd"</span><span class="p">)</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span>
+    <span class="n">columns</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">FIGURE3_ESTIMATORS</span><span class="p">)</span>
+<span class="p">)</span><span class="o">.</span><span class="n">mul</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>estimator</th>
+      <th>EDGE</th>
+      <th>AR</th>
+      <th>OHL</th>
+      <th>OHLC</th>
+      <th>GMM</th>
+      <th>CS</th>
+      <th>CHL</th>
+      <th>CHLO</th>
+    </tr>
+    <tr>
+      <th>spread</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0.005</th>
+      <td>0.336</td>
+      <td>0.771</td>
+      <td>0.803</td>
+      <td>0.400</td>
+      <td>0.574</td>
+      <td>0.502</td>
+      <td>0.797</td>
+      <td>0.399</td>
+    </tr>
+    <tr>
+      <th>0.010</th>
+      <td>0.425</td>
+      <td>0.852</td>
+      <td>0.861</td>
+      <td>0.548</td>
+      <td>0.603</td>
+      <td>0.589</td>
+      <td>0.862</td>
+      <td>0.554</td>
+    </tr>
+    <tr>
+      <th>0.015</th>
+      <td>0.457</td>
+      <td>0.911</td>
+      <td>0.889</td>
+      <td>0.640</td>
+      <td>0.559</td>
+      <td>0.597</td>
+      <td>0.905</td>
+      <td>0.658</td>
+    </tr>
+    <tr>
+      <th>0.020</th>
+      <td>0.437</td>
+      <td>0.893</td>
+      <td>0.877</td>
+      <td>0.664</td>
+      <td>0.473</td>
+      <td>0.634</td>
+      <td>0.890</td>
+      <td>0.686</td>
+    </tr>
+    <tr>
+      <th>0.025</th>
+      <td>0.415</td>
+      <td>0.815</td>
+      <td>0.838</td>
+      <td>0.694</td>
+      <td>0.412</td>
+      <td>0.614</td>
+      <td>0.808</td>
+      <td>0.702</td>
+    </tr>
+    <tr>
+      <th>0.030</th>
+      <td>0.409</td>
+      <td>0.749</td>
+      <td>0.762</td>
+      <td>0.678</td>
+      <td>0.400</td>
+      <td>0.619</td>
+      <td>0.766</td>
+      <td>0.685</td>
+    </tr>
+    <tr>
+      <th>0.035</th>
+      <td>0.428</td>
+      <td>0.697</td>
+      <td>0.695</td>
+      <td>0.725</td>
+      <td>0.408</td>
+      <td>0.632</td>
+      <td>0.713</td>
+      <td>0.736</td>
+    </tr>
+    <tr>
+      <th>0.040</th>
+      <td>0.434</td>
+      <td>0.639</td>
+      <td>0.674</td>
+      <td>0.766</td>
+      <td>0.419</td>
+      <td>0.642</td>
+      <td>0.677</td>
+      <td>0.776</td>
+    </tr>
+    <tr>
+      <th>0.045</th>
+      <td>0.418</td>
+      <td>0.587</td>
+      <td>0.637</td>
+      <td>0.781</td>
+      <td>0.412</td>
+      <td>0.608</td>
+      <td>0.626</td>
+      <td>0.795</td>
+    </tr>
+    <tr>
+      <th>0.050</th>
+      <td>0.431</td>
+      <td>0.583</td>
+      <td>0.638</td>
+      <td>0.832</td>
+      <td>0.438</td>
+      <td>0.621</td>
+      <td>0.639</td>
+      <td>0.833</td>
+    </tr>
+    <tr>
+      <th>0.055</th>
+      <td>0.434</td>
+      <td>0.581</td>
+      <td>0.626</td>
+      <td>0.877</td>
+      <td>0.462</td>
+      <td>0.619</td>
+      <td>0.640</td>
+      <td>0.878</td>
+    </tr>
+    <tr>
+      <th>0.060</th>
+      <td>0.434</td>
+      <td>0.562</td>
+      <td>0.638</td>
+      <td>0.928</td>
+      <td>0.483</td>
+      <td>0.622</td>
+      <td>0.627</td>
+      <td>0.927</td>
+    </tr>
+    <tr>
+      <th>0.065</th>
+      <td>0.451</td>
+      <td>0.568</td>
+      <td>0.661</td>
+      <td>0.954</td>
+      <td>0.501</td>
+      <td>0.644</td>
+      <td>0.648</td>
+      <td>0.961</td>
+    </tr>
+    <tr>
+      <th>0.070</th>
+      <td>0.455</td>
+      <td>0.552</td>
+      <td>0.650</td>
+      <td>1.045</td>
+      <td>0.548</td>
+      <td>0.644</td>
+      <td>0.656</td>
+      <td>1.052</td>
+    </tr>
+    <tr>
+      <th>0.075</th>
+      <td>0.458</td>
+      <td>0.546</td>
+      <td>0.641</td>
+      <td>1.068</td>
+      <td>0.554</td>
+      <td>0.637</td>
+      <td>0.650</td>
+      <td>1.058</td>
+    </tr>
+    <tr>
+      <th>0.080</th>
+      <td>0.472</td>
+      <td>0.556</td>
+      <td>0.671</td>
+      <td>1.152</td>
+      <td>0.600</td>
+      <td>0.637</td>
+      <td>0.665</td>
+      <td>1.181</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Markdown</span><span class="p">(</span>
+    <span class="s2">"**What to see.**</span><span class="se">\n\n</span><span class="s2">"</span>
+    <span class="sa">f</span><span class="s2">"- EDGE's sd is below every individual DGE (OHL, OHLC, CHL, CHLO) at all "</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureThreeNSpreads'</span><span class="p">]</span><span class="si">}</span><span class="s2"> spreads.</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="sa">f</span><span class="s2">"- Against the equal-weight GMM, GMM dips below EDGE from "</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureThreeGmmBelowEdgeStartPct'</span><span class="p">]</span><span class="si">}</span><span class="s2">% to </span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureThreeGmmBelowEdgeEndPct'</span><span class="p">]</span><span class="si">}</span><span class="s2">% "</span>
+    <span class="sa">f</span><span class="s2">"(by up to </span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureThreeGmmMaxShortfallPct'</span><span class="p">]</span><span class="si">}</span><span class="s2">%) and sits above it at smaller "</span>
+    <span class="s2">"and larger spreads, consistent with the paper's remark that the two have "</span>
+    <span class="s2">"roughly the same variance between 2</span><span class="si">% a</span><span class="s2">nd 5% (p. 7).</span><span class="se">\n</span><span class="s2">"</span>
+    <span class="sa">f</span><span class="s2">"- Equal weighting alone does not beat every DGE: at $S$="</span>
+    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureThreeSpreadMinPct'</span><span class="p">]</span><span class="si">}</span><span class="s2">% the OHLC and CHLO sds "</span>
+    <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureThreeOhlcSdAtHalfPct'</span><span class="p">]</span><span class="si">}</span><span class="s2">% and </span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureThreeChloSdAtHalfPct'</span><span class="p">]</span><span class="si">}</span><span class="s2">%) "</span>
+    <span class="sa">f</span><span class="s2">"are below GMM's </span><span class="si">{</span><span class="n">m</span><span class="p">[</span><span class="s1">'FigureThreeGmmSdAtHalfPct'</span><span class="p">]</span><span class="si">}</span><span class="s2">%. The variance-minimising "</span>
+    <span class="s2">"weights are what put EDGE below every DGE at every spread, the paper's main "</span>
+    <span class="s2">"message for Figure 3."</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<p><strong>What to see.</strong></p>
+<ul class="simple">
+<li><p>EDGE’s sd is below every individual DGE (OHL, OHLC, CHL, CHLO) at all 16 spreads.</p></li>
+<li><p>Against the equal-weight GMM, GMM dips below EDGE from 2.5% to 4.5% (by up to 4.7%) and sits above it at smaller and larger spreads, consistent with the paper’s remark that the two have roughly the same variance between 2% and 5% (p. 7).</p></li>
+<li><p>Equal weighting alone does not beat every DGE: at $S$=0.5% the OHLC and CHLO sds (0.400% and 0.399%) are below GMM’s 0.574%. The variance-minimising weights are what put EDGE below every DGE at every spread, the paper’s main message for Figure 3.</p></li>
+</ul>
+</div>
+</div>
+<p>The paper’s Figure 3 is a near-continuous curve; we use a 16-point grid
+(0.5% to 8% in 0.5% steps). The five Table 2 spreads (0.5, 1, 3, 5, 8) are a
+subset, so one can read a sd column off the Panel A table and find the same
+value in the figure.</p>
+</section>
+<section id="consistency-check-table-2-panel-a-sd-vs-figure-3-sd">
+<h2>5. Consistency check: Table 2 Panel A sd vs. Figure 3 sd<a class="headerlink" href="#consistency-check-table-2-panel-a-sd-vs-figure-3-sd" title="Link to this heading">#</a></h2>
+<p>At the five spreads Table 2 and Figure 3 both cover, under frequent trading,
+the sd columns should agree <strong>in design</strong> (same simulator, volatility, bars,
+seed and trial count). They agree exactly where both scripts draw the same
+random numbers (the first spreads); after that Figure 3’s extra grid points
+shift the random stream, so the later shared spreads agree only in design.
+A loose “same order of magnitude” check is enough
+here; <code class="docutils literal notranslate"><span class="pre">test_figure3_spreads_are_a_superset_of_table2_spreads</span></code> pins the design.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">seven</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"EDGE"</span><span class="p">,</span> <span class="s2">"OHL"</span><span class="p">,</span> <span class="s2">"OHLC"</span><span class="p">,</span> <span class="s2">"CHL"</span><span class="p">,</span> <span class="s2">"CHLO"</span><span class="p">,</span> <span class="s2">"AR"</span><span class="p">,</span> <span class="s2">"CS"</span><span class="p">)</span>
+<span class="n">t2a</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">table2</span><span class="p">[</span><span class="n">table2</span><span class="o">.</span><span class="n">panel</span> <span class="o">==</span> <span class="s2">"A"</span><span class="p">]</span>
+    <span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"spread"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"estimator"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"sd"</span><span class="p">)[</span><span class="nb">list</span><span class="p">(</span><span class="n">seven</span><span class="p">)]</span>
+    <span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="n">SPREADS</span><span class="p">)]</span>
+<span class="p">)</span>
+<span class="n">f3</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">figure3</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"spread"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"estimator"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"sd"</span><span class="p">)[</span><span class="nb">list</span><span class="p">(</span><span class="n">seven</span><span class="p">)]</span>
+    <span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="n">SPREADS</span><span class="p">)]</span>
+<span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
+    <span class="p">{</span><span class="s2">"Table 2 Panel A (sd)"</span><span class="p">:</span> <span class="n">t2a</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="s2">"Figure 3 (sd)"</span><span class="p">:</span> <span class="n">f3</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)},</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead tr th {
+        text-align: left;
+    }
+
+    .dataframe thead tr:last-of-type th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr>
+      <th></th>
+      <th colspan="7" halign="left">Table 2 Panel A (sd)</th>
+      <th colspan="7" halign="left">Figure 3 (sd)</th>
+    </tr>
+    <tr>
+      <th>estimator</th>
+      <th>EDGE</th>
+      <th>OHL</th>
+      <th>OHLC</th>
+      <th>CHL</th>
+      <th>CHLO</th>
+      <th>AR</th>
+      <th>CS</th>
+      <th>EDGE</th>
+      <th>OHL</th>
+      <th>OHLC</th>
+      <th>CHL</th>
+      <th>CHLO</th>
+      <th>AR</th>
+      <th>CS</th>
+    </tr>
+    <tr>
+      <th>spread</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0.005</th>
+      <td>0.336</td>
+      <td>0.803</td>
+      <td>0.400</td>
+      <td>0.797</td>
+      <td>0.399</td>
+      <td>0.771</td>
+      <td>0.502</td>
+      <td>0.336</td>
+      <td>0.803</td>
+      <td>0.400</td>
+      <td>0.797</td>
+      <td>0.399</td>
+      <td>0.771</td>
+      <td>0.502</td>
+    </tr>
+    <tr>
+      <th>0.010</th>
+      <td>0.425</td>
+      <td>0.861</td>
+      <td>0.548</td>
+      <td>0.862</td>
+      <td>0.554</td>
+      <td>0.852</td>
+      <td>0.589</td>
+      <td>0.425</td>
+      <td>0.861</td>
+      <td>0.548</td>
+      <td>0.862</td>
+      <td>0.554</td>
+      <td>0.852</td>
+      <td>0.589</td>
+    </tr>
+    <tr>
+      <th>0.030</th>
+      <td>0.429</td>
+      <td>0.732</td>
+      <td>0.709</td>
+      <td>0.797</td>
+      <td>0.718</td>
+      <td>0.795</td>
+      <td>0.611</td>
+      <td>0.409</td>
+      <td>0.762</td>
+      <td>0.678</td>
+      <td>0.766</td>
+      <td>0.685</td>
+      <td>0.749</td>
+      <td>0.619</td>
+    </tr>
+    <tr>
+      <th>0.050</th>
+      <td>0.434</td>
+      <td>0.634</td>
+      <td>0.819</td>
+      <td>0.653</td>
+      <td>0.837</td>
+      <td>0.589</td>
+      <td>0.641</td>
+      <td>0.431</td>
+      <td>0.638</td>
+      <td>0.832</td>
+      <td>0.639</td>
+      <td>0.833</td>
+      <td>0.583</td>
+      <td>0.621</td>
+    </tr>
+    <tr>
+      <th>0.080</th>
+      <td>0.445</td>
+      <td>0.660</td>
+      <td>1.103</td>
+      <td>0.662</td>
+      <td>1.110</td>
+      <td>0.551</td>
+      <td>0.622</td>
+      <td>0.472</td>
+      <td>0.671</td>
+      <td>1.152</td>
+      <td>0.665</td>
+      <td>1.181</td>
+      <td>0.556</td>
+      <td>0.637</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+</section>
+<section id="running-a-single-estimate-yourself">
+<h2>6. Running a single estimate yourself<a class="headerlink" href="#running-a-single-estimate-yourself" title="Link to this heading">#</a></h2>
+<p>The eight estimators are exposed as pure functions in <code class="docutils literal notranslate"><span class="pre">estimators/</span></code>; they
+take four array-likes (open, high, low, close) and return a scalar spread.
+Here they run on the author’s reference OHLC fixture (used elsewhere as the
+<code class="docutils literal notranslate"><span class="pre">bidask</span></code> oracle):</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estimators</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>  <span class="c1"># noqa: E402  (want this import late for pedagogy)</span>
+    <span class="n">abdi_ranaldo</span><span class="p">,</span> <span class="n">corwin_schultz</span><span class="p">,</span> <span class="n">edge</span><span class="p">,</span> <span class="n">gmm_identity</span><span class="p">,</span> <span class="n">paper_spread</span><span class="p">,</span> <span class="n">roll</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">ohlc</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"estimators"</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"_fixtures"</span> <span class="o">/</span> <span class="s2">"ohlc.csv"</span><span class="p">)</span>
+
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"EDGE (Eq. 26 floored)"</span><span class="p">:</span> <span class="n">paper_spread</span><span class="p">(</span><span class="n">edge</span><span class="p">(</span><span class="n">ohlc</span><span class="o">.</span><span class="n">Open</span><span class="p">,</span> <span class="n">ohlc</span><span class="o">.</span><span class="n">High</span><span class="p">,</span> <span class="n">ohlc</span><span class="o">.</span><span class="n">Low</span><span class="p">,</span> <span class="n">ohlc</span><span class="o">.</span><span class="n">Close</span><span class="p">,</span> <span class="n">sign</span><span class="o">=</span><span class="kc">True</span><span class="p">)),</span>
+        <span class="s2">"EDGE (raw sqrt|s2|)"</span><span class="p">:</span> <span class="n">edge</span><span class="p">(</span><span class="n">ohlc</span><span class="o">.</span><span class="n">Open</span><span class="p">,</span> <span class="n">ohlc</span><span class="o">.</span><span class="n">High</span><span class="p">,</span> <span class="n">ohlc</span><span class="o">.</span><span class="n">Low</span><span class="p">,</span> <span class="n">ohlc</span><span class="o">.</span><span class="n">Close</span><span class="p">),</span>
+        <span class="s2">"AR"</span><span class="p">:</span> <span class="n">abdi_ranaldo</span><span class="p">(</span><span class="n">ohlc</span><span class="o">.</span><span class="n">Open</span><span class="p">,</span> <span class="n">ohlc</span><span class="o">.</span><span class="n">High</span><span class="p">,</span> <span class="n">ohlc</span><span class="o">.</span><span class="n">Low</span><span class="p">,</span> <span class="n">ohlc</span><span class="o">.</span><span class="n">Close</span><span class="p">),</span>
+        <span class="s2">"CS (overnight-adjusted)"</span><span class="p">:</span> <span class="n">paper_spread</span><span class="p">(</span><span class="n">corwin_schultz</span><span class="p">(</span><span class="n">ohlc</span><span class="o">.</span><span class="n">Open</span><span class="p">,</span> <span class="n">ohlc</span><span class="o">.</span><span class="n">High</span><span class="p">,</span> <span class="n">ohlc</span><span class="o">.</span><span class="n">Low</span><span class="p">,</span> <span class="n">ohlc</span><span class="o">.</span><span class="n">Close</span><span class="p">,</span> <span class="n">overnight_adjust</span><span class="o">=</span><span class="kc">True</span><span class="p">)),</span>
+        <span class="s2">"Roll"</span><span class="p">:</span> <span class="n">roll</span><span class="p">(</span><span class="n">ohlc</span><span class="o">.</span><span class="n">Open</span><span class="p">,</span> <span class="n">ohlc</span><span class="o">.</span><span class="n">High</span><span class="p">,</span> <span class="n">ohlc</span><span class="o">.</span><span class="n">Low</span><span class="p">,</span> <span class="n">ohlc</span><span class="o">.</span><span class="n">Close</span><span class="p">),</span>
+        <span class="s2">"GMM (identity weights)"</span><span class="p">:</span> <span class="n">paper_spread</span><span class="p">(</span><span class="n">gmm_identity</span><span class="p">(</span><span class="n">ohlc</span><span class="o">.</span><span class="n">Open</span><span class="p">,</span> <span class="n">ohlc</span><span class="o">.</span><span class="n">High</span><span class="p">,</span> <span class="n">ohlc</span><span class="o">.</span><span class="n">Low</span><span class="p">,</span> <span class="n">ohlc</span><span class="o">.</span><span class="n">Close</span><span class="p">,</span> <span class="n">sign</span><span class="o">=</span><span class="kc">True</span><span class="p">)),</span>
+    <span class="p">},</span>
+    <span class="n">name</span><span class="o">=</span><span class="s2">"spread estimate"</span><span class="p">,</span>
+<span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>spread estimate</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>EDGE (Eq. 26 floored)</th>
+      <td>0.010185</td>
+    </tr>
+    <tr>
+      <th>EDGE (raw sqrt|s2|)</th>
+      <td>0.010185</td>
+    </tr>
+    <tr>
+      <th>AR</th>
+      <td>0.007213</td>
+    </tr>
+    <tr>
+      <th>CS (overnight-adjusted)</th>
+      <td>0.000000</td>
+    </tr>
+    <tr>
+      <th>Roll</th>
+      <td>0.009107</td>
+    </tr>
+    <tr>
+      <th>GMM (identity weights)</th>
+      <td>0.010213</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>For your own data, use the same calling pattern; the only estimator that
+takes a DataFrame-style argument instead of four separate series is the
+rolling-window variant <code class="docutils literal notranslate"><span class="pre">edge_rolling</span></code>, documented in its module docstring.</p>
+</section>
+</section>
+
+<div class="section ablog__blog_comments">
+   
+</div>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../../../index.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="02_crsp_taq_tour.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">02. Tour of the cleaned CRSP and TAQ data</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-paper-claims-in-one-paragraph">1. What the paper claims, in one paragraph</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-2-bias-and-dispersion-5-spreads-x-2-panels-x-8-estimators">2. Table 2: bias and dispersion, 5 spreads x 2 panels x 8 estimators</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figure-2-estimated-spread-vs-trading-frequency-single-series-design">3. Figure 2: estimated spread vs. trading frequency, single-series design</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#figure-3-dispersion-vs-the-true-spread-16-spreads-x-8-estimators">4. Figure 3: dispersion vs. the true spread, 16 spreads x 8 estimators</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#consistency-check-table-2-panel-a-sd-vs-figure-3-sd">5. Consistency check: Table 2 Panel A sd vs. Figure 3 sd</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#running-a-single-estimate-yourself">6. Running a single estimate yourself</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Zhenqi Li
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, Zhenqi Li.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
