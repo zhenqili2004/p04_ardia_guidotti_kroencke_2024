@@ -22,9 +22,16 @@ per-year column layout, so only its bounds are compared. If every file in the
 plan is already cached, the WRDS connection is skipped entirely, so edits to
 unrelated ``file_dep`` (``settings.py``, ``pull_crsp_daily.py``) do not log in
 to WRDS or run schema queries when there is nothing to pull.
+
+Retries
+-------
+If WRDS cancels a query or drops the connection, that file is pulled again on
+a new connection (``pull_crsp_daily.with_retries``). Files already written stay
+cached, so a rerun after a pull that still fails resumes where it stopped.
 """
 
 import argparse
+import functools
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -33,7 +40,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from pull_crsp_daily import connect, write_json
+from pull_crsp_daily import connect, with_retries, write_json
 from settings import TAQ_BENCHMARK_END, TAQ_BENCHMARK_START, config
 
 IID_COLUMNS = {
@@ -228,14 +235,21 @@ def main():
             if name == "master":
                 # master's SQL needs a WRDS connection; now that we have one,
                 # check if the current SQL plus bounds match the manifest.
-                sql = master_query(
-                    table_columns(conn, "taqmsec", f"mastm_{year}"), year
+                lookup = functools.partial(
+                    table_columns, schema="taqmsec", table=f"mastm_{year}"
                 )
+                columns, conn = with_retries(
+                    lookup, conn, connect, f"the columns of mastm_{year}"
+                )
+                sql = master_query(columns, year)
                 entry = manifest.get(f"{name}_{year}")
                 if is_cached(path, entry, bounds, sql):
                     print(f"cached {path.name}")
                     continue
-            n = extract(conn, sql, bounds, path, allow_empty=name == "link")
+            job = functools.partial(
+                extract, sql=sql, params=bounds, path=path, allow_empty=name == "link"
+            )
+            n, conn = with_retries(job, conn, connect, path.name)
             manifest[f"{name}_{year}"] = {
                 "rows": n,
                 "query": sql,
