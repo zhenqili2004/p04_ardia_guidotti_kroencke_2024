@@ -47,7 +47,11 @@ are `100 * abs(ours - paper) / abs(paper)`, undefined if the reference is zero.
 Sample-window differences and unresolved log-error conventions preclude
 interpreting the Table 3 gaps as matched-sample replication errors.
 
-The clean-clone end-to-end rerun is a separate deliverable. Update the final
-paragraph of `conclusion.tex` only after checking its actual run evidence,
-including the second invocation doing no work. A cached report build is not
-evidence of that full test.
+The clean-clone end-to-end rerun is complete for commit `a588753`: the full
+pipeline succeeded and the unchanged second invocation skipped every task.
+[The validation record](CLEAN_CLONE_VALIDATION.md) identifies the tested
+revision, actual timing and storage, extracted evidence and known expected
+failures. The conclusion states this revision-specific result; it does not
+claim that subsequent notebook/site changes were in that run. A cached build
+of an edited report is a separate compilation check, not another clean-clone
+validation.
