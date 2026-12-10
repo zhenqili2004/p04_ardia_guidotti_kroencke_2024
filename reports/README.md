@@ -15,13 +15,12 @@ typesets known mathematical expressions after safely escaping the surrounding te
 
 ## Authoritative paper
 
-Use the supplied **JFE version**, *Journal of Financial Economics* 161 (2024),
+Use the published **JFE version**, *Journal of Financial Economics* 161 (2024),
 103916, DOI https://doi.org/10.1016/j.jfineco.2024.103916, rather than the working paper.
-The local source is `../JFE.pdf` relative to the repository root.
-It is not redistributed in Git.
-SHA-256: `19dae7875bd80572d2c2b26a042fd7ea73ffd1fb9c476d37bb448896d82e7f86`.
+The PDF is not redistributed in Git. The copy checked below has SHA-256
+`19dae7875bd80572d2c2b26a042fd7ea73ffd1fb9c476d37bb448896d82e7f86`.
 
-The supplied PDF was checked against the existing reference constants:
+That PDF was checked against the existing reference constants:
 
 | JFE exhibit | Printed page | Reference source | Numeric cells checked |
 |---|---:|---|---:|
@@ -32,7 +31,7 @@ The supplied PDF was checked against the existing reference constants:
 All checked cells match; no benchmark or tolerance was changed. Section 5.1
 (p. 9) reports matching **stocks**, whereas our TAQ coverage statistic counts
 eligible **stock-months**. The report distinguishes these denominators.
-The supplied JFE PDF refers to Internet Appendix I.4 but does not contain it;
+The published JFE article refers to Internet Appendix I.4 but does not contain it;
 the log-error-definition reconciliation remains unresolved.
 
 ## Comparisons and reproducibility scope
