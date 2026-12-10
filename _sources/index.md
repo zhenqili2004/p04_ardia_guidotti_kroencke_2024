@@ -2,7 +2,7 @@
 
 
 ```{raw} html
-<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-10T02:26:20+00:00" title="2026-12-10 02:26 UTC">2026-12-10</time></p>
+<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-10T04:30:28+00:00" title="2026-12-10 04:30 UTC">2026-12-10</time></p>
 ```
 
 
@@ -76,7 +76,7 @@ cb/dataframes/P04/x_rho_hat_precision.md
 | Contributors                    | Zhenqi Li, Jimmy Zhang, Weijie Shen, Brendon Wang |
 | Repository                     | https://github.com/zhenqili2004/p04_ardia_guidotti_kroencke_2024                  |
 | Pipeline Web Page               | <a href="https://zhenqili2004.github.io/p04_ardia_guidotti_kroencke_2024/">Pipeline Web Page</a> |
-| Date of Last Code Update        | 2026-12-10 02:26:20 UTC           |
+| Date of Last Code Update        | 2026-12-10 04:30:28 UTC           |
 | OS Compatibility                | Windows, Linux, macOS |
 | Linked Dataframes               |  [P04:a_figure2](cb/dataframes/P04/a_figure2.md)<br>  [P04:a_figure3](cb/dataframes/P04/a_figure3.md)<br>  [P04:a_table2](cb/dataframes/P04/a_table2.md)<br>  [P04:b_crsp_coverage](cb/dataframes/P04/b_crsp_coverage.md)<br>  [P04:b_estimator_availability](cb/dataframes/P04/b_estimator_availability.md)<br>  [P04:c_figure4](cb/dataframes/P04/c_figure4.md)<br>  [P04:c_figure5_full](cb/dataframes/P04/c_figure5_full.md)<br>  [P04:c_figure5_paper](cb/dataframes/P04/c_figure5_paper.md)<br>  [P04:c_table3_full](cb/dataframes/P04/c_table3_full.md)<br>  [P04:c_table3_paper](cb/dataframes/P04/c_table3_paper.md)<br>  [P04:c_table3_sample_counts](cb/dataframes/P04/c_table3_sample_counts.md)<br>  [P04:c_table3_update](cb/dataframes/P04/c_table3_update.md)<br>  [P04:c_table4_full](cb/dataframes/P04/c_table4_full.md)<br>  [P04:c_table4_paper](cb/dataframes/P04/c_table4_paper.md)<br>  [P04:c_table4_update](cb/dataframes/P04/c_table4_update.md)<br>  [P04:c_taq_coverage](cb/dataframes/P04/c_taq_coverage.md)<br>  [P04:x_criteria_verdicts](cb/dataframes/P04/x_criteria_verdicts.md)<br>  [P04:x_order_splitting](cb/dataframes/P04/x_order_splitting.md)<br>  [P04:x_paper_design](cb/dataframes/P04/x_paper_design.md)<br>  [P04:x_prob_thinning](cb/dataframes/P04/x_prob_thinning.md)<br>  [P04:x_rho_hat_precision](cb/dataframes/P04/x_rho_hat_precision.md)<br>  |
 
@@ -324,6 +324,13 @@ building the site directly and permits reading data/output paths outside the
 clone; grant it in each new checkout when using those external paths.
 The access check covers CRSP; the full run also requires the TAQ and link-table
 permissions listed above.
+
+WRDS occasionally cancels a long query or drops the connection (for example
+`canceling statement due to conflict with recovery` or `SSL connection has been
+closed unexpectedly`). The pull scripts then pull that file again on a new
+connection, up to three tries per file. If a pull still stops, run
+`uv run --locked doit` again: downloaded files are kept, and the pull resumes
+from the first missing one.
 
 `doit` schedules the CRSP pulls, cleaning and monthly estimates; TAQ pulls,
 HJ benchmark and CRSP–TAQ merge; Part A simulations and extension; Part C

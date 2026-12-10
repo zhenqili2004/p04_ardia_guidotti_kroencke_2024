@@ -490,7 +490,7 @@
                 <article class="bd-article">
                    <section class="tex2jax_ignore mathjax_ignore" id="efficient-estimation-of-bid-ask-spreads-from-open-high-low-and-close-prices">
 <h1>Efficient Estimation of Bid-Ask Spreads from Open, High, Low, and Close Prices<a class="headerlink" href="#efficient-estimation-of-bid-ask-spreads-from-open-high-low-and-close-prices" title="Link to this heading">#</a></h1>
-<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-10T02:26:20+00:00" title="2026-12-10 02:26 UTC">2026-12-10</time></p><p>Last updated: 2026-12-10 04:09:50 UTC</p>
+<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-10T04:30:28+00:00" title="2026-12-10 04:30 UTC">2026-12-10</time></p><p>Last updated: 2026-12-10 05:06:33 UTC</p>
 <section id="table-of-contents">
 <h2>Table of Contents<a class="headerlink" href="#table-of-contents" title="Link to this heading">#</a></h2>
 <div class="toctree-wrapper compound">
@@ -508,10 +508,11 @@
 </ul>
 </div>
 <ul class="postlist-style-none postlist simple">
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.taq_benchmark_coverage.html">Chart: TAQ benchmark coverage</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.crsp_estimator_availability.html">Chart: Estimator availability by month</a></p></li>
 <li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.crsp_taq_fig5.html">Chart: Figure 5: correlation with the TAQ benchmark by size decile, paper period</a></p></li>
 <li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.crsp_taq_fig5_extended.html">Chart: Figure 5: correlation with the TAQ benchmark by size decile, full sample</a></p></li>
 <li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.crsp_taq_fig4.html">Chart: Figure 4: monthly cross-sectional correlation with the TAQ benchmark</a></p></li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.taq_benchmark_coverage.html">Chart: TAQ benchmark coverage</a></p></li>
 <li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.ext_prob_thinning.html">Chart: Extension: rho_hat when minutes go without trades</a></p></li>
 <li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.ext_reliability_trades.html">Chart: Extension: reliability map, trades per bar x rho</a></p></li>
 <li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.ext_reliability_precision.html">Chart: Extension: reliability map, sample size x spread / volatility</a></p></li>
@@ -519,7 +520,6 @@
 <li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.ext_splitting_bias.html">Chart: Extension: EDGE under order splitting</a></p></li>
 <li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.sim_figure2.html">Chart: Figure 2: estimated spread of four estimators vs. trading frequency</a></p></li>
 <li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.sim_figure3.html">Chart: Figure 3: standard deviation of eight estimators vs. the true spread</a></p></li>
-<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.crsp_estimator_availability.html">Chart: Estimator availability by month</a></p></li>
 <li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/P04.crsp_input_coverage.html">Chart: CRSP input coverage</a></p></li>
 </ul>
 <div class="toctree-wrapper compound">
@@ -587,7 +587,7 @@
 <td><p><a href="https://zhenqili2004.github.io/p04_ardia_guidotti_kroencke_2024/">Pipeline Web Page</a></p></td>
 </tr>
 <tr class="row-odd"><td><p>Date of Last Code Update</p></td>
-<td><p>2026-12-10 02:26:20 UTC</p></td>
+<td><p>2026-12-10 04:30:28 UTC</p></td>
 </tr>
 <tr class="row-even"><td><p>OS Compatibility</p></td>
 <td><p>Windows, Linux, macOS</p></td>
@@ -830,6 +830,11 @@ building the site directly and permits reading data/output paths outside the
 clone; grant it in each new checkout when using those external paths.
 The access check covers CRSP; the full run also requires the TAQ and link-table
 permissions listed above.</p>
+<p>WRDS occasionally cancels a long query or drops the connection (for example
+<code class="docutils literal notranslate"><span class="pre">canceling</span> <span class="pre">statement</span> <span class="pre">due</span> <span class="pre">to</span> <span class="pre">conflict</span> <span class="pre">with</span> <span class="pre">recovery</span></code> or <code class="docutils literal notranslate"><span class="pre">SSL</span> <span class="pre">connection</span> <span class="pre">has</span> <span class="pre">been</span> <span class="pre">closed</span> <span class="pre">unexpectedly</span></code>). The pull scripts then pull that file again on a new
+connection, up to three tries per file. If a pull still stops, run
+<code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">--locked</span> <span class="pre">doit</span></code> again: downloaded files are kept, and the pull resumes
+from the first missing one.</p>
 <p><code class="docutils literal notranslate"><span class="pre">doit</span></code> schedules the CRSP pulls, cleaning and monthly estimates; TAQ pulls,
 HJ benchmark and CRSP–TAQ merge; Part A simulations and extension; Part C
 empirical analyses; notebooks, tests, the ChartBook site and report PDF

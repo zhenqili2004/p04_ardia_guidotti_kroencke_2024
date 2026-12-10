@@ -1,6 +1,6 @@
 {
   "schema": "chartbook/index/v1",
-  "generated_at": "2026-12-10T04:09:38Z",
+  "generated_at": "2026-12-10T05:06:26Z",
   "generator": {
     "name": "chartbook",
     "version": "0.6.0"
@@ -75,9 +75,9 @@
       ],
       "docs": {
         "path": "./README.md",
-        "content_hash": "sha256:a5cea97931c3ace6eb9a1e358d2f21eb1f03949720be230ed82b6251fd7bba75"
+        "content_hash": "sha256:c342a68f758b04ef53275bd994571a3ea389f039952d45c9233ba896986a2800"
       },
-      "code_changed_at": "2026-12-10T02:26:20Z"
+      "code_changed_at": "2026-12-10T04:30:28Z"
     },
     {
       "kind": "Dataframe",
@@ -802,7 +802,7 @@
       "location": {
         "kind": "file",
         "path": "./_output/crsp_monthly/monthly_coverage.csv",
-        "modified_at": "2026-12-10T03:37:45Z"
+        "modified_at": "2026-12-10T04:40:28Z"
       },
       "content_hash": "sha256:0a547490b23b5e745607d29f3ee94d8d6a8c150fe53e2d8990f838c10c7bd35b",
       "size_bytes": 56679,
@@ -3315,7 +3315,7 @@
       "location": {
         "kind": "file",
         "path": "./_output/taq/coverage_by_month.csv",
-        "modified_at": "2026-12-10T04:08:47Z"
+        "modified_at": "2026-12-10T05:06:08Z"
       },
       "content_hash": "sha256:699c7cb1fb81ba679bc1176db12fb460bfce71392b30b14102a0d84372363eab",
       "size_bytes": 10448,
@@ -7206,7 +7206,7 @@
       "location": {
         "kind": "file",
         "path": "./_output/crsp_monthly/estimator_coverage.html",
-        "modified_at": "2026-12-10T03:37:46Z"
+        "modified_at": "2026-12-10T04:40:29Z"
       },
       "content_hash": "sha256:9c796d0f2b6b25f26013f4f93196bf78ac85d62400e17281ba61d2561f1625c9",
       "size_bytes": 71019,
@@ -7575,7 +7575,7 @@
       "location": {
         "kind": "file",
         "path": "./_output/taq/coverage.html",
-        "modified_at": "2026-12-10T04:08:48Z"
+        "modified_at": "2026-12-10T05:06:08Z"
       },
       "content_hash": "sha256:dc8c7fd8b00f5e49dd487cf9c8f0af566f8f3b4213ba98e55d6bce80a8a6255b",
       "size_bytes": 52981,
@@ -7626,9 +7626,9 @@
       "location": {
         "kind": "file",
         "path": "_output/02_crsp_taq_tour.ipynb",
-        "modified_at": "2026-12-10T04:09:31Z"
+        "modified_at": "2026-12-10T05:06:22Z"
       },
-      "content_hash": "sha256:e04e169be4f3b569cb253646302f6512caef72dfdc3ad564f29ea0c1a59edc2f",
+      "content_hash": "sha256:f03daf89c5f73f72c5dcb55412702128b58fd47c907199a106fd048f0e2b1e2c",
       "size_bytes": 506082
     },
     {
