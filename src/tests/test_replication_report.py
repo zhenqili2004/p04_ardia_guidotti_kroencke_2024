@@ -147,7 +147,7 @@ def test_assembly_declares_all_evidence_reads(report_outputs, monkeypatch):
     assert (stage / "captions/crsp_taq/table3_paper_window_caption.tex").is_file()
     # Partial outputs must stop assembly, rather than produce a convincing incomplete PDF.
     (report_outputs / "taq/validation.json").unlink()
-    with pytest.raises(FileNotFoundError, match="taq/validation.json"):
+    with pytest.raises(FileNotFoundError, match=r"taq[\\/]validation\.json"):
         assemble_report(report_outputs)
 
 

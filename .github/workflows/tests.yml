@@ -11,20 +11,40 @@ concurrency:
 
 jobs:
   test:
-    # Linux and macOS (the grader's OS), so the locked environment and the
-    # pipeline are checked on both. fail-fast off: one OS failing should not
-    # cancel the other's run. The Linux job keeps the check name "test",
-    # which the protect-main ruleset requires; macOS reports as
-    # "test (macos-latest)".
+    # Linux, macOS (the grader's OS) and Windows (chartbook.toml declares
+    # all three in os_compatibility), so the locked environment and the
+    # pipeline are checked on each. Windows was added after a test that
+    # assumed "/" in paths passed here but failed there (#44). fail-fast
+    # off: one OS failing should not cancel the others' runs. The Linux job
+    # keeps the check name "test", which the protect-main ruleset requires;
+    # the others report as "test (macos-latest)" and "test (windows-latest)".
     name: ${{ matrix.os == 'ubuntu-latest' && 'test' || format('test ({0})', matrix.os) }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    defaults:
+      run:
+        # The same shell everywhere (Git Bash on Windows), so every step
+        # below runs unchanged on all three systems.
+        shell: bash
+    env:
+      # Steps pipe Python's output to the log. On Windows a pipe uses the
+      # ANSI code page (cp1252 on the runner), so printing a character
+      # outside it would fail here although a console shows it. This
+      # affects stdout/stderr only: open() keeps the system default, so a
+      # missing encoding= still fails here as it would for a Windows user.
+      PYTHONIOENCODING: utf-8
 
     steps:
+      - name: Keep the repository's LF line endings on Windows
+        # The Windows runner checks out with core.autocrlf=true, which would
+        # turn requirements.txt into CRLF and fail the comparison below.
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+
       - uses: actions/checkout@v4
 
       - name: Set up uv
